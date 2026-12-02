@@ -1,3 +1,4 @@
+import { applyDeclarations } from './dom-styles.js';
 export function enhanceAccessibility(root) {
     root.querySelectorAll('div[style*="cursor:pointer"], div[style*="cursor: pointer"]').forEach(element => {
         if (!element.id || element.id === 'dragHandle') return;
@@ -33,7 +34,7 @@ export async function copyText(text, documentRef = document) {
     } catch {
         const field = documentRef.createElement('textarea');
         field.value = text;
-        field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+        applyDeclarations(field, 'position:fixed;top:0;left:0;opacity:0;font-size:16px;');
         const host = documentRef.getElementById('utstShadowHost');
         const root = host?.shadowRoot || documentRef.body;
         const focused = root.activeElement || documentRef.activeElement;

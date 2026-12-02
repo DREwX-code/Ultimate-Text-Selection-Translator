@@ -1,3 +1,14 @@
+import { createWorker } from 'tesseract.js';
+import { extractDocumentText } from './document-import.js';
+import { fileMessage } from './file-locales.js';
+
+const OCR_LANGUAGES = Object.freeze({
+    en: 'eng', fr: 'fra', es: 'spa', de: 'deu', it: 'ita', pt: 'por', nl: 'nld',
+    ru: 'rus', uk: 'ukr', pl: 'pol', tr: 'tur', ar: 'ara', hi: 'hin', ja: 'jpn',
+    ko: 'kor', 'zh-CN': 'chi_sim', 'zh-TW': 'chi_tra', sv: 'swe', da: 'dan',
+    fi: 'fin', cs: 'ces', el: 'ell', he: 'heb', vi: 'vie', th: 'tha', id: 'ind'
+});
+
 export function createFullscreenController({
     ui,
     panelUi,
@@ -52,6 +63,7 @@ export function createFullscreenController({
     const { sourceLangSelect, targetLangSelect } = panelUi;
     const {
         getBrowserLanguage,
+        getUiLanguage,
         getDefaultTargetLanguage,
         getOverlayLabels,
         getLanguageNames,
@@ -134,6 +146,225 @@ export function createFullscreenController({
     let actionControlsBound = false;
     const documentRef = fullscreenOverlay.ownerDocument;
     const windowRef = documentRef.defaultView;
+    const imageButton = fullscreenOverlay.querySelector('#fullscreenImageImport');
+    const imageInput = fullscreenOverlay.querySelector('#fullscreenImageFile');
+    const imageStatus = fullscreenOverlay.querySelector('#fullscreenImageStatus');
+    const fileBadge = fullscreenOverlay.querySelector('#fullscreenFileBadge');
+    const preview = fullscreenOverlay.querySelector('#fullscreenFilePreview');
+    const previewName = fullscreenOverlay.querySelector('#fullscreenFilePreviewName');
+    const previewImage = fullscreenOverlay.querySelector('#fullscreenFilePreviewImage');
+    const previewImageWrap = fullscreenOverlay.querySelector('#fullscreenFilePreviewImageWrap');
+    const previewTextLayer = fullscreenOverlay.querySelector('#fullscreenFilePreviewTextLayer');
+    const previewExtracted = fullscreenOverlay.querySelector('#fullscreenFilePreviewExtracted');
+    const previewText = fullscreenOverlay.querySelector('#fullscreenFilePreviewText');
+    const previewClose = fullscreenOverlay.querySelector('#fullscreenFilePreviewClose');
+    let imageRequestId = 0;
+    let fileBatchId = 0;
+    let imageWorker = null;
+    let importedFiles = [];
+    let previewOpener = null;
+    let previewEntry = null;
+    let previewResizeObserver = null;
+
+    function imageMessage(en) {
+        return fileMessage(getUiLanguage(), en);
+    }
+
+    function showImageStatus(message) {
+        imageStatus.textContent = message;
+        imageStatus.hidden = !message;
+    }
+
+    function closeFilePreview() {
+        const wasOpen = !preview.hidden;
+        preview.hidden = true;
+        previewResizeObserver?.disconnect();
+        previewResizeObserver = null;
+        previewEntry = null;
+        previewTextLayer.replaceChildren();
+        previewExtracted.open = false;
+        previewImage.removeAttribute('src');
+        if (wasOpen && previewOpener?.isConnected) previewOpener.focus({ preventScroll: true });
+        previewOpener = null;
+    }
+
+    function renderImageTextLayer() {
+        previewTextLayer.replaceChildren();
+        if (!previewEntry || !previewImage.naturalWidth || !previewImage.naturalHeight || !previewImage.clientWidth) return;
+        const width = previewImage.naturalWidth;
+        const height = previewImage.naturalHeight;
+        const scale = previewImage.clientWidth / width;
+        const canvas = documentRef.createElement('canvas');
+        const context = canvas.getContext('2d');
+        for (const word of previewEntry.words || []) {
+            const { x0, y0, x1, y1 } = word.bbox || {};
+            if (![x0, y0, x1, y1].every(Number.isFinite) || x1 <= x0 || y1 <= y0 || !word.text?.trim()) continue;
+            const span = documentRef.createElement('span');
+            span.textContent = `${word.text.trim()} `;
+            span.style.left = `${x0 / width * 100}%`;
+            span.style.top = `${y0 / height * 100}%`;
+            const fontSize = Math.max(1, (y1 - y0) * scale);
+            span.style.fontSize = `${fontSize}px`;
+            if (context) {
+                context.font = `${fontSize}px sans-serif`;
+                const measured = context.measureText(span.textContent).width;
+                if (measured) span.style.transform = `scaleX(${(x1 - x0) * scale / measured})`;
+            }
+            previewTextLayer.append(span);
+        }
+    }
+
+    function renderFiles() {
+        fileBadge.replaceChildren();
+        fileBadge.hidden = !importedFiles.length;
+        for (const entry of importedFiles) {
+            const badge = documentRef.createElement('div');
+            badge.className = 'utst-file-badge';
+            const icon = documentRef.createElement('span');
+            icon.className = 'utst-file-badge-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            const extension = entry.file.name.split('.').pop().toLowerCase();
+            const type = entry.file.type.startsWith('image/') ? 'image' :
+                ({ docx: 'docx', odt: 'odt', csv: 'table', tsv: 'table', md: 'markdown', txt: 'text' }[extension] || 'text');
+            icon.dataset.fileType = type;
+            const svg = documentRef.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('width', '17');
+            svg.setAttribute('height', '17');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '1.8');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            const path = documentRef.createElementNS('http://www.w3.org/2000/svg', 'path');
+            const paths = {
+                image: 'M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 8h.01',
+                docx: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12l1 5 2-4 2 4 1-5',
+                odt: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 15h6 M9 18h4',
+                table: 'M5 4h14v16H5z M5 10h14 M5 15h14 M12 10v10',
+                markdown: 'M4 6h16v12H4z M7 15V9l2 3 2-3v6 M15 10v5 M13 13l2 2 2-2',
+                text: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 15h6 M9 18h4'
+            };
+            path.setAttribute('d', paths[type]);
+            svg.append(path);
+            icon.append(svg);
+            const name = documentRef.createElement('button');
+            name.type = 'button';
+            name.className = 'utst-file-name';
+            name.textContent = entry.file.name;
+            name.title = entry.file.name;
+            name.addEventListener('click', () => {
+                closeFilePreview();
+                previewOpener = name;
+                previewName.textContent = entry.file.name;
+                const isImage = entry.file.type.startsWith('image/');
+                previewImageWrap.hidden = !isImage;
+                previewExtracted.hidden = !isImage;
+                previewText.hidden = isImage;
+                if (isImage) {
+                    previewEntry = entry;
+                    previewExtracted.querySelector('summary').textContent = imageMessage('Show recognized text');
+                    previewExtracted.querySelector('pre').textContent = entry.text;
+                    const reader = new windowRef.FileReader();
+                    reader.addEventListener('load', () => {
+                        if (previewEntry === entry && typeof reader.result === 'string') previewImage.src = reader.result;
+                    });
+                    reader.readAsDataURL(entry.file);
+                    previewImage.alt = entry.file.name;
+                    if (windowRef.ResizeObserver) {
+                        previewResizeObserver = new windowRef.ResizeObserver(renderImageTextLayer);
+                        previewResizeObserver.observe(previewImage);
+                    }
+                } else previewText.textContent = entry.text;
+                preview.hidden = false;
+                previewClose.focus({ preventScroll: true });
+            });
+            const remove = documentRef.createElement('button');
+            remove.type = 'button';
+            remove.className = 'utst-file-remove';
+            remove.textContent = '×';
+            remove.setAttribute('aria-label', `${imageMessage('Remove')} ${entry.file.name}`);
+            remove.addEventListener('click', () => {
+                const value = fullscreenSource.value;
+                const index = value.indexOf(entry.text);
+                importedFiles = importedFiles.filter(item => item !== entry);
+                if (index >= 0 && value.indexOf(entry.text, index + 1) < 0) {
+                    fullscreenSource.value = (value.slice(0, index) + value.slice(index + entry.text.length)).replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+                    scheduleFullscreenTranslate(0);
+                } else showImageStatus(imageMessage('File removed; edited text was kept.'));
+                closeFilePreview();
+                renderFiles();
+            });
+            badge.append(icon, name, remove);
+            fileBadge.append(badge);
+        }
+    }
+
+    function setImportedText(file, text, originalText, words = []) {
+        if (fullscreenSource.value !== originalText) {
+            showImageStatus(imageMessage('The source text changed; the file was not inserted.'));
+            return;
+        }
+        if (!text.trim() || text.length + originalText.length + 2 > 50000) {
+            showImageStatus(imageMessage('The file is empty or the text exceeds 50,000 characters.'));
+            return;
+        }
+        importedFiles.push({ file, text, words });
+        fullscreenSource.value = originalText ? `${originalText}\n\n${text}` : text;
+        fullscreenTarget.value = '';
+        renderFiles();
+        scheduleFullscreenTranslate(0);
+        showImageStatus('');
+    }
+
+    async function recognizeImage(file) {
+        const requestId = ++imageRequestId;
+        const originalText = fullscreenSource.value;
+        const source = fullscreenSourceLangSelect.value;
+        const browserCode = (getBrowserLanguage() || 'en').split('-')[0].toLowerCase();
+        const language = OCR_LANGUAGES[source] || OCR_LANGUAGES[source.split('-')[0]] || [...new Set(['eng', OCR_LANGUAGES[browserCode]].filter(Boolean))].join('+');
+        if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) {
+            showImageStatus(imageMessage('Choose an image smaller than 15 MB.'));
+            return;
+        }
+        imageButton.disabled = true;
+        imageButton.classList.add('utst-image-loading');
+        showImageStatus(imageMessage('Preparing image recognition…'));
+        let worker;
+        try {
+            worker = await createWorker(language, 1, {
+                workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
+                corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2',
+                logger: ({ status, progress }) => {
+                    if (requestId === imageRequestId && status === 'recognizing text') {
+                        showImageStatus(`${imageMessage('Reading image')}… ${Math.round(progress * 100)} %`);
+                    }
+                }
+            });
+            if (requestId !== imageRequestId) return;
+            imageWorker = worker;
+            const result = await worker.recognize(file, {}, { text: true, blocks: true });
+            if (requestId !== imageRequestId) return;
+            const text = result.data.text.trim();
+            if (!text) {
+                showImageStatus(imageMessage('No text found in this image.'));
+            } else {
+                const words = (result.data.blocks || []).flatMap(block =>
+                    (block.paragraphs || []).flatMap(paragraph =>
+                        (paragraph.lines || []).flatMap(line => line.words || [])));
+                setImportedText(file, text, originalText, words);
+            }
+        } catch {
+            if (requestId === imageRequestId) showImageStatus(imageMessage('Image recognition failed. Check your connection or try another site.'));
+        } finally {
+            if (worker) await worker.terminate().catch(() => {});
+            if (imageWorker === worker) imageWorker = null;
+            if (requestId === imageRequestId) {
+                imageButton.disabled = false;
+                imageButton.classList.remove('utst-image-loading');
+            }
+        }
+    }
 
     function captureTextareaInsertion(textarea) {
         const text = textarea.value || '';
@@ -217,11 +448,64 @@ export function createFullscreenController({
         setLoaderState(fullscreenLoadingOverlay, fullscreenLoadingTitle, active, mode);
     }
 
+    function updateFileAndSettingsLabels() {
+        const headings = translationBox.querySelectorAll('#settingsPanel .utst-settings-section-title');
+        ['Languages', 'Appearance', 'Shortcut', 'Selection bubble'].forEach((label, index) => {
+            if (headings[index]) headings[index].textContent = imageMessage(label);
+        });
+        const importLabel = imageMessage('Import a file');
+        imageButton.title = importLabel;
+        imageButton.setAttribute('aria-label', importLabel);
+        previewClose.setAttribute('aria-label', imageMessage('Close preview'));
+        retry.title = imageMessage('Retry');
+        retry.setAttribute('aria-label', retry.title);
+        const panelRetry = translationBox.querySelector('.utst-panel-retry');
+        if (panelRetry) { panelRetry.title = retry.title; panelRetry.setAttribute('aria-label', retry.title); }
+        previewExtracted.querySelector('summary').textContent = imageMessage('Show recognized text');
+    }
+
+    function updateActionLabels(langNames) {
+        const actionLabels = {
+            '#settingsButton': 'Settings', '#closeButton': 'Close', '#backButton': 'Back',
+            '#panelSwap': 'Swap languages', '#fullscreenSwap': 'Swap languages',
+            '#fullscreenClose': 'Close', '#panelSourceClear': 'Clear source text',
+            '#panelSourceCopy': 'Copy source', '#copyButton': 'Copy translation',
+            '#fullscreenSourceCopy': 'Copy source', '#fullscreenTargetCopy': 'Copy translation',
+            '#speakButton': 'Listen', '#fullscreenResizeHandle': 'Resize translation panel'
+        };
+        for (const [selector, message] of Object.entries(actionLabels)) {
+            const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+            if (!element) continue;
+            const label = imageMessage(message);
+            element.title = label;
+            element.setAttribute('aria-label', label);
+        }
+        for (const selector of ['#panelSourceDictate', '#panelDictate', '#fullscreenSourceDictate']) {
+            const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+            if (!element) continue;
+            const key = element.disabled ? 'Voice dictation is not supported by this browser' :
+                element.getAttribute('aria-pressed') === 'true' ? 'Stop dictation' : 'Start dictation';
+            element.title = imageMessage(key);
+            element.setAttribute('aria-label', element.title);
+        }
+        for (const [selector, label] of [['#panelSourceSpeak', langNames.tooltips.listenOriginal], ['#fullscreenSourceSpeak', langNames.tooltips.listenOriginal], ['#fullscreenTargetSpeak', langNames.tooltips.listenTranslated]]) {
+            const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+            if (element) { element.title = label; element.setAttribute('aria-label', label); }
+        }
+    }
+
     function updateFullscreenTexts() {
         const overlayLabels = getOverlayLabels();
         const langNames = getLanguageNames();
         const sidePanelLabels = getSidePanelLabels(overlayLabels);
         const settingsTitle = translationBox?.querySelector('#settingsHeaderTitle')?.textContent || 'Settings';
+        updateFileAndSettingsLabels();
+        updateActionLabels(langNames);
+        const sourceSection = translationBox.querySelector('#panelSourceSection');
+        const sourceActions = translationBox.querySelector('#panelSourceActions');
+        sourceSection?.setAttribute('aria-label', overlayLabels.source);
+        sourceActions?.setAttribute('aria-label', imageMessage('Source actions'));
+        fileBadge.setAttribute('aria-label', imageMessage('Imported files'));
         if (fullscreenTitleEl) fullscreenTitleEl.textContent = isSidePanelViewport() ? 'UTST' : overlayLabels.title;
         if (fullscreenSourceLabel) fullscreenSourceLabel.textContent = overlayLabels.source;
         if (fullscreenTargetLabel) fullscreenTargetLabel.textContent = overlayLabels.target;
@@ -381,6 +665,16 @@ export function createFullscreenController({
     }
 
     function closeFullscreenOverlay() {
+        imageRequestId++;
+        fileBatchId++;
+        imageWorker?.terminate().catch(() => {});
+        imageWorker = null;
+        imageButton.disabled = false;
+        imageButton.classList.remove('utst-image-loading');
+        showImageStatus('');
+        importedFiles = [];
+        renderFiles();
+        closeFilePreview();
         cancelTranslation();
         clearTimer(fullscreenTranslateTimer);
         fullscreenTranslateTimer = null;
@@ -467,6 +761,66 @@ export function createFullscreenController({
     function bindFullscreenActionControls() {
         if (actionControlsBound) return;
         actionControlsBound = true;
+        const imageLabel = imageMessage('Import a file');
+        imageButton.title = imageLabel;
+        imageButton.setAttribute('aria-label', imageLabel);
+        imageButton.addEventListener('click', () => {
+            showImageStatus('');
+            imageInput.click();
+        });
+        previewClose.setAttribute('aria-label', imageMessage('Close preview'));
+        previewClose.addEventListener('click', closeFilePreview);
+        previewImage.addEventListener('load', renderImageTextLayer);
+        windowRef.addEventListener('resize', renderImageTextLayer);
+        preview.addEventListener('click', event => {
+            if (event.target === preview) closeFilePreview();
+        });
+        preview.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeFilePreview();
+            } else if (event.key === 'Tab') {
+                const body = preview.querySelector('.utst-file-preview-body');
+                const active = preview.getRootNode().activeElement;
+                const last = previewExtracted.hidden ? body : previewExtracted.querySelector('summary');
+                if (event.shiftKey && active === previewClose) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && active === last) {
+                    event.preventDefault();
+                    previewClose.focus();
+                }
+            }
+        });
+        imageInput.addEventListener('change', async () => {
+            const files = [...imageInput.files];
+            imageInput.value = '';
+            const batchId = ++fileBatchId;
+            for (const file of files) {
+                if (batchId !== fileBatchId) break;
+                if (file.type.startsWith('image/')) {
+                    await recognizeImage(file);
+                } else if (/\.(txt|md|csv|tsv|odt|docx)$/i.test(file.name) || file.type === 'text/plain') {
+                    const isDocument = /\.(odt|docx)$/i.test(file.name);
+                    if (!isDocument && file.size > 1024 * 1024) {
+                        showImageStatus(imageMessage('Text files must be smaller than 1 MB.'));
+                        continue;
+                    }
+                    const requestId = ++imageRequestId;
+                    const originalText = fullscreenSource.value;
+                    try {
+                        const text = isDocument ? await extractDocumentText(file, windowRef.DOMParser) : await file.text();
+                        if (requestId === imageRequestId) setImportedText(file, text, originalText);
+                        else break;
+                    } catch {
+                        if (requestId === imageRequestId) showImageStatus(imageMessage('Could not read this file.'));
+                    }
+                } else {
+                    showImageStatus(imageMessage('Unsupported file type.'));
+                }
+            }
+        });
         if (fullscreenSourceDictate) fullscreenSourceDictate.addEventListener('click', () => {
             if (!isDictationSupported() || fullscreenSourceDictate.disabled) return;
             const selectedSource = fullscreenSourceLangSelect ? fullscreenSourceLangSelect.value : 'auto';

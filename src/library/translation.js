@@ -37,6 +37,8 @@ limitations under the License.
 */
 
 
+import { fileMessage } from '../file-locales.js';
+
 export const translationLibrary = (() => {
     'use strict';
 
@@ -1385,6 +1387,12 @@ export const translationLibrary = (() => {
     Object.entries(shortcutSettingLabels).forEach(([code, labels]) => {
         if (!languageNames[code]) return;
         Object.assign(languageNames[code], labels);
+    });
+    supportedUiLanguages.forEach(code => {
+        const overlay = languageNames[code]?.overlay;
+        if (!overlay) return;
+        overlay.sidePanelTitle ||= fileMessage(code, 'Translation panel');
+        overlay.sidePanelOpen ||= fileMessage(code, 'Open translation panel');
     });
 
 

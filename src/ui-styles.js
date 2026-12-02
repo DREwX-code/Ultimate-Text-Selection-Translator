@@ -388,6 +388,77 @@ export const UTST_STYLE_TEXT = `
                 background: rgba(255, 255, 255, .08) !important;
             }
 
+            .utst-image-import {
+                appearance: none; position: relative; width: 38px; height: 38px; padding: 0;
+                display: flex; align-items: center; justify-content: center; border-radius: 9px;
+                border: 1px solid rgba(255,255,255,.16); color: inherit;
+                background: rgba(255,255,255,.06); cursor: pointer;
+                transition: background .18s ease, transform .18s ease, opacity .18s ease;
+            }
+            .utst-image-import:hover { background: rgba(128,128,128,.18); }
+            .utst-image-import:active { transform: scale(.94); }
+            .utst-image-import:focus-visible { outline: 2px solid #65a9ff; outline-offset: 2px; }
+            .utst-image-import[disabled] { cursor: progress; opacity: .8; }
+            .utst-image-import.utst-image-loading svg { opacity: 0; }
+            .utst-image-import.utst-image-loading::after {
+                content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%;
+                border: 2px solid currentColor; border-right-color: transparent;
+                animation: utst-image-spin .8s linear infinite;
+            }
+            @keyframes utst-image-spin { to { transform: rotate(360deg); } }
+            .utst-image-status { font-size: 12px; line-height: 1.4; color: inherit; opacity: .8; }
+            .utst-file-list:not([hidden]) { display:flex; gap:6px; overflow-x:auto; padding: 2px 0 5px; }
+            .utst-file-badge {
+                display: flex; flex: 0 0 auto; align-items: center; gap: 6px; max-width: 180px;
+                padding: 5px 7px; border: 1px solid rgba(128,128,128,.25); border-radius: 10px;
+                background: rgba(128,128,128,.09); animation: utst-file-enter .18s ease-out;
+            }
+            .utst-file-badge-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; color: #b6c1d0; }
+            .utst-file-badge-icon[data-file-type="image"] { color: #e5a078; }
+            .utst-file-badge-icon[data-file-type="docx"] { color: #80aeef; }
+            .utst-file-badge-icon[data-file-type="odt"] { color: #c3a2eb; }
+            .utst-file-badge-icon[data-file-type="table"] { color: #79c7a3; }
+            .utst-file-badge-icon[data-file-type="markdown"] { color: #e1be75; }
+            .utst-file-badge-icon svg, .utst-file-badge-icon svg * { stroke: currentColor !important; }
+            :host(.utst-theme-light) .utst-file-badge-icon { color: #526476; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="image"] { color: #a64e23; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="docx"] { color: #2863b2; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="odt"] { color: #7952a4; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="table"] { color: #287e59; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="markdown"] { color: #8d681c; }
+            .utst-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: 12px; font-weight: 600; border:0; background:transparent; color:inherit; cursor:pointer; padding:4px 0; text-align:start; }
+            .utst-file-remove { flex: none; border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer; border-radius: 6px; }
+            .utst-file-remove:hover { background: rgba(128,128,128,.18); }
+            .utst-file-preview:not([hidden]) { position:fixed; inset:0; z-index:2147483640; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.7); pointer-events:auto; }
+            .utst-file-preview-dialog { display:flex; flex-direction:column; width:min(680px,100%); max-height:min(78vh,800px); overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:16px; background:#202127; color:#ececf1; box-shadow:0 24px 70px rgba(0,0,0,.42); animation:utst-preview-enter .18s ease-out; }
+            .utst-file-preview-header { display:flex; flex:none; align-items:center; justify-content:space-between; gap:16px; min-height:58px; padding:12px 16px 12px 20px; border-bottom:1px solid rgba(255,255,255,.1); font-size:14px; }
+            .utst-file-preview-header strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+            .utst-file-preview-header button { display:grid; place-items:center; flex:none; width:34px; height:34px; border:0; border-radius:9px; background:transparent; color:#c8c8cf; cursor:pointer; }
+            .utst-file-preview-header button:hover { background:rgba(255,255,255,.1); color:#fff; }
+            .utst-file-preview-header button:focus-visible, .utst-file-preview-body:focus-visible { outline:2px solid #85b5ff; outline-offset:-2px; }
+            .utst-file-preview-body { min-height:0; overflow:auto; padding:20px; overscroll-behavior:contain; }
+            .utst-preview-image-wrap:not([hidden]) { position:relative; display:table; max-width:100%; margin:auto; }
+            .utst-file-preview img { display:block; max-width:100%; max-height:calc(78vh - 150px); object-fit:contain; }
+            .utst-preview-text-layer { position:absolute; inset:0; overflow:hidden; user-select:text; cursor:text; }
+            .utst-preview-text-layer span { position:absolute; display:block; color:transparent; white-space:pre; line-height:1; transform-origin:top left; user-select:text; }
+            .utst-preview-text-layer span::selection { color:transparent; background:rgba(78,155,255,.5); }
+            .utst-preview-extracted { margin-top:16px; font-size:12px; color:#c8c8cf; }
+            .utst-preview-extracted summary { cursor:pointer; }
+            .utst-preview-extracted pre { margin-top:10px; color:#ececf1; }
+            .utst-file-preview :is(img, pre)[hidden] { display:none; }
+            .utst-file-preview pre { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; font:inherit; font-size:14px; line-height:1.65; margin:0; }
+            @keyframes utst-preview-enter { from { opacity:0; transform:translateY(6px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+            #settingsPanel .utst-settings-section-title { margin-top: 20px; margin-bottom: 10px; }
+            #settingsPanel .utst-settings-section-title:first-child { margin-top: 0; }
+            #settingsPanel label { line-height: 1.4; }
+            #settingsPanel :is(button, input, select):focus-visible { outline: 2px solid #78a8f4; outline-offset: 2px; }
+            @keyframes utst-file-enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+            @media (prefers-reduced-motion: reduce) {
+                .utst-image-import { transition: none; }
+                .utst-image-import.utst-image-loading::after { animation-duration: 2s; }
+                .utst-file-badge { animation: none; }
+            }
+
             .utst-dictate-button {
                 appearance: none;
                 padding: 0;
@@ -2055,6 +2126,12 @@ export const UTST_STYLE_TEXT = `
                 color: #2d71c9 !important;
                 border-color: rgba(45, 113, 201, .5) !important;
                 background: rgba(45, 113, 201, .1) !important;
+            }
+
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help),
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > :not(.utst-settings-section-title) {
+                margin-inline-start: 6px !important;
+                max-width: calc(100% - 6px) !important;
             }
 
             @media (prefers-reduced-motion: reduce) {

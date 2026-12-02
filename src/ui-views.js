@@ -1,3 +1,4 @@
+import { applyDeclarations, setStyledHtml } from './dom-styles.js';
 export function createTranslationBoxView({
     documentRef,
     root,
@@ -16,7 +17,7 @@ export function createTranslationBoxView({
 }) {
     const translationBox = documentRef.createElement('div');
     translationBox.id = 'utstTranslationBox';
-    translationBox.style.cssText = `
+    applyDeclarations(translationBox, `
             all: initial;
             position: absolute;
             background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4a 100%);
@@ -41,10 +42,10 @@ export function createTranslationBoxView({
             line-height: 1.35;
             direction: ltr;
             text-align: left;
-        `;
+        `);
     root.appendChild(translationBox);
 
-    translationBox.innerHTML = `
+    setStyledHtml(translationBox, `
             <div id="dragHandle" style="position:absolute; top:0; left:0; right:0; height:28px; background: linear-gradient(120deg, #3a3a3f, #4b4b52); border-radius: 12px 12px 0 0; cursor: move; display:flex; align-items:center; gap:8px; padding:0 68px 0 12px; color:#e5e5e5; font-size:12px; font-weight:600; letter-spacing:0.3px; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.08); user-select: none;">
                 <img class="utst-header-logo" data-utst-logo-src="${logoUrl}" alt="" draggable="false" aria-hidden="true">
                 <span id="utstPanelBrand" style="opacity:0.94; white-space:nowrap; font-size:17px; font-weight:750; letter-spacing:0.8px; margin-left:3px;">UTST</span>
@@ -250,7 +251,7 @@ export function createTranslationBoxView({
 
 
 
-    `;
+    `);
     const windowRef = documentRef.defaultView;
     const mobile = windowRef?.matchMedia('(pointer: coarse), (max-width: 640px)').matches;
     if (mobile) {
@@ -259,7 +260,7 @@ export function createTranslationBoxView({
             const textarea = documentRef.createElement('textarea');
             textarea.id = id;
             textarea.className = 'utst-mobile-editor';
-            textarea.style.cssText = original.style.cssText;
+            applyDeclarations(textarea, original.style.cssText);
             textarea.dir = 'auto';
             textarea.rows = 4;
             textarea.spellcheck = true;
@@ -283,7 +284,7 @@ export function createFullscreenOverlayView({
 }) {
     const fullscreenOverlay = documentRef.createElement('div');
     fullscreenOverlay.id = 'fullscreenOverlay';
-    fullscreenOverlay.style.cssText = `
+    applyDeclarations(fullscreenOverlay, `
         all: initial;
         position: fixed;
         inset: 0;
@@ -295,8 +296,8 @@ export function createFullscreenOverlayView({
         z-index: 10001;
         padding: 18px;
         box-sizing: border-box;
-    `;
-    fullscreenOverlay.innerHTML = `
+    `);
+    setStyledHtml(fullscreenOverlay, `
       <div id="fullscreenResizeHandle" role="separator" aria-orientation="vertical" aria-label="Resize translation panel"></div>
       <div id="fullscreenPanel" style="width: min(1100px, 95vw); min-height: 40vh; background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4a 100%); color: #fff; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 32px rgba(0,0,0,0.45); padding: 22px 22px 16px; position: relative;">
         <div id="fullscreenHeader" style="display:flex; align-items:center; justify-content: space-between; margin-bottom: 14px;">
@@ -335,7 +336,12 @@ export function createFullscreenOverlayView({
                 <div id="fullscreenSourceWrap" style="position:relative; flex:1; min-height:200px;">
                     <textarea id="fullscreenSource" spellcheck="false" autocorrect="off" autocapitalize="off" style="width:100%; height:100%; min-height:200px; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color:#fff; font-size:14px; line-height:1.5; resize: vertical; outline:none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);"></textarea>
                 </div>
+                <div id="fullscreenFileBadge" class="utst-file-list" aria-label="Imported files" hidden></div>
                 <div class="utst-fullscreen-actions" style="display:flex; gap:8px; margin-top:6px;">
+                    <button id="fullscreenImageImport" class="utst-image-import" type="button" title="Import an image" aria-label="Import an image">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.1 20.4a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                    </button>
+                    <input id="fullscreenImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,text/plain,.txt,.md,.csv,.tsv,.odt,.docx" multiple hidden>
                     <button id="fullscreenSourceDictate" class="utst-dictate-button" type="button" title="Start dictation" aria-label="Start dictation" aria-pressed="false" style="width:38px; height:38px; border-radius:9px; border:1px solid rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; cursor:pointer; background: rgba(255,255,255,0.06);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="9" y="3" width="6" height="11" rx="3"></rect>
@@ -358,6 +364,7 @@ export function createFullscreenOverlayView({
                         </svg>
                     </div>
                 </div>
+                <div id="fullscreenImageStatus" class="utst-image-status" role="status" aria-live="polite" hidden></div>
             </div>
             <div id="fullscreenSwap" title="Swap" style="align-self:center; width:40px; height:40px; border-radius:10px; background: transparent; border:none; box-shadow:none; display:flex; align-items:center; justify-content:center; cursor:pointer; transition: transform 0.2s ease; transform: rotate(var(--utst-swap-rot, 0deg));">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -412,7 +419,23 @@ export function createFullscreenOverlayView({
             </div>
         </div>
       </div>
-    `;
+      <div id="fullscreenFilePreview" class="utst-file-preview" hidden>
+        <section class="utst-file-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="fullscreenFilePreviewName">
+          <div class="utst-file-preview-header">
+            <strong id="fullscreenFilePreviewName"></strong>
+            <button id="fullscreenFilePreviewClose" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="utst-file-preview-body" tabindex="0">
+            <div id="fullscreenFilePreviewImageWrap" class="utst-preview-image-wrap" hidden>
+              <img id="fullscreenFilePreviewImage" alt="" draggable="false">
+              <div id="fullscreenFilePreviewTextLayer" class="utst-preview-text-layer" aria-hidden="true"></div>
+            </div>
+            <details id="fullscreenFilePreviewExtracted" class="utst-preview-extracted" hidden><summary></summary><pre></pre></details>
+            <pre id="fullscreenFilePreviewText" hidden></pre>
+          </div>
+        </section>
+      </div>
+    `);
     fullscreenOverlay.classList.add("utst-scroll");
     root.appendChild(fullscreenOverlay);
     return fullscreenOverlay;
@@ -421,7 +444,7 @@ export function createFullscreenOverlayView({
 export function createSelectionBubbleView({ documentRef, root, bubbleLabels }) {
     const selectionBubble = documentRef.createElement('div');
     selectionBubble.id = 'utstSelectionBubble';
-    selectionBubble.innerHTML = `
+    setStyledHtml(selectionBubble, `
       <button id="utstSelectionBubbleClose" type="button" title="${bubbleLabels.closeTitle}" aria-label="${bubbleLabels.closeTitle}">×</button>
       <div id="utstSelectionBubbleDivider" aria-hidden="true"></div>
       <button id="utstSelectionBubbleAction" type="button" title="${bubbleLabels.translateTitle}" aria-label="${bubbleLabels.translateTitle}">
@@ -438,7 +461,7 @@ export function createSelectionBubbleView({ documentRef, root, bubbleLabels }) {
         <button id="utstBubbleHideSite" class="utst-bubble-menu-btn" type="button">${bubbleLabels.hideSite}</button>
         <button id="utstBubbleHideGlobal" class="utst-bubble-menu-btn" type="button">${bubbleLabels.hideGlobal}</button>
       </div>
-    `;
+    `);
     root.appendChild(selectionBubble);
     return selectionBubble;
 }

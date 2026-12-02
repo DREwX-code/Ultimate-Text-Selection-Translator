@@ -98,8 +98,8 @@
 // @connect      translate.googleapis.com
 // @match        *://*/*
 // @run-at       document-start
-// @version      1.5.0
-// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script_no-background.png
+// @version      1.5.1
+// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script.png
 // @tag          translation
 // @tag          text selection
 // @tag          translate
@@ -128,8 +128,122 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+/*
+Third-party software included in this bundle:
+
+tesseract.js 6.0.1 - https://github.com/naptha/tesseract.js
+License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+
+fflate 0.8.3 - https://github.com/101arrowz/fflate
+License: MIT
+
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+regenerator-runtime 0.13.11 - https://github.com/facebook/regenerator
+License: MIT
+
+MIT License
+
+Copyright (c) 2014-present, Facebook, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 (function() {
 	"use strict";
+	var __defProp = Object.defineProperty;
+	var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+	var __getOwnPropNames = Object.getOwnPropertyNames;
+	var __hasOwnProp = Object.prototype.hasOwnProperty;
+	var __esmMin = (fn, res, err) => () => {
+		if (err) throw err[0];
+		try {
+			return fn && (res = fn(fn = 0)), res;
+		} catch (e) {
+			throw err = [e], e;
+		}
+	};
+	var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
+		for (var name in all) __defProp(target, name, {
+			get: all[name],
+			enumerable: true
+		});
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
+	};
+	var __copyProps = (to, from, except, desc) => {
+		if (from && typeof from === "object" || typeof from === "function") {
+			for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+				desc = __getOwnPropDesc(from, key);
+				__defProp(to, key, {
+					get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+					enumerable: !desc || desc.enumerable
+				});
+			}
+		}
+		return to;
+	};
+	var __toCommonJS = (mod) => __hasOwnProp.call(mod, "module.exports") ? mod["module.exports"] : __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+	var __require = ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, { get: (a, b) => (typeof require !== "undefined" ? require : a)[b] }) : x)(function(x) {
+		if (typeof require !== "undefined") return require.apply(this, arguments);
+		throw Error("Calling `require` for \"" + x + "\" in an environment that doesn't expose the `require` function. See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules for more details.");
+	});
+	function applyDeclarations(element, declarations) {
+		for (const declaration of declarations.split(";")) {
+			const colon = declaration.indexOf(":");
+			if (colon < 1) continue;
+			const property = declaration.slice(0, colon).trim();
+			let value = declaration.slice(colon + 1).trim();
+			const important = /\s*!important\s*$/i.test(value);
+			if (important) value = value.replace(/\s*!important\s*$/i, "");
+			if (property && value) element.style.setProperty(property, value, important ? "important" : "");
+		}
+	}
+	function setStyledHtml(element, markup) {
+		element.innerHTML = markup.replace(/\sstyle="([^"]*)"/g, " data-utst-style=\"$1\"");
+		element.querySelectorAll("[data-utst-style]").forEach((node) => {
+			applyDeclarations(node, node.getAttribute("data-utst-style"));
+			node.removeAttribute("data-utst-style");
+		});
+	}
 	function enhanceAccessibility(root) {
 		root.querySelectorAll("div[style*=\"cursor:pointer\"], div[style*=\"cursor: pointer\"]").forEach((element) => {
 			if (!element.id || element.id === "dragHandle") return;
@@ -171,7 +285,7 @@ limitations under the License.
 		} catch {
 			const field = documentRef.createElement("textarea");
 			field.value = text;
-			field.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
+			applyDeclarations(field, "position:fixed;top:0;left:0;opacity:0;font-size:16px;");
 			const root = documentRef.getElementById("utstShadowHost")?.shadowRoot || documentRef.body;
 			const focused = root.activeElement || documentRef.activeElement;
 			root.appendChild(field);
@@ -2215,7 +2329,7 @@ limitations under the License.
 			applyLanguagePanelContainerTheme(panelEl, searchEl);
 			const query = (searchEl && searchEl.value || "").toLowerCase();
 			const current = getLanguageGridCurrentValue(selectEl);
-			gridEl.innerHTML = getLanguageGridOptions(selectEl, customOptions).filter((option) => languageGridOptionMatchesQuery(option, query)).map((option) => buildLanguageGridButton(option, current, style)).join("");
+			setStyledHtml(gridEl, getLanguageGridOptions(selectEl, customOptions).filter((option) => languageGridOptionMatchesQuery(option, query)).map((option) => buildLanguageGridButton(option, current, style)).join(""));
 			bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
 			updateLanguageGridCurrentLabel(currentLabelEl, current);
 		}
@@ -2319,7 +2433,7 @@ limitations under the License.
 		}
 		function buildInlinePanel(selectEl, placeholder = getNavigatorPlaceholder()) {
 			const panel = documentRef.createElement("div");
-			panel.style.cssText = `
+			applyDeclarations(panel, `
             all: initial;
             display:none;
             position: absolute;
@@ -2331,11 +2445,11 @@ limitations under the License.
             border-radius: 10px;
             padding: 8px;
             z-index: 2147483646;
-        `;
-			panel.innerHTML = `
+        `);
+			setStyledHtml(panel, `
             <input class="inlineLangSearch" placeholder="${placeholder}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
             <div class="inlineLangGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; max-height:190px; overflow-y:auto; padding-top:8px;"></div>
-        `;
+        `);
 			panel.classList.add("utst-inline-lang-panel");
 			applyLanguagePanelContainerTheme(panel, panel.querySelector(".inlineLangSearch"));
 			panel.classList.add("utst-scroll");
@@ -2570,7 +2684,7 @@ limitations under the License.
 		}
 		function updateThemePickerCurrentLabel() {
 			if (!panelThemeCurrent) return;
-			panelThemeCurrent.innerHTML = getThemeLabelMarkup(panelThemeSelect ? normalizePanelTheme(panelThemeSelect.value || currentPanelTheme) : currentPanelTheme);
+			setStyledHtml(panelThemeCurrent, getThemeLabelMarkup(panelThemeSelect ? normalizePanelTheme(panelThemeSelect.value || currentPanelTheme) : currentPanelTheme));
 		}
 		function renderThemePickerOptions() {
 			if (!panelThemeGrid || !panelThemeSelect || !panelThemePanel) return;
@@ -2578,7 +2692,7 @@ limitations under the License.
 			applyThemePanelContainerTheme();
 			const selected = normalizePanelTheme(panelThemeSelect.value || currentPanelTheme);
 			const isLightTheme = currentPanelTheme === "light";
-			panelThemeGrid.innerHTML = [
+			setStyledHtml(panelThemeGrid, [
 				"blue",
 				"dark",
 				"light"
@@ -2604,7 +2718,7 @@ limitations under the License.
                     font-size:12px;
                     transition:background 0.15s ease, border 0.15s ease;
                 "><span class="utst-theme-option-label">${getThemeLabelMarkup(value)}</span></button>`;
-			}).join("");
+			}).join(""));
 			panelThemeGrid.querySelectorAll("button").forEach((btn) => {
 				const restoreThemeAfterPreview = () => {
 					if (!windowRef.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -3265,10 +3379,2381 @@ limitations under the License.
 			updateTranslatorTexts
 		};
 	}
+	var require_runtime = __commonJSMin(((exports, module) => {
+		var runtime = function(exports) {
+			"use strict";
+			var Op = Object.prototype;
+			var hasOwn = Op.hasOwnProperty;
+			var defineProperty = Object.defineProperty || function(obj, key, desc) {
+				obj[key] = desc.value;
+			};
+			var undefined;
+			var $Symbol = typeof Symbol === "function" ? Symbol : {};
+			var iteratorSymbol = $Symbol.iterator || "@@iterator";
+			var asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator";
+			var toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag";
+			function define(obj, key, value) {
+				Object.defineProperty(obj, key, {
+					value,
+					enumerable: true,
+					configurable: true,
+					writable: true
+				});
+				return obj[key];
+			}
+			try {
+				define({}, "");
+			} catch (err) {
+				define = function(obj, key, value) {
+					return obj[key] = value;
+				};
+			}
+			function wrap(innerFn, outerFn, self, tryLocsList) {
+				var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator;
+				var generator = Object.create(protoGenerator.prototype);
+				defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, new Context(tryLocsList || [])) });
+				return generator;
+			}
+			exports.wrap = wrap;
+			function tryCatch(fn, obj, arg) {
+				try {
+					return {
+						type: "normal",
+						arg: fn.call(obj, arg)
+					};
+				} catch (err) {
+					return {
+						type: "throw",
+						arg: err
+					};
+				}
+			}
+			var GenStateSuspendedStart = "suspendedStart";
+			var GenStateSuspendedYield = "suspendedYield";
+			var GenStateExecuting = "executing";
+			var GenStateCompleted = "completed";
+			var ContinueSentinel = {};
+			function Generator() {}
+			function GeneratorFunction() {}
+			function GeneratorFunctionPrototype() {}
+			var IteratorPrototype = {};
+			define(IteratorPrototype, iteratorSymbol, function() {
+				return this;
+			});
+			var getProto = Object.getPrototypeOf;
+			var NativeIteratorPrototype = getProto && getProto(getProto(values([])));
+			if (NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol)) IteratorPrototype = NativeIteratorPrototype;
+			var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype);
+			GeneratorFunction.prototype = GeneratorFunctionPrototype;
+			defineProperty(Gp, "constructor", {
+				value: GeneratorFunctionPrototype,
+				configurable: true
+			});
+			defineProperty(GeneratorFunctionPrototype, "constructor", {
+				value: GeneratorFunction,
+				configurable: true
+			});
+			GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction");
+			function defineIteratorMethods(prototype) {
+				[
+					"next",
+					"throw",
+					"return"
+				].forEach(function(method) {
+					define(prototype, method, function(arg) {
+						return this._invoke(method, arg);
+					});
+				});
+			}
+			exports.isGeneratorFunction = function(genFun) {
+				var ctor = typeof genFun === "function" && genFun.constructor;
+				return ctor ? ctor === GeneratorFunction || (ctor.displayName || ctor.name) === "GeneratorFunction" : false;
+			};
+			exports.mark = function(genFun) {
+				if (Object.setPrototypeOf) Object.setPrototypeOf(genFun, GeneratorFunctionPrototype);
+				else {
+					genFun.__proto__ = GeneratorFunctionPrototype;
+					define(genFun, toStringTagSymbol, "GeneratorFunction");
+				}
+				genFun.prototype = Object.create(Gp);
+				return genFun;
+			};
+			exports.awrap = function(arg) {
+				return { __await: arg };
+			};
+			function AsyncIterator(generator, PromiseImpl) {
+				function invoke(method, arg, resolve, reject) {
+					var record = tryCatch(generator[method], generator, arg);
+					if (record.type === "throw") reject(record.arg);
+					else {
+						var result = record.arg;
+						var value = result.value;
+						if (value && typeof value === "object" && hasOwn.call(value, "__await")) return PromiseImpl.resolve(value.__await).then(function(value) {
+							invoke("next", value, resolve, reject);
+						}, function(err) {
+							invoke("throw", err, resolve, reject);
+						});
+						return PromiseImpl.resolve(value).then(function(unwrapped) {
+							result.value = unwrapped;
+							resolve(result);
+						}, function(error) {
+							return invoke("throw", error, resolve, reject);
+						});
+					}
+				}
+				var previousPromise;
+				function enqueue(method, arg) {
+					function callInvokeWithMethodAndArg() {
+						return new PromiseImpl(function(resolve, reject) {
+							invoke(method, arg, resolve, reject);
+						});
+					}
+					return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg();
+				}
+				defineProperty(this, "_invoke", { value: enqueue });
+			}
+			defineIteratorMethods(AsyncIterator.prototype);
+			define(AsyncIterator.prototype, asyncIteratorSymbol, function() {
+				return this;
+			});
+			exports.AsyncIterator = AsyncIterator;
+			exports.async = function(innerFn, outerFn, self, tryLocsList, PromiseImpl) {
+				if (PromiseImpl === void 0) PromiseImpl = Promise;
+				var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl);
+				return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function(result) {
+					return result.done ? result.value : iter.next();
+				});
+			};
+			function makeInvokeMethod(innerFn, self, context) {
+				var state = GenStateSuspendedStart;
+				return function invoke(method, arg) {
+					if (state === GenStateExecuting) throw new Error("Generator is already running");
+					if (state === GenStateCompleted) {
+						if (method === "throw") throw arg;
+						return doneResult();
+					}
+					context.method = method;
+					context.arg = arg;
+					while (true) {
+						var delegate = context.delegate;
+						if (delegate) {
+							var delegateResult = maybeInvokeDelegate(delegate, context);
+							if (delegateResult) {
+								if (delegateResult === ContinueSentinel) continue;
+								return delegateResult;
+							}
+						}
+						if (context.method === "next") context.sent = context._sent = context.arg;
+						else if (context.method === "throw") {
+							if (state === GenStateSuspendedStart) {
+								state = GenStateCompleted;
+								throw context.arg;
+							}
+							context.dispatchException(context.arg);
+						} else if (context.method === "return") context.abrupt("return", context.arg);
+						state = GenStateExecuting;
+						var record = tryCatch(innerFn, self, context);
+						if (record.type === "normal") {
+							state = context.done ? GenStateCompleted : GenStateSuspendedYield;
+							if (record.arg === ContinueSentinel) continue;
+							return {
+								value: record.arg,
+								done: context.done
+							};
+						} else if (record.type === "throw") {
+							state = GenStateCompleted;
+							context.method = "throw";
+							context.arg = record.arg;
+						}
+					}
+				};
+			}
+			function maybeInvokeDelegate(delegate, context) {
+				var methodName = context.method;
+				var method = delegate.iterator[methodName];
+				if (method === undefined) {
+					context.delegate = null;
+					if (methodName === "throw" && delegate.iterator["return"]) {
+						context.method = "return";
+						context.arg = undefined;
+						maybeInvokeDelegate(delegate, context);
+						if (context.method === "throw") return ContinueSentinel;
+					}
+					if (methodName !== "return") {
+						context.method = "throw";
+						context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method");
+					}
+					return ContinueSentinel;
+				}
+				var record = tryCatch(method, delegate.iterator, context.arg);
+				if (record.type === "throw") {
+					context.method = "throw";
+					context.arg = record.arg;
+					context.delegate = null;
+					return ContinueSentinel;
+				}
+				var info = record.arg;
+				if (!info) {
+					context.method = "throw";
+					context.arg = new TypeError("iterator result is not an object");
+					context.delegate = null;
+					return ContinueSentinel;
+				}
+				if (info.done) {
+					context[delegate.resultName] = info.value;
+					context.next = delegate.nextLoc;
+					if (context.method !== "return") {
+						context.method = "next";
+						context.arg = undefined;
+					}
+				} else return info;
+				context.delegate = null;
+				return ContinueSentinel;
+			}
+			defineIteratorMethods(Gp);
+			define(Gp, toStringTagSymbol, "Generator");
+			define(Gp, iteratorSymbol, function() {
+				return this;
+			});
+			define(Gp, "toString", function() {
+				return "[object Generator]";
+			});
+			function pushTryEntry(locs) {
+				var entry = { tryLoc: locs[0] };
+				if (1 in locs) entry.catchLoc = locs[1];
+				if (2 in locs) {
+					entry.finallyLoc = locs[2];
+					entry.afterLoc = locs[3];
+				}
+				this.tryEntries.push(entry);
+			}
+			function resetTryEntry(entry) {
+				var record = entry.completion || {};
+				record.type = "normal";
+				delete record.arg;
+				entry.completion = record;
+			}
+			function Context(tryLocsList) {
+				this.tryEntries = [{ tryLoc: "root" }];
+				tryLocsList.forEach(pushTryEntry, this);
+				this.reset(true);
+			}
+			exports.keys = function(val) {
+				var object = Object(val);
+				var keys = [];
+				for (var key in object) keys.push(key);
+				keys.reverse();
+				return function next() {
+					while (keys.length) {
+						var key = keys.pop();
+						if (key in object) {
+							next.value = key;
+							next.done = false;
+							return next;
+						}
+					}
+					next.done = true;
+					return next;
+				};
+			};
+			function values(iterable) {
+				if (iterable) {
+					var iteratorMethod = iterable[iteratorSymbol];
+					if (iteratorMethod) return iteratorMethod.call(iterable);
+					if (typeof iterable.next === "function") return iterable;
+					if (!isNaN(iterable.length)) {
+						var i = -1, next = function next() {
+							while (++i < iterable.length) if (hasOwn.call(iterable, i)) {
+								next.value = iterable[i];
+								next.done = false;
+								return next;
+							}
+							next.value = undefined;
+							next.done = true;
+							return next;
+						};
+						return next.next = next;
+					}
+				}
+				return { next: doneResult };
+			}
+			exports.values = values;
+			function doneResult() {
+				return {
+					value: undefined,
+					done: true
+				};
+			}
+			Context.prototype = {
+				constructor: Context,
+				reset: function(skipTempReset) {
+					this.prev = 0;
+					this.next = 0;
+					this.sent = this._sent = undefined;
+					this.done = false;
+					this.delegate = null;
+					this.method = "next";
+					this.arg = undefined;
+					this.tryEntries.forEach(resetTryEntry);
+					if (!skipTempReset) {
+						for (var name in this) if (name.charAt(0) === "t" && hasOwn.call(this, name) && !isNaN(+name.slice(1))) this[name] = undefined;
+					}
+				},
+				stop: function() {
+					this.done = true;
+					var rootRecord = this.tryEntries[0].completion;
+					if (rootRecord.type === "throw") throw rootRecord.arg;
+					return this.rval;
+				},
+				dispatchException: function(exception) {
+					if (this.done) throw exception;
+					var context = this;
+					function handle(loc, caught) {
+						record.type = "throw";
+						record.arg = exception;
+						context.next = loc;
+						if (caught) {
+							context.method = "next";
+							context.arg = undefined;
+						}
+						return !!caught;
+					}
+					for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+						var entry = this.tryEntries[i];
+						var record = entry.completion;
+						if (entry.tryLoc === "root") return handle("end");
+						if (entry.tryLoc <= this.prev) {
+							var hasCatch = hasOwn.call(entry, "catchLoc");
+							var hasFinally = hasOwn.call(entry, "finallyLoc");
+							if (hasCatch && hasFinally) {
+								if (this.prev < entry.catchLoc) return handle(entry.catchLoc, true);
+								else if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc);
+							} else if (hasCatch) {
+								if (this.prev < entry.catchLoc) return handle(entry.catchLoc, true);
+							} else if (hasFinally) {
+								if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc);
+							} else throw new Error("try statement without catch or finally");
+						}
+					}
+				},
+				abrupt: function(type, arg) {
+					for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+						var entry = this.tryEntries[i];
+						if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) {
+							var finallyEntry = entry;
+							break;
+						}
+					}
+					if (finallyEntry && (type === "break" || type === "continue") && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc) finallyEntry = null;
+					var record = finallyEntry ? finallyEntry.completion : {};
+					record.type = type;
+					record.arg = arg;
+					if (finallyEntry) {
+						this.method = "next";
+						this.next = finallyEntry.finallyLoc;
+						return ContinueSentinel;
+					}
+					return this.complete(record);
+				},
+				complete: function(record, afterLoc) {
+					if (record.type === "throw") throw record.arg;
+					if (record.type === "break" || record.type === "continue") this.next = record.arg;
+					else if (record.type === "return") {
+						this.rval = this.arg = record.arg;
+						this.method = "return";
+						this.next = "end";
+					} else if (record.type === "normal" && afterLoc) this.next = afterLoc;
+					return ContinueSentinel;
+				},
+				finish: function(finallyLoc) {
+					for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+						var entry = this.tryEntries[i];
+						if (entry.finallyLoc === finallyLoc) {
+							this.complete(entry.completion, entry.afterLoc);
+							resetTryEntry(entry);
+							return ContinueSentinel;
+						}
+					}
+				},
+				"catch": function(tryLoc) {
+					for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+						var entry = this.tryEntries[i];
+						if (entry.tryLoc === tryLoc) {
+							var record = entry.completion;
+							if (record.type === "throw") {
+								var thrown = record.arg;
+								resetTryEntry(entry);
+							}
+							return thrown;
+						}
+					}
+					throw new Error("illegal catch attempt");
+				},
+				delegateYield: function(iterable, resultName, nextLoc) {
+					this.delegate = {
+						iterator: values(iterable),
+						resultName,
+						nextLoc
+					};
+					if (this.method === "next") this.arg = undefined;
+					return ContinueSentinel;
+				}
+			};
+			return exports;
+		}(typeof module === "object" ? module.exports : {});
+		try {
+			regeneratorRuntime = runtime;
+		} catch (accidentalStrictMode) {
+			if (typeof globalThis === "object") globalThis.regeneratorRuntime = runtime;
+			else Function("r", "regeneratorRuntime = r")(runtime);
+		}
+	}));
+	var require_getId = __commonJSMin(((exports, module) => {
+		module.exports = (prefix, cnt) => `${prefix}-${cnt}-${Math.random().toString(16).slice(3, 8)}`;
+	}));
+	var require_createJob = __commonJSMin(((exports, module) => {
+		var getId = require_getId();
+		var jobCounter = 0;
+		module.exports = ({ id: _id, action, payload = {} }) => {
+			let id = _id;
+			if (typeof id === "undefined") {
+				id = getId("Job", jobCounter);
+				jobCounter += 1;
+			}
+			return {
+				id,
+				action,
+				payload
+			};
+		};
+	}));
+	var require_log = __commonJSMin(((exports, module, this$2) => {
+		var logging = false;
+		exports.logging = logging;
+		exports.setLogging = (_logging) => {
+			logging = _logging;
+		};
+		exports.log = (...args) => logging ? console.log.apply(this$2, args) : null;
+	}));
+	var require_createScheduler = __commonJSMin(((exports, module, this$1) => {
+		var createJob = require_createJob();
+		var { log } = require_log();
+		var getId = require_getId();
+		var schedulerCounter = 0;
+		module.exports = () => {
+			const id = getId("Scheduler", schedulerCounter);
+			const workers = {};
+			const runningWorkers = {};
+			let jobQueue = [];
+			schedulerCounter += 1;
+			const getQueueLen = () => jobQueue.length;
+			const getNumWorkers = () => Object.keys(workers).length;
+			const dequeue = () => {
+				if (jobQueue.length !== 0) {
+					const wIds = Object.keys(workers);
+					for (let i = 0; i < wIds.length; i += 1) if (typeof runningWorkers[wIds[i]] === "undefined") {
+						jobQueue[0](workers[wIds[i]]);
+						break;
+					}
+				}
+			};
+			const queue = (action, payload) => new Promise((resolve, reject) => {
+				const job = createJob({
+					action,
+					payload
+				});
+				jobQueue.push(async (w) => {
+					jobQueue.shift();
+					runningWorkers[w.id] = job;
+					try {
+						resolve(await w[action].apply(this$1, [...payload, job.id]));
+					} catch (err) {
+						reject(err);
+					} finally {
+						delete runningWorkers[w.id];
+						dequeue();
+					}
+				});
+				log(`[${id}]: Add ${job.id} to JobQueue`);
+				log(`[${id}]: JobQueue length=${jobQueue.length}`);
+				dequeue();
+			});
+			const addWorker = (w) => {
+				workers[w.id] = w;
+				log(`[${id}]: Add ${w.id}`);
+				log(`[${id}]: Number of workers=${getNumWorkers()}`);
+				dequeue();
+				return w.id;
+			};
+			const addJob = async (action, ...payload) => {
+				if (getNumWorkers() === 0) throw Error(`[${id}]: You need to have at least one worker before adding jobs`);
+				return queue(action, payload);
+			};
+			const terminate = async () => {
+				Object.keys(workers).forEach(async (wid) => {
+					await workers[wid].terminate();
+				});
+				jobQueue = [];
+			};
+			return {
+				addWorker,
+				addJob,
+				terminate,
+				getQueueLen,
+				getNumWorkers
+			};
+		};
+	}));
+	var require_getEnvironment = __commonJSMin(((exports, module) => {
+		module.exports = (key) => {
+			const env = {};
+			if (typeof WorkerGlobalScope !== "undefined") env.type = "webworker";
+			else if (typeof document === "object") env.type = "browser";
+			else if (typeof process === "object" && typeof __require === "function") env.type = "node";
+			if (typeof key === "undefined") return env;
+			return env[key];
+		};
+	}));
+	var require_resolvePaths = __commonJSMin(((exports, module) => {
+		var resolveURL = require_getEnvironment()("type") === "browser" ? (s) => new URL(s, window.location.href).href : (s) => s;
+		module.exports = (options) => {
+			const opts = { ...options };
+			[
+				"corePath",
+				"workerPath",
+				"langPath"
+			].forEach((key) => {
+				if (options[key]) opts[key] = resolveURL(opts[key]);
+			});
+			return opts;
+		};
+	}));
+	var require_OEM = __commonJSMin(((exports, module) => {
+		module.exports = {
+			TESSERACT_ONLY: 0,
+			LSTM_ONLY: 1,
+			TESSERACT_LSTM_COMBINED: 2,
+			DEFAULT: 3
+		};
+	}));
+	var package_exports = __exportAll({
+		author: () => "",
+		browser: () => browser,
+		bugs: () => bugs,
+		collective: () => collective,
+		contributors: () => contributors,
+		default: () => package_default,
+		dependencies: () => dependencies,
+		description: () => description,
+		devDependencies: () => devDependencies,
+		homepage: () => homepage,
+		jsdelivr: () => jsdelivr,
+		license: () => license,
+		main: () => main,
+		name: () => name,
+		overrides: () => overrides,
+		repository: () => repository,
+		scripts: () => scripts,
+		type: () => type,
+		types: () => types,
+		unpkg: () => unpkg,
+		version: () => version
+	});
+	var name;
+	var version;
+	var description;
+	var main;
+	var type;
+	var types;
+	var unpkg;
+	var jsdelivr;
+	var scripts;
+	var browser;
+	var contributors;
+	var license;
+	var devDependencies;
+	var dependencies;
+	var overrides;
+	var repository;
+	var bugs;
+	var homepage;
+	var collective;
+	var package_default;
+	var init_package = __esmMin((() => {
+		name = "tesseract.js";
+		version = "6.0.1";
+		description = "Pure Javascript Multilingual OCR";
+		main = "src/index.js";
+		type = "commonjs";
+		types = "src/index.d.ts";
+		unpkg = "dist/tesseract.min.js";
+		jsdelivr = "dist/tesseract.min.js";
+		scripts = {
+			"start": "node scripts/server.js",
+			"build": "rimraf dist && webpack --config scripts/webpack.config.prod.js && rollup -c scripts/rollup.esm.mjs",
+			"profile:tesseract": "webpack-bundle-analyzer dist/tesseract-stats.json",
+			"profile:worker": "webpack-bundle-analyzer dist/worker-stats.json",
+			"prepublishOnly": "npm run build",
+			"wait": "rimraf dist && wait-on http://localhost:3000/dist/tesseract.min.js",
+			"test": "npm-run-all -p -r start test:all",
+			"test:all": "npm-run-all wait test:browser test:node:all",
+			"test:browser": "karma start karma.conf.js",
+			"test:node": "nyc mocha --exit --bail --require ./scripts/test-helper.mjs",
+			"test:node:all": "npm run test:node -- ./tests/*.test.mjs",
+			"lint": "eslint src",
+			"lint:fix": "eslint --fix src",
+			"postinstall": "opencollective-postinstall || true"
+		};
+		browser = { "./src/worker/node/index.js": "./src/worker/browser/index.js" };
+		contributors = ["jeromewu"];
+		license = "Apache-2.0";
+		devDependencies = {
+			"@babel/core": "^7.21.4",
+			"@babel/eslint-parser": "^7.21.3",
+			"@babel/preset-env": "^7.21.4",
+			"@rollup/plugin-commonjs": "^24.1.0",
+			"acorn": "^8.8.2",
+			"babel-loader": "^9.1.2",
+			"buffer": "^6.0.3",
+			"cors": "^2.8.5",
+			"eslint": "^7.32.0",
+			"eslint-config-airbnb-base": "^14.2.1",
+			"eslint-plugin-import": "^2.27.5",
+			"expect.js": "^0.3.1",
+			"express": "^4.18.2",
+			"mocha": "^10.2.0",
+			"npm-run-all": "^4.1.5",
+			"karma": "^6.4.2",
+			"karma-chrome-launcher": "^3.2.0",
+			"karma-firefox-launcher": "^2.1.2",
+			"karma-mocha": "^2.0.1",
+			"karma-webpack": "^5.0.0",
+			"nyc": "^15.1.0",
+			"rimraf": "^5.0.0",
+			"rollup": "^3.20.7",
+			"wait-on": "^7.0.1",
+			"webpack": "^5.79.0",
+			"webpack-bundle-analyzer": "^4.8.0",
+			"webpack-cli": "^5.0.1",
+			"webpack-dev-middleware": "^6.0.2",
+			"rollup-plugin-sourcemaps": "^0.6.3"
+		};
+		dependencies = {
+			"bmp-js": "^0.1.0",
+			"idb-keyval": "^6.2.0",
+			"is-url": "^1.2.4",
+			"node-fetch": "^2.6.9",
+			"opencollective-postinstall": "^2.0.3",
+			"regenerator-runtime": "^0.13.3",
+			"tesseract.js-core": "^6.0.0",
+			"wasm-feature-detect": "^1.2.11",
+			"zlibjs": "^0.3.1"
+		};
+		overrides = { "@rollup/pluginutils": "^5.0.2" };
+		repository = {
+			"type": "git",
+			"url": "https://github.com/naptha/tesseract.js.git"
+		};
+		bugs = { "url": "https://github.com/naptha/tesseract.js/issues" };
+		homepage = "https://github.com/naptha/tesseract.js";
+		collective = {
+			"type": "opencollective",
+			"url": "https://opencollective.com/tesseractjs"
+		};
+		package_default = {
+			name,
+			version,
+			description,
+			main,
+			type,
+			types,
+			unpkg,
+			jsdelivr,
+			scripts,
+			browser,
+			author: "",
+			contributors,
+			license,
+			devDependencies,
+			dependencies,
+			overrides,
+			repository,
+			bugs,
+			homepage,
+			collective
+		};
+	}));
+	var require_defaultOptions$1 = __commonJSMin(((exports, module) => {
+		module.exports = {
+			workerBlobURL: true,
+			logger: () => {}
+		};
+	}));
+	var require_defaultOptions = __commonJSMin(((exports, module) => {
+		var version = (init_package(), __toCommonJS(package_exports).default).version;
+		module.exports = {
+			...require_defaultOptions$1(),
+			workerPath: `https://cdn.jsdelivr.net/npm/tesseract.js@v${version}/dist/worker.min.js`
+		};
+	}));
+	var require_spawnWorker = __commonJSMin(((exports, module) => {
+		module.exports = ({ workerPath, workerBlobURL }) => {
+			let worker;
+			if (Blob && URL && workerBlobURL) {
+				const blob = new Blob([`importScripts("${workerPath}");`], { type: "application/javascript" });
+				worker = new Worker(URL.createObjectURL(blob));
+			} else worker = new Worker(workerPath);
+			return worker;
+		};
+	}));
+	var require_terminateWorker = __commonJSMin(((exports, module) => {
+		module.exports = (worker) => {
+			worker.terminate();
+		};
+	}));
+	var require_onMessage = __commonJSMin(((exports, module) => {
+		module.exports = (worker, handler) => {
+			worker.onmessage = ({ data }) => {
+				handler(data);
+			};
+		};
+	}));
+	var require_send = __commonJSMin(((exports, module) => {
+		module.exports = async (worker, packet) => {
+			worker.postMessage(packet);
+		};
+	}));
+	var require_loadImage = __commonJSMin(((exports, module) => {
+		var readFromBlobOrFile = (blob) => new Promise((resolve, reject) => {
+			const fileReader = new FileReader();
+			fileReader.onload = () => {
+				resolve(fileReader.result);
+			};
+			fileReader.onerror = ({ target: { error: { code } } }) => {
+				reject(Error(`File could not be read! Code=${code}`));
+			};
+			fileReader.readAsArrayBuffer(blob);
+		});
+		var loadImage = async (image) => {
+			let data = image;
+			if (typeof image === "undefined") return "undefined";
+			if (typeof image === "string") {
+				if (/data:image\/([a-zA-Z]*);base64,([^"]*)/.test(image)) data = atob(image.split(",")[1]).split("").map((c) => c.charCodeAt(0));
+				else data = await (await fetch(image)).arrayBuffer();
+			} else if (typeof HTMLElement !== "undefined" && image instanceof HTMLElement) {
+				if (image.tagName === "IMG") data = await loadImage(image.src);
+				if (image.tagName === "VIDEO") data = await loadImage(image.poster);
+				if (image.tagName === "CANVAS") await new Promise((resolve) => {
+					image.toBlob(async (blob) => {
+						data = await readFromBlobOrFile(blob);
+						resolve();
+					});
+				});
+			} else if (typeof OffscreenCanvas !== "undefined" && image instanceof OffscreenCanvas) data = await readFromBlobOrFile(await image.convertToBlob());
+			else if (image instanceof File || image instanceof Blob) data = await readFromBlobOrFile(image);
+			return new Uint8Array(data);
+		};
+		module.exports = loadImage;
+	}));
+	var require_browser = __commonJSMin(((exports, module) => {
+		module.exports = {
+			defaultOptions: require_defaultOptions(),
+			spawnWorker: require_spawnWorker(),
+			terminateWorker: require_terminateWorker(),
+			onMessage: require_onMessage(),
+			send: require_send(),
+			loadImage: require_loadImage()
+		};
+	}));
+	var require_createWorker = __commonJSMin(((exports, module) => {
+		var resolvePaths = require_resolvePaths();
+		var createJob = require_createJob();
+		var { log } = require_log();
+		var getId = require_getId();
+		var OEM = require_OEM();
+		var { defaultOptions, spawnWorker, terminateWorker, onMessage, loadImage, send } = require_browser();
+		var workerCounter = 0;
+		module.exports = async (langs = "eng", oem = OEM.LSTM_ONLY, _options = {}, config = {}) => {
+			const id = getId("Worker", workerCounter);
+			const { logger, errorHandler, ...options } = resolvePaths({
+				...defaultOptions,
+				..._options
+			});
+			const promises = {};
+			const currentLangs = typeof langs === "string" ? langs.split("+") : langs;
+			let currentOem = oem;
+			let currentConfig = config;
+			const lstmOnlyCore = [OEM.DEFAULT, OEM.LSTM_ONLY].includes(oem) && !options.legacyCore;
+			let workerResReject;
+			let workerResResolve;
+			const workerRes = new Promise((resolve, reject) => {
+				workerResResolve = resolve;
+				workerResReject = reject;
+			});
+			const workerError = (event) => {
+				workerResReject(event.message);
+			};
+			let worker = spawnWorker(options);
+			worker.onerror = workerError;
+			workerCounter += 1;
+			const startJob = ({ id: jobId, action, payload }) => new Promise((resolve, reject) => {
+				log(`[${id}]: Start ${jobId}, action=${action}`);
+				const promiseId = `${action}-${jobId}`;
+				promises[promiseId] = {
+					resolve,
+					reject
+				};
+				send(worker, {
+					workerId: id,
+					jobId,
+					action,
+					payload
+				});
+			});
+			const load = () => console.warn("`load` is depreciated and should be removed from code (workers now come pre-loaded)");
+			const loadInternal = (jobId) => startJob(createJob({
+				id: jobId,
+				action: "load",
+				payload: { options: {
+					lstmOnly: lstmOnlyCore,
+					corePath: options.corePath,
+					logging: options.logging
+				} }
+			}));
+			const writeText = (path, text, jobId) => startJob(createJob({
+				id: jobId,
+				action: "FS",
+				payload: {
+					method: "writeFile",
+					args: [path, text]
+				}
+			}));
+			const readText = (path, jobId) => startJob(createJob({
+				id: jobId,
+				action: "FS",
+				payload: {
+					method: "readFile",
+					args: [path, { encoding: "utf8" }]
+				}
+			}));
+			const removeFile = (path, jobId) => startJob(createJob({
+				id: jobId,
+				action: "FS",
+				payload: {
+					method: "unlink",
+					args: [path]
+				}
+			}));
+			const FS = (method, args, jobId) => startJob(createJob({
+				id: jobId,
+				action: "FS",
+				payload: {
+					method,
+					args
+				}
+			}));
+			const loadLanguageInternal = (_langs, jobId) => startJob(createJob({
+				id: jobId,
+				action: "loadLanguage",
+				payload: {
+					langs: _langs,
+					options: {
+						langPath: options.langPath,
+						dataPath: options.dataPath,
+						cachePath: options.cachePath,
+						cacheMethod: options.cacheMethod,
+						gzip: options.gzip,
+						lstmOnly: [OEM.DEFAULT, OEM.LSTM_ONLY].includes(currentOem) && !options.legacyLang
+					}
+				}
+			}));
+			const initializeInternal = (_langs, _oem, _config, jobId) => startJob(createJob({
+				id: jobId,
+				action: "initialize",
+				payload: {
+					langs: _langs,
+					oem: _oem,
+					config: _config
+				}
+			}));
+			const reinitialize = (langs = "eng", oem, config, jobId) => {
+				if (lstmOnlyCore && [OEM.TESSERACT_ONLY, OEM.TESSERACT_LSTM_COMBINED].includes(oem)) throw Error("Legacy model requested but code missing.");
+				const _oem = oem || currentOem;
+				currentOem = _oem;
+				const _config = config || currentConfig;
+				currentConfig = _config;
+				const _langs = (typeof langs === "string" ? langs.split("+") : langs).filter((x) => !currentLangs.includes(x));
+				currentLangs.push(..._langs);
+				if (_langs.length > 0) return loadLanguageInternal(_langs, jobId).then(() => initializeInternal(langs, _oem, _config, jobId));
+				return initializeInternal(langs, _oem, _config, jobId);
+			};
+			const setParameters = (params = {}, jobId) => startJob(createJob({
+				id: jobId,
+				action: "setParameters",
+				payload: { params }
+			}));
+			const recognize = async (image, opts = {}, output = { text: true }, jobId) => startJob(createJob({
+				id: jobId,
+				action: "recognize",
+				payload: {
+					image: await loadImage(image),
+					options: opts,
+					output
+				}
+			}));
+			const detect = async (image, jobId) => {
+				if (lstmOnlyCore) throw Error("`worker.detect` requires Legacy model, which was not loaded.");
+				return startJob(createJob({
+					id: jobId,
+					action: "detect",
+					payload: { image: await loadImage(image) }
+				}));
+			};
+			const terminate = async () => {
+				if (worker !== null) {
+					terminateWorker(worker);
+					worker = null;
+				}
+				return Promise.resolve();
+			};
+			onMessage(worker, ({ workerId, jobId, status, action, data }) => {
+				const promiseId = `${action}-${jobId}`;
+				if (status === "resolve") {
+					log(`[${workerId}]: Complete ${jobId}`);
+					promises[promiseId].resolve({
+						jobId,
+						data
+					});
+					delete promises[promiseId];
+				} else if (status === "reject") {
+					promises[promiseId].reject(data);
+					delete promises[promiseId];
+					if (action === "load") workerResReject(data);
+					if (errorHandler) errorHandler(data);
+					else throw Error(data);
+				} else if (status === "progress") logger({
+					...data,
+					userJobId: jobId
+				});
+			});
+			const resolveObj = {
+				id,
+				worker,
+				load,
+				writeText,
+				readText,
+				removeFile,
+				FS,
+				reinitialize,
+				setParameters,
+				recognize,
+				detect,
+				terminate
+			};
+			loadInternal().then(() => loadLanguageInternal(langs)).then(() => initializeInternal(langs, oem, config)).then(() => workerResResolve(resolveObj)).catch(() => {});
+			return workerRes;
+		};
+	}));
+	var require_Tesseract = __commonJSMin(((exports, module) => {
+		var createWorker = require_createWorker();
+		var recognize = async (image, langs, options) => {
+			const worker = await createWorker(langs, 1, options);
+			return worker.recognize(image).finally(async () => {
+				await worker.terminate();
+			});
+		};
+		var detect = async (image, options) => {
+			const worker = await createWorker("osd", 0, options);
+			return worker.detect(image).finally(async () => {
+				await worker.terminate();
+			});
+		};
+		module.exports = {
+			recognize,
+			detect
+		};
+	}));
+	var require_languages = __commonJSMin(((exports, module) => {
+		module.exports = {
+			AFR: "afr",
+			AMH: "amh",
+			ARA: "ara",
+			ASM: "asm",
+			AZE: "aze",
+			AZE_CYRL: "aze_cyrl",
+			BEL: "bel",
+			BEN: "ben",
+			BOD: "bod",
+			BOS: "bos",
+			BUL: "bul",
+			CAT: "cat",
+			CEB: "ceb",
+			CES: "ces",
+			CHI_SIM: "chi_sim",
+			CHI_TRA: "chi_tra",
+			CHR: "chr",
+			CYM: "cym",
+			DAN: "dan",
+			DEU: "deu",
+			DZO: "dzo",
+			ELL: "ell",
+			ENG: "eng",
+			ENM: "enm",
+			EPO: "epo",
+			EST: "est",
+			EUS: "eus",
+			FAS: "fas",
+			FIN: "fin",
+			FRA: "fra",
+			FRK: "frk",
+			FRM: "frm",
+			GLE: "gle",
+			GLG: "glg",
+			GRC: "grc",
+			GUJ: "guj",
+			HAT: "hat",
+			HEB: "heb",
+			HIN: "hin",
+			HRV: "hrv",
+			HUN: "hun",
+			IKU: "iku",
+			IND: "ind",
+			ISL: "isl",
+			ITA: "ita",
+			ITA_OLD: "ita_old",
+			JAV: "jav",
+			JPN: "jpn",
+			KAN: "kan",
+			KAT: "kat",
+			KAT_OLD: "kat_old",
+			KAZ: "kaz",
+			KHM: "khm",
+			KIR: "kir",
+			KOR: "kor",
+			KUR: "kur",
+			LAO: "lao",
+			LAT: "lat",
+			LAV: "lav",
+			LIT: "lit",
+			MAL: "mal",
+			MAR: "mar",
+			MKD: "mkd",
+			MLT: "mlt",
+			MSA: "msa",
+			MYA: "mya",
+			NEP: "nep",
+			NLD: "nld",
+			NOR: "nor",
+			ORI: "ori",
+			PAN: "pan",
+			POL: "pol",
+			POR: "por",
+			PUS: "pus",
+			RON: "ron",
+			RUS: "rus",
+			SAN: "san",
+			SIN: "sin",
+			SLK: "slk",
+			SLV: "slv",
+			SPA: "spa",
+			SPA_OLD: "spa_old",
+			SQI: "sqi",
+			SRP: "srp",
+			SRP_LATN: "srp_latn",
+			SWA: "swa",
+			SWE: "swe",
+			SYR: "syr",
+			TAM: "tam",
+			TEL: "tel",
+			TGK: "tgk",
+			TGL: "tgl",
+			THA: "tha",
+			TIR: "tir",
+			TUR: "tur",
+			UIG: "uig",
+			UKR: "ukr",
+			URD: "urd",
+			UZB: "uzb",
+			UZB_CYRL: "uzb_cyrl",
+			VIE: "vie",
+			YID: "yid"
+		};
+	}));
+	var require_PSM = __commonJSMin(((exports, module) => {
+		module.exports = {
+			OSD_ONLY: "0",
+			AUTO_OSD: "1",
+			AUTO_ONLY: "2",
+			AUTO: "3",
+			SINGLE_COLUMN: "4",
+			SINGLE_BLOCK_VERT_TEXT: "5",
+			SINGLE_BLOCK: "6",
+			SINGLE_LINE: "7",
+			SINGLE_WORD: "8",
+			CIRCLE_WORD: "9",
+			SINGLE_CHAR: "10",
+			SPARSE_TEXT: "11",
+			SPARSE_TEXT_OSD: "12",
+			RAW_LINE: "13"
+		};
+	}));
+	var import_src = __commonJSMin(((exports, module) => {
+		require_runtime();
+		var createScheduler = require_createScheduler();
+		var createWorker = require_createWorker();
+		var Tesseract = require_Tesseract();
+		var languages = require_languages();
+		var OEM = require_OEM();
+		var PSM = require_PSM();
+		var { setLogging } = require_log();
+		module.exports = {
+			languages,
+			OEM,
+			PSM,
+			createScheduler,
+			createWorker,
+			setLogging,
+			...Tesseract
+		};
+	}))();
+	var u8 = Uint8Array;
+	var u16 = Uint16Array;
+	var i32 = Int32Array;
+	var fleb = new u8([
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		1,
+		1,
+		1,
+		1,
+		2,
+		2,
+		2,
+		2,
+		3,
+		3,
+		3,
+		3,
+		4,
+		4,
+		4,
+		4,
+		5,
+		5,
+		5,
+		5,
+		0,
+		0,
+		0,
+		0
+	]);
+	var fdeb = new u8([
+		0,
+		0,
+		0,
+		0,
+		1,
+		1,
+		2,
+		2,
+		3,
+		3,
+		4,
+		4,
+		5,
+		5,
+		6,
+		6,
+		7,
+		7,
+		8,
+		8,
+		9,
+		9,
+		10,
+		10,
+		11,
+		11,
+		12,
+		12,
+		13,
+		13,
+		0,
+		0
+	]);
+	var clim = new u8([
+		16,
+		17,
+		18,
+		0,
+		8,
+		7,
+		9,
+		6,
+		10,
+		5,
+		11,
+		4,
+		12,
+		3,
+		13,
+		2,
+		14,
+		1,
+		15
+	]);
+	var freb = function(eb, start) {
+		var b = new u16(31);
+		for (var i = 0; i < 31; ++i) b[i] = start += 1 << eb[i - 1];
+		var r = new i32(b[30]);
+		for (var i = 1; i < 30; ++i) for (var j = b[i]; j < b[i + 1]; ++j) r[j] = j - b[i] << 5 | i;
+		return {
+			b,
+			r
+		};
+	};
+	var _a = freb(fleb, 2);
+	var fl = _a.b;
+	var revfl = _a.r;
+	fl[28] = 258, revfl[258] = 28;
+	var _b = freb(fdeb, 0);
+	var fd = _b.b;
+	_b.r;
+	var rev = new u16(32768);
+	for (var i = 0; i < 32768; ++i) {
+		var x = (i & 43690) >> 1 | (i & 21845) << 1;
+		x = (x & 52428) >> 2 | (x & 13107) << 2;
+		x = (x & 61680) >> 4 | (x & 3855) << 4;
+		rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+	}
+	var hMap = (function(cd, mb, r) {
+		var s = cd.length;
+		var i = 0;
+		var l = new u16(mb);
+		for (; i < s; ++i) if (cd[i]) ++l[cd[i] - 1];
+		var le = new u16(mb);
+		for (i = 1; i < mb; ++i) le[i] = le[i - 1] + l[i - 1] << 1;
+		var co;
+		if (r) {
+			co = new u16(1 << mb);
+			var rvb = 15 - mb;
+			for (i = 0; i < s; ++i) if (cd[i]) {
+				var sv = i << 4 | cd[i];
+				var r_1 = mb - cd[i];
+				var v = le[cd[i] - 1]++ << r_1;
+				for (var m = v | (1 << r_1) - 1; v <= m; ++v) co[rev[v] >> rvb] = sv;
+			}
+		} else {
+			co = new u16(s);
+			for (i = 0; i < s; ++i) if (cd[i]) co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+		}
+		return co;
+	});
+	var flt = new u8(288);
+	for (var i = 0; i < 144; ++i) flt[i] = 8;
+	for (var i = 144; i < 256; ++i) flt[i] = 9;
+	for (var i = 256; i < 280; ++i) flt[i] = 7;
+	for (var i = 280; i < 288; ++i) flt[i] = 8;
+	var fdt = new u8(32);
+	for (var i = 0; i < 32; ++i) fdt[i] = 5;
+	var flrm = hMap(flt, 9, 1);
+	var fdrm = hMap(fdt, 5, 1);
+	var max = function(a) {
+		var m = a[0];
+		for (var i = 1; i < a.length; ++i) if (a[i] > m) m = a[i];
+		return m;
+	};
+	var bits = function(d, p, m) {
+		var o = p / 8 | 0;
+		return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+	};
+	var bits16 = function(d, p) {
+		var o = p / 8 | 0;
+		return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+	};
+	var shft = function(p) {
+		return (p + 7) / 8 | 0;
+	};
+	var slc = function(v, s, e) {
+		if (s == null || s < 0) s = 0;
+		if (e == null || e > v.length) e = v.length;
+		return new u8(v.subarray(s, e));
+	};
+	var ec = [
+		"unexpected EOF",
+		"invalid block type",
+		"invalid length/literal",
+		"invalid distance",
+		"stream finished",
+		"no stream handler",
+		,
+		"no callback",
+		"invalid UTF-8 data",
+		"extra field too long",
+		"date not in range 1980-2099",
+		"filename too long",
+		"stream finishing",
+		"invalid zip data"
+	];
+	var err = function(ind, msg, nt) {
+		var e = new Error(msg || ec[ind]);
+		e.code = ind;
+		if (Error.captureStackTrace) Error.captureStackTrace(e, err);
+		if (!nt) throw e;
+		return e;
+	};
+	var inflt = function(dat, st, buf, dict) {
+		var sl = dat.length, dl = dict ? dict.length : 0;
+		if (!sl || st.f && !st.l) return buf || new u8(0);
+		var noBuf = !buf;
+		var resize = noBuf || st.i != 2;
+		var noSt = st.i;
+		if (noBuf) buf = new u8(sl * 3);
+		var cbuf = function(l) {
+			var bl = buf.length;
+			if (l > bl) {
+				var nbuf = new u8(Math.max(bl * 2, l));
+				nbuf.set(buf);
+				buf = nbuf;
+			}
+		};
+		var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+		var tbts = sl * 8;
+		do {
+			if (!lm) {
+				final = bits(dat, pos, 1);
+				var type = bits(dat, pos + 1, 3);
+				pos += 3;
+				if (!type) {
+					var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+					if (t > sl) {
+						if (noSt) err(0);
+						break;
+					}
+					if (resize) cbuf(bt + l);
+					buf.set(dat.subarray(s, t), bt);
+					st.b = bt += l, st.p = pos = t * 8, st.f = final;
+					continue;
+				} else if (type == 1) lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+				else if (type == 2) {
+					var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+					var tl = hLit + bits(dat, pos + 5, 31) + 1;
+					pos += 14;
+					var ldt = new u8(tl);
+					var clt = new u8(19);
+					for (var i = 0; i < hcLen; ++i) clt[clim[i]] = bits(dat, pos + i * 3, 7);
+					pos += hcLen * 3;
+					var clb = max(clt), clbmsk = (1 << clb) - 1;
+					var clm = hMap(clt, clb, 1);
+					for (var i = 0; i < tl;) {
+						var r = clm[bits(dat, pos, clbmsk)];
+						pos += r & 15;
+						var s = r >> 4;
+						if (s < 16) ldt[i++] = s;
+						else {
+							var c = 0, n = 0;
+							if (s == 16) n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
+							else if (s == 17) n = 3 + bits(dat, pos, 7), pos += 3;
+							else if (s == 18) n = 11 + bits(dat, pos, 127), pos += 7;
+							while (n--) ldt[i++] = c;
+						}
+					}
+					var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+					lbt = max(lt);
+					dbt = max(dt);
+					lm = hMap(lt, lbt, 1);
+					dm = hMap(dt, dbt, 1);
+				} else err(1);
+				if (pos > tbts) {
+					if (noSt) err(0);
+					break;
+				}
+			}
+			if (resize) cbuf(bt + 131072);
+			var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+			var lpos = pos;
+			for (;; lpos = pos) {
+				var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+				pos += c & 15;
+				if (pos > tbts) {
+					if (noSt) err(0);
+					break;
+				}
+				if (!c) err(2);
+				if (sym < 256) buf[bt++] = sym;
+				else if (sym == 256) {
+					lpos = pos, lm = null;
+					break;
+				} else {
+					var add = sym - 254;
+					if (sym > 264) {
+						var i = sym - 257, b = fleb[i];
+						add = bits(dat, pos, (1 << b) - 1) + fl[i];
+						pos += b;
+					}
+					var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+					if (!d) err(3);
+					pos += d & 15;
+					var dt = fd[dsym];
+					if (dsym > 3) {
+						var b = fdeb[dsym];
+						dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+					}
+					if (pos > tbts) {
+						if (noSt) err(0);
+						break;
+					}
+					if (resize) cbuf(bt + 131072);
+					var end = bt + add;
+					if (bt < dt) {
+						var shift = dl - dt, dend = Math.min(dt, end);
+						if (shift + bt < 0) err(3);
+						for (; bt < dend; ++bt) buf[bt] = dict[shift + bt];
+					}
+					for (; bt < end; ++bt) buf[bt] = buf[bt - dt];
+				}
+			}
+			st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+			if (lm) final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+		} while (!final);
+		return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+	};
+	var et = new u8(0);
+	var b2 = function(d, b) {
+		return d[b] | d[b + 1] << 8;
+	};
+	var b4 = function(d, b) {
+		return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+	};
+	var b8 = function(d, b) {
+		return b4(d, b) + b4(d, b + 4) * 4294967296;
+	};
+	function inflateSync(data, opts) {
+		return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+	}
+	var td = typeof TextDecoder != "undefined" && new TextDecoder();
+	try {
+		td.decode(et, { stream: true });
+	} catch (e) {}
+	var dutf8 = function(d) {
+		for (var r = "", i = 0;;) {
+			var c = d[i++];
+			var eb = (c > 127) + (c > 223) + (c > 239);
+			if (i + eb > d.length) return {
+				s: r,
+				r: slc(d, i - 1)
+			};
+			if (!eb) r += String.fromCharCode(c);
+			else if (eb == 3) c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+			else if (eb & 1) r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
+			else r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
+		}
+	};
+	function strFromU8(dat, latin1) {
+		if (latin1) {
+			var r = "";
+			for (var i = 0; i < dat.length; i += 16384) r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
+			return r;
+		} else if (td) return td.decode(dat);
+		else {
+			var _a = dutf8(dat), s = _a.s, r = _a.r;
+			if (r.length) err(8);
+			return s;
+		}
+	}
+	var slzh = function(d, b) {
+		return b + 30 + b2(d, b + 26) + b2(d, b + 28);
+	};
+	var zh = function(d, b, z) {
+		var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
+		var _a = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a[0], su = _a[1], off = _a[2];
+		return [
+			b2(d, b + 10),
+			sc,
+			su,
+			fn,
+			es + efl + b2(d, b + 32),
+			off
+		];
+	};
+	var z64hs = function(d, b, l, z, sc, su, off) {
+		var nsc = sc == 0xffffffff, nsu = su == 0xffffffff, noff = off == 0xffffffff, e = b + l;
+		var nf = nsc + nsu + noff;
+		if (z && nf) {
+			for (; b + 4 < e; b += 4 + b2(d, b + 2)) if (b2(d, b) == 1) return [
+				nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+				nsu ? b8(d, b + 4) : su,
+				noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+				1
+			];
+			if (z < 2) err(13);
+		}
+		return [
+			sc,
+			su,
+			off,
+			0
+		];
+	};
+	function unzipSync(data, opts) {
+		var files = {};
+		var e = data.length - 22;
+		for (; b4(data, e) != 0x6054b50; --e) if (!e || data.length - e > 65558) err(13);
+		var c = b2(data, e + 8);
+		if (!c) return {};
+		var o = b4(data, e + 16);
+		var z = b4(data, e - 20) == 0x7064b50;
+		if (z) {
+			var ze = b4(data, e - 12);
+			z = b4(data, ze) == 0x6064b50;
+			if (z) {
+				c = b4(data, ze + 32);
+				o = b4(data, ze + 48);
+			}
+		}
+		var fltr = opts && opts.filter;
+		for (var i = 0; i < c; ++i) {
+			var _a = zh(data, o, z), c_2 = _a[0], sc = _a[1], su = _a[2], fn = _a[3], no = _a[4], b = slzh(data, _a[5]);
+			o = no;
+			if (!fltr || fltr({
+				name: fn,
+				size: sc,
+				originalSize: su,
+				compression: c_2
+			})) {
+				if (!c_2) files[fn] = slc(data, b, b + sc);
+				else if (c_2 == 8) files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+				else err(14, "unknown compression type " + c_2);
+			}
+		}
+		return files;
+	}
+	async function extractDocumentText(file, DOMParserClass = DOMParser) {
+		if (file.size > 0xa00000) throw new Error("size");
+		const odt = /\.odt$/i.test(file.name);
+		const xmlPath = odt ? "content.xml" : "word/document.xml";
+		const bytes = new Uint8Array(await file.arrayBuffer());
+		let rejected = false;
+		const entries = unzipSync(bytes, { filter: (entry) => {
+			if (entry.name !== xmlPath) return false;
+			if (entry.originalSize > 5242880) {
+				rejected = true;
+				return false;
+			}
+			return true;
+		} });
+		if (rejected || !entries[xmlPath]) throw new Error("document");
+		const xml = strFromU8(entries[xmlPath]);
+		if (/<!DOCTYPE/i.test(xml)) throw new Error("document");
+		const doc = new DOMParserClass().parseFromString(xml, "application/xml");
+		if (doc.querySelector("parsererror")) throw new Error("document");
+		const namespace = odt ? "urn:oasis:names:tc:opendocument:xmlns:text:1.0" : "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+		return [...doc.getElementsByTagNameNS(namespace, "p")].map((p) => p.textContent).join("\n").trim();
+	}
+	var keys = [
+		"Show recognized text",
+		"Remove",
+		"File removed; edited text was kept.",
+		"The source text changed; the file was not inserted.",
+		"The file is empty or the text exceeds 50,000 characters.",
+		"Choose an image smaller than 15 MB.",
+		"Preparing image recognition…",
+		"Reading image",
+		"No text found in this image.",
+		"Image recognition failed. Check your connection or try another site.",
+		"Import a file",
+		"Close preview",
+		"Text files must be smaller than 1 MB.",
+		"Could not read this file.",
+		"Unsupported file type.",
+		"Languages",
+		"Appearance",
+		"Shortcut",
+		"Selection bubble",
+		"Retry",
+		"Translation panel",
+		"Open translation panel",
+		"Settings",
+		"Close",
+		"Back",
+		"Swap languages",
+		"Clear source text",
+		"Copy source",
+		"Copy translation",
+		"Start dictation",
+		"Listen",
+		"Source actions",
+		"Imported files",
+		"Resize translation panel",
+		"Stop dictation",
+		"Voice dictation is not supported by this browser"
+	];
+	var translations = {
+		"en": [
+			"Show recognized text",
+			"Remove",
+			"File removed; edited text was kept.",
+			"The source text changed; the file was not inserted.",
+			"The file is empty or the text exceeds 50,000 characters.",
+			"Choose an image smaller than 15 MB.",
+			"Preparing image recognition…",
+			"Reading image",
+			"No text found in this image.",
+			"Image recognition failed. Check your connection or try another site.",
+			"Import a file",
+			"Close preview",
+			"Text files must be smaller than 1 MB.",
+			"Could not read this file.",
+			"Unsupported file type.",
+			"Languages",
+			"Appearance",
+			"Shortcut",
+			"Selection bubble",
+			"Retry",
+			"Translation panel",
+			"Open translation panel",
+			"Settings",
+			"Close",
+			"Back",
+			"Swap languages",
+			"Clear source text",
+			"Copy source",
+			"Copy translation",
+			"Start dictation",
+			"Listen",
+			"Source actions",
+			"Imported files",
+			"Resize translation panel",
+			"Stop dictation",
+			"Voice dictation is not supported by this browser"
+		],
+		"fr": [
+			"Afficher le texte reconnu",
+			"Retirer",
+			"Fichier retiré ; le texte modifié a été conservé.",
+			"Le texte source a changé ; le fichier n’a pas été inséré.",
+			"Le fichier est vide ou le texte dépasse 50 000 caractères.",
+			"Choisis une image de moins de 15 Mo.",
+			"Préparation de la reconnaissance…",
+			"Lecture de l’image",
+			"Aucun texte détecté dans cette image.",
+			"La reconnaissance a échoué. Vérifie ta connexion ou essaie sur un autre site.",
+			"Importer un fichier",
+			"Fermer l’aperçu",
+			"Le fichier texte doit faire moins de 1 Mo.",
+			"Impossible de lire ce fichier.",
+			"Ce type de fichier n’est pas pris en charge.",
+			"Langues",
+			"Apparence",
+			"Raccourci",
+			"Bulle de sélection",
+			"Réessayer",
+			"Volet de traduction",
+			"Ouvrir le volet de traduction",
+			"Paramètres",
+			"Fermer",
+			"Retour",
+			"Inverser les langues",
+			"Effacer le texte source",
+			"Copier le texte source",
+			"Copier la traduction",
+			"Démarrer la dictée",
+			"Écouter",
+			"Actions du texte source",
+			"Fichiers importés",
+			"Redimensionner le volet de traduction",
+			"Arrêter la dictée",
+			"La dictée vocale n’est pas prise en charge par ce navigateur"
+		],
+		"es": [
+			"Mostrar texto reconocido",
+			"Quitar",
+			"Archivo eliminado; Se mantuvo el texto editado.",
+			"El texto fuente cambió; el archivo no fue insertado.",
+			"El archivo está vacío o el texto supera los 50.000 caracteres.",
+			"Elija una imagen de menos de 15 MB.",
+			"Preparando el reconocimiento de imágenes…",
+			"Imagen de lectura",
+			"No se encontró texto en esta imagen.",
+			"Error en el reconocimiento de imágenes. Verifique su conexión o pruebe con otro sitio.",
+			"Importar un archivo",
+			"Cerrar vista previa",
+			"Los archivos de texto deben tener un tamaño inferior a 1 MB.",
+			"No se pudo leer este archivo.",
+			"Tipo de archivo no compatible.",
+			"Idiomas",
+			"Apariencia",
+			"Atajo",
+			"Burbuja de selección",
+			"Reintentar",
+			"Panel de traducción",
+			"Abrir panel de traducción",
+			"Configuración",
+			"Cerrar",
+			"Atrás",
+			"Intercambiar idiomas",
+			"Borrar texto fuente",
+			"Copiar fuente",
+			"Copiar traducción",
+			"Iniciar dictado",
+			"Escuchar",
+			"Acciones fuente",
+			"Archivos importados",
+			"Cambiar el tamaño del panel de traducción",
+			"detener el dictado",
+			"Este navegador no admite el dictado de voz"
+		],
+		"de": [
+			"Erkannten Text anzeigen",
+			"Entfernen",
+			"Datei entfernt; Der bearbeitete Text wurde beibehalten.",
+			"Der Quelltext wurde geändert; Die Datei wurde nicht eingefügt.",
+			"Die Datei ist leer oder der Text umfasst mehr als 50.000 Zeichen.",
+			"Wählen Sie ein Bild, das kleiner als 15 MB ist.",
+			"Bilderkennung wird vorbereitet…",
+			"Bild lesen",
+			"In diesem Bild wurde kein Text gefunden.",
+			"Die Bilderkennung ist fehlgeschlagen. Überprüfen Sie Ihre Verbindung oder versuchen Sie es mit einer anderen Website.",
+			"Importieren Sie eine Datei",
+			"Vorschau schließen",
+			"Textdateien müssen kleiner als 1 MB sein.",
+			"Diese Datei konnte nicht gelesen werden.",
+			"Nicht unterstützter Dateityp.",
+			"Sprachen",
+			"Aussehen",
+			"Abkürzung",
+			"Auswahlblase",
+			"Versuchen Sie es noch einmal",
+			"Übersetzungsfenster",
+			"Übersetzungsfenster öffnen",
+			"Einstellungen",
+			"Schließen",
+			"Zurück",
+			"Sprachen tauschen",
+			"Klarer Quelltext",
+			"Quelle kopieren",
+			"Übersetzung kopieren",
+			"Diktat starten",
+			"Hören Sie",
+			"Quellaktionen",
+			"Importierte Dateien",
+			"Größe des Übersetzungsbereichs ändern",
+			"Stoppen Sie das Diktat",
+			"Sprachdiktate werden von diesem Browser nicht unterstützt"
+		],
+		"it": [
+			"Mostra testo riconosciuto",
+			"Rimuovi",
+			"File rimosso; il testo modificato è stato mantenuto.",
+			"Il testo originale è cambiato; il file non è stato inserito.",
+			"Il file è vuoto o il testo supera i 50.000 caratteri.",
+			"Scegli un'immagine più piccola di 15 MB.",
+			"Preparazione del riconoscimento delle immagini…",
+			"Lettura dell'immagine",
+			"Nessun testo trovato in questa immagine.",
+			"Il riconoscimento dell'immagine non è riuscito. Controlla la connessione o prova un altro sito.",
+			"Importa un file",
+			"Chiudi l'anteprima",
+			"I file di testo devono essere inferiori a 1 MB.",
+			"Impossibile leggere questo file.",
+			"Tipo di file non supportato.",
+			"Lingue",
+			"Aspetto",
+			"Scorciatoia",
+			"Bolla di selezione",
+			"Riprova",
+			"Pannello di traduzione",
+			"Apri il pannello di traduzione",
+			"Impostazioni",
+			"Chiudi",
+			"Indietro",
+			"Scambiare le lingue",
+			"Cancella il testo di partenza",
+			"Copia fonte",
+			"Copia traduzione",
+			"Inizia la dettatura",
+			"Ascolta",
+			"Azioni di origine",
+			"File importati",
+			"Ridimensiona il pannello di traduzione",
+			"Interrompi la dettatura",
+			"La dettatura vocale non è supportata da questo browser"
+		],
+		"pt": [
+			"Mostrar texto reconhecido",
+			"Remover",
+			"Arquivo removido; o texto editado foi mantido.",
+			"O texto fonte mudou; o arquivo não foi inserido.",
+			"O arquivo está vazio ou o texto excede 50.000 caracteres.",
+			"Escolha uma imagem menor que 15 MB.",
+			"Preparando reconhecimento de imagem…",
+			"Lendo imagem",
+			"Nenhum texto encontrado nesta imagem.",
+			"Falha no reconhecimento de imagem. Verifique sua conexão ou tente outro site.",
+			"Importar um arquivo",
+			"Fechar visualização",
+			"Os arquivos de texto devem ter menos de 1 MB.",
+			"Não foi possível ler este arquivo.",
+			"Tipo de arquivo não suportado.",
+			"Idiomas",
+			"Aparência",
+			"Atalho",
+			"Bolha de seleção",
+			"Tentar novamente",
+			"Painel de tradução",
+			"Abrir painel de tradução",
+			"Configurações",
+			"Fechar",
+			"Voltar",
+			"Trocar idiomas",
+			"Limpar texto fonte",
+			"Fonte de cópia",
+			"Copiar tradução",
+			"Iniciar ditado",
+			"Ouça",
+			"Ações de origem",
+			"Arquivos importados",
+			"Redimensionar painel de tradução",
+			"Pare o ditado",
+			"O ditado de voz não é compatível com este navegador"
+		],
+		"ru": [
+			"Показать распознанный текст",
+			"Удалить",
+			"Файл удален; отредактированный текст сохранен.",
+			"Исходный текст изменился; файл не вставился.",
+			"Файл пуст или текст превышает 50 000 символов.",
+			"Выберите изображение размером менее 15 МБ.",
+			"Подготовка распознавания изображений…",
+			"Чтение изображения",
+			"На этом изображении текст не найден.",
+			"Распознавание изображения не удалось. Проверьте подключение или попробуйте другой сайт.",
+			"Импортировать файл",
+			"Закрыть предварительный просмотр",
+			"Текстовые файлы должны быть меньше 1 МБ.",
+			"Не удалось прочитать этот файл.",
+			"Неподдерживаемый тип файла.",
+			"Языки",
+			"Внешний вид",
+			"Ярлык",
+			"Пузырь выбора",
+			"Повторить попытку",
+			"Панель перевода",
+			"Открыть панель перевода",
+			"Настройки",
+			"Закрыть",
+			"Назад",
+			"Поменять языки",
+			"Очистить исходный текст",
+			"Копировать источник",
+			"Копировать перевод",
+			"Начать диктовку",
+			"Слушай",
+			"Исходные действия",
+			"Импортированные файлы",
+			"Изменение размера панели перевода",
+			"Остановить диктовку",
+			"Голосовой диктовку не поддерживает этот браузер"
+		],
+		"zh-CN": [
+			"显示识别的文本",
+			"删除",
+			"文件已删除；编辑后的文本被保留。",
+			"源文本已更改；文件未插入。",
+			"文件为空或文本超过 50,000 个字符。",
+			"选择小于 15 MB 的图像。",
+			"准备图像识别...",
+			"读图",
+			"在此图像中未找到任何文字。",
+			"图像识别失败。检查您的连接或尝试其他站点。",
+			"导入文件",
+			"关闭预览",
+			"文本文件必须小于 1 MB。",
+			"无法读取该文件。",
+			"不支持的文件类型。",
+			"语言",
+			"外观",
+			"快捷方式",
+			"选择气泡",
+			"重试",
+			"翻译面板",
+			"打开翻译面板",
+			"设置",
+			"关闭",
+			"返回",
+			"交换语言",
+			"清除源文本",
+			"复制来源",
+			"复制翻译",
+			"开始听写",
+			"听",
+			"来源行动",
+			"导入的文件",
+			"调整翻译面板的大小",
+			"停止听写",
+			"该浏览器不支持语音听写"
+		],
+		"ja": [
+			"認識されたテキストを表示する",
+			"削除",
+			"ファイルが削除されました。編集したテキストは保存されていました。",
+			"ソーステキストが変更されました。ファイルが挿入されていませんでした。",
+			"ファイルが空であるか、テキストが 50,000 文字を超えています。",
+			"15 MB より小さい画像を選択してください。",
+			"画像認識を準備しています…",
+			"読書イメージ",
+			"この画像にはテキストが見つかりません。",
+			"画像認識に失敗しました。接続を確認するか、別のサイトを試してください。",
+			"ファイルをインポートする",
+			"プレビューを閉じる",
+			"テキスト ファイルは 1 MB 未満である必要があります。",
+			"このファイルを読み取れませんでした。",
+			"サポートされていないファイル形式です。",
+			"言語",
+			"外観",
+			"ショートカット",
+			"選択バブル",
+			"再試行",
+			"翻訳パネル",
+			"翻訳パネルを開く",
+			"設定",
+			"閉じる",
+			"戻る",
+			"言語を交換する",
+			"ソーステキストを明確にする",
+			"ソースをコピーする",
+			"翻訳をコピーする",
+			"ディクテーションを開始する",
+			"聞いてください",
+			"ソースアクション",
+			"インポートされたファイル",
+			"翻訳パネルのサイズ変更",
+			"ディクテーションを停止する",
+			"このブラウザでは音声ディクテーションがサポートされていません"
+		],
+		"ar": [
+			"إظهار النص الذي تم التعرف عليه",
+			"إزالة",
+			"تمت إزالة الملف؛ تم الاحتفاظ بالنص المحرر.",
+			"تم تغيير النص المصدر؛ لم يتم إدراج الملف.",
+			"الملف فارغ أو النص يتجاوز 50000 حرف.",
+			"اختر صورة أصغر من 15 ميغابايت.",
+			"جارٍ تحضير التعرف على الصور…",
+			"صورة القراءة",
+			"لم يتم العثور على نص في هذه الصورة.",
+			"فشل التعرف على الصورة. تحقق من اتصالك أو جرب موقعًا آخر.",
+			"استيراد ملف",
+			"إغلاق المعاينة",
+			"يجب أن يكون حجم الملفات النصية أقل من 1 ميغابايت.",
+			"لا يمكن قراءة هذا الملف.",
+			"نوع الملف غير معتمد.",
+			"اللغات",
+			"المظهر",
+			"الاختصار",
+			"فقاعة الاختيار",
+			"أعد المحاولة",
+			"لوحة الترجمة",
+			"افتح لوحة الترجمة",
+			"الإعدادات",
+			"إغلاق",
+			"العودة",
+			"تبادل اللغات",
+			"مسح النص المصدر",
+			"نسخ المصدر",
+			"نسخ الترجمة",
+			"بدء الإملاء",
+			"استمع",
+			"إجراءات المصدر",
+			"الملفات المستوردة",
+			"تغيير حجم لوحة الترجمة",
+			"توقف عن الإملاء",
+			"الإملاء الصوتي غير مدعوم في هذا المتصفح"
+		],
+		"hi": [
+			"मान्यता प्राप्त पाठ दिखाएँ",
+			"हटाओ",
+			"फ़ाइल हटा दी गई; संपादित पाठ रखा गया था.",
+			"स्रोत पाठ बदल गया; फ़ाइल सम्मिलित नहीं की गई थी.",
+			"फ़ाइल खाली है या पाठ 50,000 वर्णों से अधिक है.",
+			"15 एमबी से छोटी छवि चुनें.",
+			"छवि पहचान तैयार की जा रही है...",
+			"छवि पढ़ना",
+			"इस छवि में कोई पाठ नहीं मिला.",
+			"छवि पहचान विफल रही. अपना कनेक्शन जाँचें या कोई अन्य साइट आज़माएँ।",
+			"एक फ़ाइल आयात करें",
+			"पूर्वावलोकन बंद करें",
+			"टेक्स्ट फ़ाइलें 1 एमबी से छोटी होनी चाहिए.",
+			"इस फ़ाइल को पढ़ा नहीं जा सका.",
+			"असमर्थित फ़ाइल प्रकार।",
+			"भाषाएँ",
+			"दिखावट",
+			"शॉर्टकट",
+			"चयन बुलबुला",
+			"पुनः प्रयास करें",
+			"अनुवाद पैनल",
+			"अनुवाद पैनल खोलें",
+			"सेटिंग्स",
+			"बंद करें",
+			"वापस",
+			"भाषाओं की अदला-बदली करें",
+			"स्रोत पाठ साफ़ करें",
+			"स्रोत कॉपी करें",
+			"अनुवाद कॉपी करें",
+			"श्रुतलेख प्रारंभ करें",
+			"सुनो",
+			"स्रोत क्रियाएं",
+			"आयातित फ़ाइलें",
+			"अनुवाद पैनल का आकार बदलें",
+			"श्रुतलेख बंद करो",
+			"ध्वनि श्रुतलेख इस ब्राउज़र द्वारा समर्थित नहीं है"
+		],
+		"ko": [
+			"인식된 텍스트 표시",
+			"제거",
+			"파일이 제거되었습니다. 편집된 텍스트는 그대로 유지되었습니다.",
+			"원본 텍스트가 변경되었습니다. 파일이 삽입되지 않았습니다.",
+			"파일이 비어 있거나 텍스트가 50,000자를 초과합니다.",
+			"15MB보다 작은 이미지를 선택하세요.",
+			"이미지 인식 준비 중…",
+			"이미지 읽기",
+			"이 이미지에는 텍스트가 없습니다.",
+			"이미지 인식에 실패했습니다. 연결을 확인하거나 다른 사이트를 시도해 보세요.",
+			"파일 가져오기",
+			"미리보기 닫기",
+			"텍스트 파일은 1MB보다 작아야 합니다.",
+			"이 파일을 읽을 수 없습니다.",
+			"지원되지 않는 파일 형식입니다.",
+			"언어",
+			"외관",
+			"바로가기",
+			"선택 풍선",
+			"재시도",
+			"번역 패널",
+			"번역 패널 열기",
+			"설정",
+			"닫기",
+			"뒤로",
+			"언어 교환",
+			"원본 텍스트 지우기",
+			"소스 복사",
+			"번역 복사",
+			"받아쓰기 시작",
+			"들어봐",
+			"소스 작업",
+			"가져온 파일",
+			"번역 패널 크기 조정",
+			"받아쓰기 중지",
+			"이 브라우저에서는 음성 받아쓰기가 지원되지 않습니다."
+		],
+		"tr": [
+			"Tanınan metni göster",
+			"Kaldır",
+			"Dosya kaldırıldı; düzenlenen metin tutuldu.",
+			"Kaynak metin değişti; dosya eklenmedi.",
+			"Dosya boş veya metin 50.000 karakteri aşıyor.",
+			"15 MB'tan küçük bir resim seçin.",
+			"Görüntü tanıma hazırlanıyor…",
+			"Resim okunuyor",
+			"Bu resimde metin bulunamadı.",
+			"Görüntü tanıma başarısız oldu. Bağlantınızı kontrol edin veya başka bir siteyi deneyin.",
+			"Bir dosyayı içe aktar",
+			"Önizlemeyi kapat",
+			"Metin dosyaları 1 MB'tan küçük olmalıdır.",
+			"Bu dosya okunamadı.",
+			"Desteklenmeyen dosya türü.",
+			"Diller",
+			"Görünüm",
+			"Kısayol",
+			"Seçim balonu",
+			"Yeniden dene",
+			"Çeviri paneli",
+			"Çeviri panelini aç",
+			"Ayarlar",
+			"Kapat",
+			"Geri",
+			"Dilleri değiştir",
+			"Kaynak metni temizle",
+			"Kaynağı kopyala",
+			"Çeviriyi kopyala",
+			"Dikteyi başlat",
+			"Dinle",
+			"Kaynak eylemleri",
+			"İçe aktarılan dosyalar",
+			"Çeviri panelini yeniden boyutlandır",
+			"Dikteyi durdur",
+			"Sesli dikte bu tarayıcı tarafından desteklenmiyor"
+		],
+		"nl": [
+			"Toon herkende tekst",
+			"Verwijderen",
+			"Bestand verwijderd; de bewerkte tekst werd bewaard.",
+			"De brontekst is gewijzigd; het bestand is niet ingevoegd.",
+			"Het bestand is leeg of de tekst bevat meer dan 50.000 tekens.",
+			"Kies een afbeelding kleiner dan 15 MB.",
+			"Beeldherkenning voorbereiden…",
+			"Afbeelding lezen",
+			"Geen tekst gevonden in deze afbeelding.",
+			"Beeldherkenning mislukt. Controleer uw verbinding of probeer een andere site.",
+			"Importeer een bestand",
+			"Voorbeeld sluiten",
+			"Tekstbestanden moeten kleiner zijn dan 1 MB.",
+			"Kan dit bestand niet lezen.",
+			"Niet-ondersteund bestandstype.",
+			"Talen",
+			"Uiterlijk",
+			"Snelkoppeling",
+			"Selectie-bubbel",
+			"Opnieuw proberen",
+			"Vertaalpaneel",
+			"Open het vertaalpaneel",
+			"Instellingen",
+			"Sluiten",
+			"Terug",
+			"Wissel talen",
+			"Duidelijke brontekst",
+			"Bron kopiëren",
+			"Kopieer vertaling",
+			"Begin met dicteren",
+			"Luister",
+			"Bronacties",
+			"Geïmporteerde bestanden",
+			"Formaat van vertaalpaneel wijzigen",
+			"Stop met dicteren",
+			"Spraakdictatie wordt niet ondersteund door deze browser"
+		],
+		"pl": [
+			"Pokaż rozpoznany tekst",
+			"Usuń",
+			"Plik został usunięty; zmieniony tekst został zachowany.",
+			"Tekst źródłowy został zmieniony; plik nie został wstawiony.",
+			"Plik jest pusty lub tekst przekracza 50 000 znaków.",
+			"Wybierz obraz mniejszy niż 15 MB.",
+			"Przygotowuję rozpoznawanie obrazu…",
+			"Czytanie obrazu",
+			"Na tym obrazie nie znaleziono tekstu.",
+			"Rozpoznanie obrazu nie powiodło się. Sprawdź połączenie lub wypróbuj inną witrynę.",
+			"Zaimportuj plik",
+			"Zamknij podgląd",
+			"Pliki tekstowe muszą być mniejsze niż 1 MB.",
+			"Nie można odczytać tego pliku.",
+			"Nieobsługiwany typ pliku.",
+			"Języki",
+			"Wygląd",
+			"Skrót",
+			"Bańka wyboru",
+			"Spróbuj ponownie",
+			"Panel tłumaczeń",
+			"Otwórz panel tłumaczeń",
+			"Ustawienia",
+			"Zamknij",
+			"Powrót",
+			"Zamień języki",
+			"Wyczyść tekst źródłowy",
+			"Skopiuj źródło",
+			"Kopiuj tłumaczenie",
+			"Rozpocznij dyktowanie",
+			"Słuchaj",
+			"Działania źródłowe",
+			"Zaimportowane pliki",
+			"Zmień rozmiar panelu tłumaczenia",
+			"Przestań dyktować",
+			"Ta przeglądarka nie obsługuje dyktowania głosowego"
+		],
+		"id": [
+			"Tampilkan teks yang dikenali",
+			"Hapus",
+			"Berkas dihapus; teks yang diedit disimpan.",
+			"Teks sumber berubah; filenya tidak dimasukkan.",
+			"File kosong atau teks melebihi 50.000 karakter.",
+			"Pilih gambar yang lebih kecil dari 15 MB.",
+			"Mempersiapkan pengenalan gambar…",
+			"Membaca gambar",
+			"Tidak ada teks yang ditemukan pada gambar ini.",
+			"Pengenalan gambar gagal. Periksa koneksi Anda atau coba situs lain.",
+			"Impor file",
+			"Tutup pratinjau",
+			"File teks harus lebih kecil dari 1 MB.",
+			"Tidak dapat membaca file ini.",
+			"Jenis file tidak didukung.",
+			"Bahasa",
+			"Penampilan",
+			"Jalan pintas",
+			"Gelembung seleksi",
+			"Coba lagi",
+			"Panel terjemahan",
+			"Buka panel terjemahan",
+			"Pengaturan",
+			"Tutup",
+			"Kembali",
+			"Tukar bahasa",
+			"Hapus teks sumber",
+			"Salin sumber",
+			"Salin terjemahan",
+			"Mulai dikte",
+			"Dengar",
+			"Tindakan sumber",
+			"File yang diimpor",
+			"Ubah ukuran panel terjemahan",
+			"Hentikan dikte",
+			"Dikte suara tidak didukung oleh browser ini"
+		],
+		"vi": [
+			"Hiển thị văn bản được nhận dạng",
+			"Xóa",
+			"Đã xóa tệp; văn bản đã chỉnh sửa được giữ lại.",
+			"Văn bản nguồn đã thay đổi; tập tin không được chèn vào.",
+			"Tệp trống hoặc văn bản vượt quá 50.000 ký tự.",
+			"Chọn một hình ảnh nhỏ hơn 15 MB.",
+			"Đang chuẩn bị nhận dạng hình ảnh…",
+			"Đọc hình ảnh",
+			"Không tìm thấy văn bản trong hình ảnh này.",
+			"Nhận dạng hình ảnh không thành công. Hãy kiểm tra kết nối của bạn hoặc thử một trang web khác.",
+			"Nhập tệp",
+			"Đóng bản xem trước",
+			"Tệp văn bản phải nhỏ hơn 1 MB.",
+			"Không thể đọc tập tin này.",
+			"Loại tệp không được hỗ trợ.",
+			"Ngôn ngữ",
+			"Ngoại hình",
+			"Phím tắt",
+			"Bong bóng lựa chọn",
+			"Thử lại",
+			"Bảng dịch",
+			"Mở bảng dịch",
+			"Cài đặt",
+			"Đóng",
+			"Quay lại",
+			"Trao đổi ngôn ngữ",
+			"Xóa văn bản nguồn",
+			"Sao chép nguồn",
+			"Sao chép bản dịch",
+			"Bắt đầu đọc chính tả",
+			"Nghe",
+			"Hành động nguồn",
+			"Tệp đã nhập",
+			"Thay đổi kích thước bảng dịch",
+			"Dừng đọc chính tả",
+			"Đọc chính tả bằng giọng nói không được trình duyệt này hỗ trợ"
+		],
+		"uk": [
+			"Показати розпізнаний текст",
+			"видалити",
+			"Файл видалено; редагований текст збережено.",
+			"Вихідний текст змінено; файл не був вставлений.",
+			"Файл порожній або текст перевищує 50 000 символів.",
+			"Виберіть зображення розміром менше 15 Мб.",
+			"Підготовка до розпізнавання зображення…",
+			"Читання зображення",
+			"На цьому зображенні не знайдено тексту.",
+			"Не вдалося розпізнати зображення. Перевірте підключення або спробуйте інший сайт.",
+			"Імпортувати файл",
+			"Закрити попередній перегляд",
+			"Текстові файли мають бути менше 1 МБ.",
+			"Не вдалося прочитати цей файл.",
+			"Непідтримуваний тип файлу.",
+			"Мови",
+			"Зовнішній вигляд",
+			"Ярлик",
+			"Міхур виділення",
+			"Повторіть спробу",
+			"Панель перекладу",
+			"Відкрити панель перекладу",
+			"Налаштування",
+			"Закрити",
+			"Назад",
+			"Поміняти мови",
+			"Очистити вихідний текст",
+			"Джерело копії",
+			"Копіювати переклад",
+			"Почати диктант",
+			"Слухай",
+			"Вихідні дії",
+			"Імпортовані файли",
+			"Змінити розмір панелі перекладу",
+			"Припинити диктування",
+			"Цей браузер не підтримує голосовий диктування"
+		],
+		"he": [
+			"הצג טקסט מוכר",
+			"הסר",
+			"הקובץ הוסר; הטקסט הערוך נשמר.",
+			"טקסט המקור השתנה; הקובץ לא הוכנס.",
+			"הקובץ ריק או שהטקסט עולה על 50,000 תווים.",
+			"בחר תמונה קטנה מ-15 MB.",
+			"מכין זיהוי תמונה...",
+			"תמונת קריאה",
+			"לא נמצא טקסט בתמונה זו.",
+			"זיהוי תמונה נכשל. בדוק את החיבור שלך או נסה אתר אחר.",
+			"ייבא קובץ",
+			"סגור תצוגה מקדימה",
+			"קובצי טקסט חייבים להיות קטנים מ-1 MB.",
+			"לא ניתן היה לקרוא את הקובץ הזה.",
+			"סוג קובץ לא נתמך.",
+			"שפות",
+			"מראה",
+			"קיצור דרך",
+			"בועת בחירה",
+			"נסה שוב",
+			"פאנל תרגום",
+			"פתח את לוח התרגום",
+			"הגדרות",
+			"סגור",
+			"חזרה",
+			"החלפת שפות",
+			"טקסט מקור נקה",
+			"העתק מקור",
+			"העתק תרגום",
+			"התחל הכתבה",
+			"תקשיב",
+			"פעולות מקור",
+			"קבצים מיובאים",
+			"שנה את גודל לוח התרגום",
+			"תפסיק להכתיב",
+			"הכתבה קולית אינה נתמכת על ידי דפדפן זה"
+		]
+	};
+	function fileMessage(language, message) {
+		const index = keys.indexOf(message);
+		return index < 0 ? message : (translations[language] || translations.en)[index];
+	}
+	var OCR_LANGUAGES = Object.freeze({
+		en: "eng",
+		fr: "fra",
+		es: "spa",
+		de: "deu",
+		it: "ita",
+		pt: "por",
+		nl: "nld",
+		ru: "rus",
+		uk: "ukr",
+		pl: "pol",
+		tr: "tur",
+		ar: "ara",
+		hi: "hin",
+		ja: "jpn",
+		ko: "kor",
+		"zh-CN": "chi_sim",
+		"zh-TW": "chi_tra",
+		sv: "swe",
+		da: "dan",
+		fi: "fin",
+		cs: "ces",
+		el: "ell",
+		he: "heb",
+		vi: "vie",
+		th: "tha",
+		id: "ind"
+	});
 	function createFullscreenController({ ui, panelUi, languageApi, translationApi, speechApi, dictationApi, layoutApi, selectionApi, languagePanelsApi, themeApi, panelApi, runtimeState, setLoaderState, writeSourceClipboardText, writeTargetClipboardText, setTranslationTimer, clearTimer }) {
 		const { fullscreenOverlay, fullscreenTitleEl, fullscreenClose, fullscreenSettings, fullscreenResizeHandle, fullscreenSourceLangSelect, fullscreenTargetLangSelect, fullscreenSourceLangCurrent, fullscreenTargetLangCurrent, fullscreenSourceLangSearch, fullscreenTargetLangSearch, fullscreenSourceLangGrid, fullscreenTargetLangGrid, fullscreenSourceLangPanel, fullscreenTargetLangPanel, fullscreenSourceLabel, fullscreenTargetLabel, fullscreenSwap, fullscreenSource, fullscreenTarget, fullscreenLoadingOverlay, fullscreenLoadingTitle, fullscreenSourceCopy, fullscreenSourceSpeak, fullscreenSourceDictate, fullscreenTargetCopy, fullscreenTargetSpeak, fullscreenToggle, translationBox, settingsPanel } = ui;
 		const { sourceLangSelect, targetLangSelect } = panelUi;
-		const { getBrowserLanguage, getDefaultTargetLanguage, getOverlayLabels, getLanguageNames, getLanguageLabel, buildSourceLanguageOptionsHtml, buildTargetLanguageOptions, resolveTargetLanguageValue, resolveSourceSpeechLanguage, resolveSourceDictationLanguage, resolveTargetSpeechLanguage, ensureSelectValue, getLoaderTitleByMode } = languageApi;
+		const { getBrowserLanguage, getUiLanguage, getDefaultTargetLanguage, getOverlayLabels, getLanguageNames, getLanguageLabel, buildSourceLanguageOptionsHtml, buildTargetLanguageOptions, resolveTargetLanguageValue, resolveSourceSpeechLanguage, resolveSourceDictationLanguage, resolveTargetSpeechLanguage, ensureSelectValue, getLoaderTitleByMode } = languageApi;
 		const { translateText } = translationApi;
 		const { stopSpeaking, speak, getSpeechState } = speechApi;
 		const { isSupported: isDictationSupported = () => false, toggleDictation = () => false, stopDictation = () => false } = dictationApi || {};
@@ -3305,6 +5790,226 @@ limitations under the License.
 		let actionControlsBound = false;
 		const documentRef = fullscreenOverlay.ownerDocument;
 		const windowRef = documentRef.defaultView;
+		const imageButton = fullscreenOverlay.querySelector("#fullscreenImageImport");
+		const imageInput = fullscreenOverlay.querySelector("#fullscreenImageFile");
+		const imageStatus = fullscreenOverlay.querySelector("#fullscreenImageStatus");
+		const fileBadge = fullscreenOverlay.querySelector("#fullscreenFileBadge");
+		const preview = fullscreenOverlay.querySelector("#fullscreenFilePreview");
+		const previewName = fullscreenOverlay.querySelector("#fullscreenFilePreviewName");
+		const previewImage = fullscreenOverlay.querySelector("#fullscreenFilePreviewImage");
+		const previewImageWrap = fullscreenOverlay.querySelector("#fullscreenFilePreviewImageWrap");
+		const previewTextLayer = fullscreenOverlay.querySelector("#fullscreenFilePreviewTextLayer");
+		const previewExtracted = fullscreenOverlay.querySelector("#fullscreenFilePreviewExtracted");
+		const previewText = fullscreenOverlay.querySelector("#fullscreenFilePreviewText");
+		const previewClose = fullscreenOverlay.querySelector("#fullscreenFilePreviewClose");
+		let imageRequestId = 0;
+		let fileBatchId = 0;
+		let imageWorker = null;
+		let importedFiles = [];
+		let previewOpener = null;
+		let previewEntry = null;
+		let previewResizeObserver = null;
+		function imageMessage(en) {
+			return fileMessage(getUiLanguage(), en);
+		}
+		function showImageStatus(message) {
+			imageStatus.textContent = message;
+			imageStatus.hidden = !message;
+		}
+		function closeFilePreview() {
+			const wasOpen = !preview.hidden;
+			preview.hidden = true;
+			previewResizeObserver?.disconnect();
+			previewResizeObserver = null;
+			previewEntry = null;
+			previewTextLayer.replaceChildren();
+			previewExtracted.open = false;
+			previewImage.removeAttribute("src");
+			if (wasOpen && previewOpener?.isConnected) previewOpener.focus({ preventScroll: true });
+			previewOpener = null;
+		}
+		function renderImageTextLayer() {
+			previewTextLayer.replaceChildren();
+			if (!previewEntry || !previewImage.naturalWidth || !previewImage.naturalHeight || !previewImage.clientWidth) return;
+			const width = previewImage.naturalWidth;
+			const height = previewImage.naturalHeight;
+			const scale = previewImage.clientWidth / width;
+			const context = documentRef.createElement("canvas").getContext("2d");
+			for (const word of previewEntry.words || []) {
+				const { x0, y0, x1, y1 } = word.bbox || {};
+				if (![
+					x0,
+					y0,
+					x1,
+					y1
+				].every(Number.isFinite) || x1 <= x0 || y1 <= y0 || !word.text?.trim()) continue;
+				const span = documentRef.createElement("span");
+				span.textContent = `${word.text.trim()} `;
+				span.style.left = `${x0 / width * 100}%`;
+				span.style.top = `${y0 / height * 100}%`;
+				const fontSize = Math.max(1, (y1 - y0) * scale);
+				span.style.fontSize = `${fontSize}px`;
+				if (context) {
+					context.font = `${fontSize}px sans-serif`;
+					const measured = context.measureText(span.textContent).width;
+					if (measured) span.style.transform = `scaleX(${(x1 - x0) * scale / measured})`;
+				}
+				previewTextLayer.append(span);
+			}
+		}
+		function renderFiles() {
+			fileBadge.replaceChildren();
+			fileBadge.hidden = !importedFiles.length;
+			for (const entry of importedFiles) {
+				const badge = documentRef.createElement("div");
+				badge.className = "utst-file-badge";
+				const icon = documentRef.createElement("span");
+				icon.className = "utst-file-badge-icon";
+				icon.setAttribute("aria-hidden", "true");
+				const extension = entry.file.name.split(".").pop().toLowerCase();
+				const type = entry.file.type.startsWith("image/") ? "image" : {
+					docx: "docx",
+					odt: "odt",
+					csv: "table",
+					tsv: "table",
+					md: "markdown",
+					txt: "text"
+				}[extension] || "text";
+				icon.dataset.fileType = type;
+				const svg = documentRef.createElementNS("http://www.w3.org/2000/svg", "svg");
+				svg.setAttribute("viewBox", "0 0 24 24");
+				svg.setAttribute("width", "17");
+				svg.setAttribute("height", "17");
+				svg.setAttribute("fill", "none");
+				svg.setAttribute("stroke", "currentColor");
+				svg.setAttribute("stroke-width", "1.8");
+				svg.setAttribute("stroke-linecap", "round");
+				svg.setAttribute("stroke-linejoin", "round");
+				const path = documentRef.createElementNS("http://www.w3.org/2000/svg", "path");
+				path.setAttribute("d", {
+					image: "M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 8h.01",
+					docx: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12l1 5 2-4 2 4 1-5",
+					odt: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 15h6 M9 18h4",
+					table: "M5 4h14v16H5z M5 10h14 M5 15h14 M12 10v10",
+					markdown: "M4 6h16v12H4z M7 15V9l2 3 2-3v6 M15 10v5 M13 13l2 2 2-2",
+					text: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 15h6 M9 18h4"
+				}[type]);
+				svg.append(path);
+				icon.append(svg);
+				const name = documentRef.createElement("button");
+				name.type = "button";
+				name.className = "utst-file-name";
+				name.textContent = entry.file.name;
+				name.title = entry.file.name;
+				name.addEventListener("click", () => {
+					closeFilePreview();
+					previewOpener = name;
+					previewName.textContent = entry.file.name;
+					const isImage = entry.file.type.startsWith("image/");
+					previewImageWrap.hidden = !isImage;
+					previewExtracted.hidden = !isImage;
+					previewText.hidden = isImage;
+					if (isImage) {
+						previewEntry = entry;
+						previewExtracted.querySelector("summary").textContent = imageMessage("Show recognized text");
+						previewExtracted.querySelector("pre").textContent = entry.text;
+						const reader = new windowRef.FileReader();
+						reader.addEventListener("load", () => {
+							if (previewEntry === entry && typeof reader.result === "string") previewImage.src = reader.result;
+						});
+						reader.readAsDataURL(entry.file);
+						previewImage.alt = entry.file.name;
+						if (windowRef.ResizeObserver) {
+							previewResizeObserver = new windowRef.ResizeObserver(renderImageTextLayer);
+							previewResizeObserver.observe(previewImage);
+						}
+					} else previewText.textContent = entry.text;
+					preview.hidden = false;
+					previewClose.focus({ preventScroll: true });
+				});
+				const remove = documentRef.createElement("button");
+				remove.type = "button";
+				remove.className = "utst-file-remove";
+				remove.textContent = "×";
+				remove.setAttribute("aria-label", `${imageMessage("Remove")} ${entry.file.name}`);
+				remove.addEventListener("click", () => {
+					const value = fullscreenSource.value;
+					const index = value.indexOf(entry.text);
+					importedFiles = importedFiles.filter((item) => item !== entry);
+					if (index >= 0 && value.indexOf(entry.text, index + 1) < 0) {
+						fullscreenSource.value = (value.slice(0, index) + value.slice(index + entry.text.length)).replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
+						scheduleFullscreenTranslate(0);
+					} else showImageStatus(imageMessage("File removed; edited text was kept."));
+					closeFilePreview();
+					renderFiles();
+				});
+				badge.append(icon, name, remove);
+				fileBadge.append(badge);
+			}
+		}
+		function setImportedText(file, text, originalText, words = []) {
+			if (fullscreenSource.value !== originalText) {
+				showImageStatus(imageMessage("The source text changed; the file was not inserted."));
+				return;
+			}
+			if (!text.trim() || text.length + originalText.length + 2 > 5e4) {
+				showImageStatus(imageMessage("The file is empty or the text exceeds 50,000 characters."));
+				return;
+			}
+			importedFiles.push({
+				file,
+				text,
+				words
+			});
+			fullscreenSource.value = originalText ? `${originalText}\n\n${text}` : text;
+			fullscreenTarget.value = "";
+			renderFiles();
+			scheduleFullscreenTranslate(0);
+			showImageStatus("");
+		}
+		async function recognizeImage(file) {
+			const requestId = ++imageRequestId;
+			const originalText = fullscreenSource.value;
+			const source = fullscreenSourceLangSelect.value;
+			const browserCode = (getBrowserLanguage() || "en").split("-")[0].toLowerCase();
+			const language = OCR_LANGUAGES[source] || OCR_LANGUAGES[source.split("-")[0]] || [...new Set(["eng", OCR_LANGUAGES[browserCode]].filter(Boolean))].join("+");
+			if (!file.type.startsWith("image/") || file.size > 0xf00000) {
+				showImageStatus(imageMessage("Choose an image smaller than 15 MB."));
+				return;
+			}
+			imageButton.disabled = true;
+			imageButton.classList.add("utst-image-loading");
+			showImageStatus(imageMessage("Preparing image recognition…"));
+			let worker;
+			try {
+				worker = await (0, import_src.createWorker)(language, 1, {
+					workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
+					corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2",
+					logger: ({ status, progress }) => {
+						if (requestId === imageRequestId && status === "recognizing text") showImageStatus(`${imageMessage("Reading image")}… ${Math.round(progress * 100)} %`);
+					}
+				});
+				if (requestId !== imageRequestId) return;
+				imageWorker = worker;
+				const result = await worker.recognize(file, {}, {
+					text: true,
+					blocks: true
+				});
+				if (requestId !== imageRequestId) return;
+				const text = result.data.text.trim();
+				if (!text) showImageStatus(imageMessage("No text found in this image."));
+				else setImportedText(file, text, originalText, (result.data.blocks || []).flatMap((block) => (block.paragraphs || []).flatMap((paragraph) => (paragraph.lines || []).flatMap((line) => line.words || []))));
+			} catch {
+				if (requestId === imageRequestId) showImageStatus(imageMessage("Image recognition failed. Check your connection or try another site."));
+			} finally {
+				if (worker) await worker.terminate().catch(() => {});
+				if (imageWorker === worker) imageWorker = null;
+				if (requestId === imageRequestId) {
+					imageButton.disabled = false;
+					imageButton.classList.remove("utst-image-loading");
+				}
+			}
+		}
 		function captureTextareaInsertion(textarea) {
 			const text = textarea.value || "";
 			const start = Number.isInteger(textarea.selectionStart) ? textarea.selectionStart : text.length;
@@ -3374,11 +6079,85 @@ limitations under the License.
 		function setFullscreenLoading(active, mode = "translate") {
 			setLoaderState(fullscreenLoadingOverlay, fullscreenLoadingTitle, active, mode);
 		}
+		function updateFileAndSettingsLabels() {
+			const headings = translationBox.querySelectorAll("#settingsPanel .utst-settings-section-title");
+			[
+				"Languages",
+				"Appearance",
+				"Shortcut",
+				"Selection bubble"
+			].forEach((label, index) => {
+				if (headings[index]) headings[index].textContent = imageMessage(label);
+			});
+			const importLabel = imageMessage("Import a file");
+			imageButton.title = importLabel;
+			imageButton.setAttribute("aria-label", importLabel);
+			previewClose.setAttribute("aria-label", imageMessage("Close preview"));
+			retry.title = imageMessage("Retry");
+			retry.setAttribute("aria-label", retry.title);
+			const panelRetry = translationBox.querySelector(".utst-panel-retry");
+			if (panelRetry) {
+				panelRetry.title = retry.title;
+				panelRetry.setAttribute("aria-label", retry.title);
+			}
+			previewExtracted.querySelector("summary").textContent = imageMessage("Show recognized text");
+		}
+		function updateActionLabels(langNames) {
+			for (const [selector, message] of Object.entries({
+				"#settingsButton": "Settings",
+				"#closeButton": "Close",
+				"#backButton": "Back",
+				"#panelSwap": "Swap languages",
+				"#fullscreenSwap": "Swap languages",
+				"#fullscreenClose": "Close",
+				"#panelSourceClear": "Clear source text",
+				"#panelSourceCopy": "Copy source",
+				"#copyButton": "Copy translation",
+				"#fullscreenSourceCopy": "Copy source",
+				"#fullscreenTargetCopy": "Copy translation",
+				"#speakButton": "Listen",
+				"#fullscreenResizeHandle": "Resize translation panel"
+			})) {
+				const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+				if (!element) continue;
+				const label = imageMessage(message);
+				element.title = label;
+				element.setAttribute("aria-label", label);
+			}
+			for (const selector of [
+				"#panelSourceDictate",
+				"#panelDictate",
+				"#fullscreenSourceDictate"
+			]) {
+				const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+				if (!element) continue;
+				element.title = imageMessage(element.disabled ? "Voice dictation is not supported by this browser" : element.getAttribute("aria-pressed") === "true" ? "Stop dictation" : "Start dictation");
+				element.setAttribute("aria-label", element.title);
+			}
+			for (const [selector, label] of [
+				["#panelSourceSpeak", langNames.tooltips.listenOriginal],
+				["#fullscreenSourceSpeak", langNames.tooltips.listenOriginal],
+				["#fullscreenTargetSpeak", langNames.tooltips.listenTranslated]
+			]) {
+				const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
+				if (element) {
+					element.title = label;
+					element.setAttribute("aria-label", label);
+				}
+			}
+		}
 		function updateFullscreenTexts() {
 			const overlayLabels = getOverlayLabels();
 			const langNames = getLanguageNames();
 			const sidePanelLabels = getSidePanelLabels(overlayLabels);
 			const settingsTitle = translationBox?.querySelector("#settingsHeaderTitle")?.textContent || "Settings";
+			updateFileAndSettingsLabels();
+			updateActionLabels(langNames);
+			const sourceSection = translationBox.querySelector("#panelSourceSection");
+			const sourceActions = translationBox.querySelector("#panelSourceActions");
+			sourceSection?.setAttribute("aria-label", overlayLabels.source);
+			sourceActions?.setAttribute("aria-label", imageMessage("Source actions"));
+			fileBadge.setAttribute("aria-label", imageMessage("Imported files"));
 			if (fullscreenTitleEl) fullscreenTitleEl.textContent = isSidePanelViewport() ? "UTST" : overlayLabels.title;
 			if (fullscreenSourceLabel) fullscreenSourceLabel.textContent = overlayLabels.source;
 			if (fullscreenTargetLabel) fullscreenTargetLabel.textContent = overlayLabels.target;
@@ -3520,6 +6299,16 @@ limitations under the License.
 			if (!fullscreenTarget.value && fullscreenSource.value.trim()) scheduleFullscreenTranslate(350, "translate");
 		}
 		function closeFullscreenOverlay() {
+			imageRequestId++;
+			fileBatchId++;
+			imageWorker?.terminate().catch(() => {});
+			imageWorker = null;
+			imageButton.disabled = false;
+			imageButton.classList.remove("utst-image-loading");
+			showImageStatus("");
+			importedFiles = [];
+			renderFiles();
+			closeFilePreview();
 			cancelTranslation();
 			clearTimer(fullscreenTranslateTimer);
 			fullscreenTranslateTimer = null;
@@ -3593,6 +6382,63 @@ limitations under the License.
 		function bindFullscreenActionControls() {
 			if (actionControlsBound) return;
 			actionControlsBound = true;
+			const imageLabel = imageMessage("Import a file");
+			imageButton.title = imageLabel;
+			imageButton.setAttribute("aria-label", imageLabel);
+			imageButton.addEventListener("click", () => {
+				showImageStatus("");
+				imageInput.click();
+			});
+			previewClose.setAttribute("aria-label", imageMessage("Close preview"));
+			previewClose.addEventListener("click", closeFilePreview);
+			previewImage.addEventListener("load", renderImageTextLayer);
+			windowRef.addEventListener("resize", renderImageTextLayer);
+			preview.addEventListener("click", (event) => {
+				if (event.target === preview) closeFilePreview();
+			});
+			preview.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") {
+					event.preventDefault();
+					event.stopPropagation();
+					closeFilePreview();
+				} else if (event.key === "Tab") {
+					const body = preview.querySelector(".utst-file-preview-body");
+					const active = preview.getRootNode().activeElement;
+					const last = previewExtracted.hidden ? body : previewExtracted.querySelector("summary");
+					if (event.shiftKey && active === previewClose) {
+						event.preventDefault();
+						last.focus();
+					} else if (!event.shiftKey && active === last) {
+						event.preventDefault();
+						previewClose.focus();
+					}
+				}
+			});
+			imageInput.addEventListener("change", async () => {
+				const files = [...imageInput.files];
+				imageInput.value = "";
+				const batchId = ++fileBatchId;
+				for (const file of files) {
+					if (batchId !== fileBatchId) break;
+					if (file.type.startsWith("image/")) await recognizeImage(file);
+					else if (/\.(txt|md|csv|tsv|odt|docx)$/i.test(file.name) || file.type === "text/plain") {
+						const isDocument = /\.(odt|docx)$/i.test(file.name);
+						if (!isDocument && file.size > 1048576) {
+							showImageStatus(imageMessage("Text files must be smaller than 1 MB."));
+							continue;
+						}
+						const requestId = ++imageRequestId;
+						const originalText = fullscreenSource.value;
+						try {
+							const text = isDocument ? await extractDocumentText(file, windowRef.DOMParser) : await file.text();
+							if (requestId === imageRequestId) setImportedText(file, text, originalText);
+							else break;
+						} catch {
+							if (requestId === imageRequestId) showImageStatus(imageMessage("Could not read this file."));
+						}
+					} else showImageStatus(imageMessage("Unsupported file type."));
+				}
+			});
 			if (fullscreenSourceDictate) fullscreenSourceDictate.addEventListener("click", () => {
 				if (!isDictationSupported() || fullscreenSourceDictate.disabled) return;
 				const selectedSource = fullscreenSourceLangSelect ? fullscreenSourceLangSelect.value : "auto";
@@ -5228,12 +8074,18 @@ limitations under the License.
 			if (!languageNames[code]) return;
 			Object.assign(languageNames[code], labels);
 		});
+		supportedUiLanguages.forEach((code) => {
+			const overlay = languageNames[code]?.overlay;
+			if (!overlay) return;
+			overlay.sidePanelTitle || (overlay.sidePanelTitle = fileMessage(code, "Translation panel"));
+			overlay.sidePanelOpen || (overlay.sidePanelOpen = fileMessage(code, "Open translation panel"));
+		});
 		return {
 			supportedUiLanguages,
 			languageNames
 		};
 	})();
-	var UTST_LOGO_URL = "https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script_no-background.png";
+	var UTST_LOGO_URL = "data:image/png;base64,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";
 	function createBootstrapRuntime({ documentRef, getShadowSafeStyleText, setImportantStyle }) {
 		function createIsolatedUiRoot(cssText) {
 			if (documentRef.getElementById("utstShadowHost")) return null;
@@ -5253,9 +8105,20 @@ limitations under the License.
 				"color-scheme": "normal"
 			})) setImportantStyle(host, property, value);
 			const root = host.attachShadow({ mode: "open" });
-			const style = documentRef.createElement("style");
-			style.textContent = getShadowSafeStyleText(cssText);
-			root.appendChild(style);
+			const css = getShadowSafeStyleText(cssText);
+			const Sheet = documentRef.defaultView?.CSSStyleSheet;
+			let adopted = false;
+			if (Sheet && "adoptedStyleSheets" in root && Sheet.prototype.replaceSync) try {
+				const sheet = new Sheet();
+				sheet.replaceSync(css);
+				root.adoptedStyleSheets = [sheet];
+				adopted = true;
+			} catch {}
+			if (!adopted) {
+				const style = documentRef.createElement("style");
+				style.textContent = css;
+				root.appendChild(style);
+			}
 			documentRef.documentElement.appendChild(host);
 			return {
 				host,
@@ -5668,6 +8531,77 @@ limitations under the License.
             #fullscreenOverlay.utst-side-panel .utst-fullscreen-actions > :is(div, button):hover {
                 opacity: 1 !important;
                 background: rgba(255, 255, 255, .08) !important;
+            }
+
+            .utst-image-import {
+                appearance: none; position: relative; width: 38px; height: 38px; padding: 0;
+                display: flex; align-items: center; justify-content: center; border-radius: 9px;
+                border: 1px solid rgba(255,255,255,.16); color: inherit;
+                background: rgba(255,255,255,.06); cursor: pointer;
+                transition: background .18s ease, transform .18s ease, opacity .18s ease;
+            }
+            .utst-image-import:hover { background: rgba(128,128,128,.18); }
+            .utst-image-import:active { transform: scale(.94); }
+            .utst-image-import:focus-visible { outline: 2px solid #65a9ff; outline-offset: 2px; }
+            .utst-image-import[disabled] { cursor: progress; opacity: .8; }
+            .utst-image-import.utst-image-loading svg { opacity: 0; }
+            .utst-image-import.utst-image-loading::after {
+                content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%;
+                border: 2px solid currentColor; border-right-color: transparent;
+                animation: utst-image-spin .8s linear infinite;
+            }
+            @keyframes utst-image-spin { to { transform: rotate(360deg); } }
+            .utst-image-status { font-size: 12px; line-height: 1.4; color: inherit; opacity: .8; }
+            .utst-file-list:not([hidden]) { display:flex; gap:6px; overflow-x:auto; padding: 2px 0 5px; }
+            .utst-file-badge {
+                display: flex; flex: 0 0 auto; align-items: center; gap: 6px; max-width: 180px;
+                padding: 5px 7px; border: 1px solid rgba(128,128,128,.25); border-radius: 10px;
+                background: rgba(128,128,128,.09); animation: utst-file-enter .18s ease-out;
+            }
+            .utst-file-badge-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; color: #b6c1d0; }
+            .utst-file-badge-icon[data-file-type="image"] { color: #e5a078; }
+            .utst-file-badge-icon[data-file-type="docx"] { color: #80aeef; }
+            .utst-file-badge-icon[data-file-type="odt"] { color: #c3a2eb; }
+            .utst-file-badge-icon[data-file-type="table"] { color: #79c7a3; }
+            .utst-file-badge-icon[data-file-type="markdown"] { color: #e1be75; }
+            .utst-file-badge-icon svg, .utst-file-badge-icon svg * { stroke: currentColor !important; }
+            :host(.utst-theme-light) .utst-file-badge-icon { color: #526476; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="image"] { color: #a64e23; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="docx"] { color: #2863b2; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="odt"] { color: #7952a4; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="table"] { color: #287e59; }
+            :host(.utst-theme-light) .utst-file-badge-icon[data-file-type="markdown"] { color: #8d681c; }
+            .utst-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: 12px; font-weight: 600; border:0; background:transparent; color:inherit; cursor:pointer; padding:4px 0; text-align:start; }
+            .utst-file-remove { flex: none; border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer; border-radius: 6px; }
+            .utst-file-remove:hover { background: rgba(128,128,128,.18); }
+            .utst-file-preview:not([hidden]) { position:fixed; inset:0; z-index:2147483640; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.7); pointer-events:auto; }
+            .utst-file-preview-dialog { display:flex; flex-direction:column; width:min(680px,100%); max-height:min(78vh,800px); overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:16px; background:#202127; color:#ececf1; box-shadow:0 24px 70px rgba(0,0,0,.42); animation:utst-preview-enter .18s ease-out; }
+            .utst-file-preview-header { display:flex; flex:none; align-items:center; justify-content:space-between; gap:16px; min-height:58px; padding:12px 16px 12px 20px; border-bottom:1px solid rgba(255,255,255,.1); font-size:14px; }
+            .utst-file-preview-header strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+            .utst-file-preview-header button { display:grid; place-items:center; flex:none; width:34px; height:34px; border:0; border-radius:9px; background:transparent; color:#c8c8cf; cursor:pointer; }
+            .utst-file-preview-header button:hover { background:rgba(255,255,255,.1); color:#fff; }
+            .utst-file-preview-header button:focus-visible, .utst-file-preview-body:focus-visible { outline:2px solid #85b5ff; outline-offset:-2px; }
+            .utst-file-preview-body { min-height:0; overflow:auto; padding:20px; overscroll-behavior:contain; }
+            .utst-preview-image-wrap:not([hidden]) { position:relative; display:table; max-width:100%; margin:auto; }
+            .utst-file-preview img { display:block; max-width:100%; max-height:calc(78vh - 150px); object-fit:contain; }
+            .utst-preview-text-layer { position:absolute; inset:0; overflow:hidden; user-select:text; cursor:text; }
+            .utst-preview-text-layer span { position:absolute; display:block; color:transparent; white-space:pre; line-height:1; transform-origin:top left; user-select:text; }
+            .utst-preview-text-layer span::selection { color:transparent; background:rgba(78,155,255,.5); }
+            .utst-preview-extracted { margin-top:16px; font-size:12px; color:#c8c8cf; }
+            .utst-preview-extracted summary { cursor:pointer; }
+            .utst-preview-extracted pre { margin-top:10px; color:#ececf1; }
+            .utst-file-preview :is(img, pre)[hidden] { display:none; }
+            .utst-file-preview pre { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; font:inherit; font-size:14px; line-height:1.65; margin:0; }
+            @keyframes utst-preview-enter { from { opacity:0; transform:translateY(6px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+            #settingsPanel .utst-settings-section-title { margin-top: 20px; margin-bottom: 10px; }
+            #settingsPanel .utst-settings-section-title:first-child { margin-top: 0; }
+            #settingsPanel label { line-height: 1.4; }
+            #settingsPanel :is(button, input, select):focus-visible { outline: 2px solid #78a8f4; outline-offset: 2px; }
+            @keyframes utst-file-enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+            @media (prefers-reduced-motion: reduce) {
+                .utst-image-import { transition: none; }
+                .utst-image-import.utst-image-loading::after { animation-duration: 2s; }
+                .utst-file-badge { animation: none; }
             }
 
             .utst-dictate-button {
@@ -7339,6 +10273,12 @@ limitations under the License.
                 background: rgba(45, 113, 201, .1) !important;
             }
 
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help),
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > :not(.utst-settings-section-title) {
+                margin-inline-start: 6px !important;
+                max-width: calc(100% - 6px) !important;
+            }
+
             @media (prefers-reduced-motion: reduce) {
                 *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
             }
@@ -7551,7 +10491,7 @@ limitations under the License.
 	function createTranslationBoxView({ documentRef, root, logoUrl, settingsTitle, googleTranslateLanguages, targetLanguageOptionsHtml, overlayLabels, tooltips, settingsDefaultLabel, settingsToolLabel, toolLanguageOptionsHtml, langNames, shortcutLabel, shortcutResetLabel }) {
 		const translationBox = documentRef.createElement("div");
 		translationBox.id = "utstTranslationBox";
-		translationBox.style.cssText = `
+		applyDeclarations(translationBox, `
             all: initial;
             position: absolute;
             background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4a 100%);
@@ -7576,9 +10516,9 @@ limitations under the License.
             line-height: 1.35;
             direction: ltr;
             text-align: left;
-        `;
+        `);
 		root.appendChild(translationBox);
-		translationBox.innerHTML = `
+		setStyledHtml(translationBox, `
             <div id="dragHandle" style="position:absolute; top:0; left:0; right:0; height:28px; background: linear-gradient(120deg, #3a3a3f, #4b4b52); border-radius: 12px 12px 0 0; cursor: move; display:flex; align-items:center; gap:8px; padding:0 68px 0 12px; color:#e5e5e5; font-size:12px; font-weight:600; letter-spacing:0.3px; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.08); user-select: none;">
                 <img class="utst-header-logo" data-utst-logo-src="${logoUrl}" alt="" draggable="false" aria-hidden="true">
                 <span id="utstPanelBrand" style="opacity:0.94; white-space:nowrap; font-size:17px; font-weight:750; letter-spacing:0.8px; margin-left:3px;">UTST</span>
@@ -7783,13 +10723,13 @@ limitations under the License.
 
 
 
-    `;
+    `);
 		if (documentRef.defaultView?.matchMedia("(pointer: coarse), (max-width: 640px)").matches) for (const id of ["panelSourceText", "translationText"]) {
 			const original = translationBox.querySelector(`#${id}`);
 			const textarea = documentRef.createElement("textarea");
 			textarea.id = id;
 			textarea.className = "utst-mobile-editor";
-			textarea.style.cssText = original.style.cssText;
+			applyDeclarations(textarea, original.style.cssText);
 			textarea.dir = "auto";
 			textarea.rows = 4;
 			textarea.spellcheck = true;
@@ -7802,7 +10742,7 @@ limitations under the License.
 	function createFullscreenOverlayView({ documentRef, root, logoUrl, overlayLabels, langNames, sourceLanguageOptionsHtml, targetLanguageOptionsHtml, defaultTargetLabel }) {
 		const fullscreenOverlay = documentRef.createElement("div");
 		fullscreenOverlay.id = "fullscreenOverlay";
-		fullscreenOverlay.style.cssText = `
+		applyDeclarations(fullscreenOverlay, `
         all: initial;
         position: fixed;
         inset: 0;
@@ -7814,8 +10754,8 @@ limitations under the License.
         z-index: 10001;
         padding: 18px;
         box-sizing: border-box;
-    `;
-		fullscreenOverlay.innerHTML = `
+    `);
+		setStyledHtml(fullscreenOverlay, `
       <div id="fullscreenResizeHandle" role="separator" aria-orientation="vertical" aria-label="Resize translation panel"></div>
       <div id="fullscreenPanel" style="width: min(1100px, 95vw); min-height: 40vh; background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4a 100%); color: #fff; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 32px rgba(0,0,0,0.45); padding: 22px 22px 16px; position: relative;">
         <div id="fullscreenHeader" style="display:flex; align-items:center; justify-content: space-between; margin-bottom: 14px;">
@@ -7854,7 +10794,12 @@ limitations under the License.
                 <div id="fullscreenSourceWrap" style="position:relative; flex:1; min-height:200px;">
                     <textarea id="fullscreenSource" spellcheck="false" autocorrect="off" autocapitalize="off" style="width:100%; height:100%; min-height:200px; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color:#fff; font-size:14px; line-height:1.5; resize: vertical; outline:none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);"></textarea>
                 </div>
+                <div id="fullscreenFileBadge" class="utst-file-list" aria-label="Imported files" hidden></div>
                 <div class="utst-fullscreen-actions" style="display:flex; gap:8px; margin-top:6px;">
+                    <button id="fullscreenImageImport" class="utst-image-import" type="button" title="Import an image" aria-label="Import an image">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.1 20.4a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                    </button>
+                    <input id="fullscreenImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,text/plain,.txt,.md,.csv,.tsv,.odt,.docx" multiple hidden>
                     <button id="fullscreenSourceDictate" class="utst-dictate-button" type="button" title="Start dictation" aria-label="Start dictation" aria-pressed="false" style="width:38px; height:38px; border-radius:9px; border:1px solid rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; cursor:pointer; background: rgba(255,255,255,0.06);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="9" y="3" width="6" height="11" rx="3"></rect>
@@ -7877,6 +10822,7 @@ limitations under the License.
                         </svg>
                     </div>
                 </div>
+                <div id="fullscreenImageStatus" class="utst-image-status" role="status" aria-live="polite" hidden></div>
             </div>
             <div id="fullscreenSwap" title="Swap" style="align-self:center; width:40px; height:40px; border-radius:10px; background: transparent; border:none; box-shadow:none; display:flex; align-items:center; justify-content:center; cursor:pointer; transition: transform 0.2s ease; transform: rotate(var(--utst-swap-rot, 0deg));">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -7931,7 +10877,23 @@ limitations under the License.
             </div>
         </div>
       </div>
-    `;
+      <div id="fullscreenFilePreview" class="utst-file-preview" hidden>
+        <section class="utst-file-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="fullscreenFilePreviewName">
+          <div class="utst-file-preview-header">
+            <strong id="fullscreenFilePreviewName"></strong>
+            <button id="fullscreenFilePreviewClose" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="utst-file-preview-body" tabindex="0">
+            <div id="fullscreenFilePreviewImageWrap" class="utst-preview-image-wrap" hidden>
+              <img id="fullscreenFilePreviewImage" alt="" draggable="false">
+              <div id="fullscreenFilePreviewTextLayer" class="utst-preview-text-layer" aria-hidden="true"></div>
+            </div>
+            <details id="fullscreenFilePreviewExtracted" class="utst-preview-extracted" hidden><summary></summary><pre></pre></details>
+            <pre id="fullscreenFilePreviewText" hidden></pre>
+          </div>
+        </section>
+      </div>
+    `);
 		fullscreenOverlay.classList.add("utst-scroll");
 		root.appendChild(fullscreenOverlay);
 		return fullscreenOverlay;
@@ -7939,7 +10901,7 @@ limitations under the License.
 	function createSelectionBubbleView({ documentRef, root, bubbleLabels }) {
 		const selectionBubble = documentRef.createElement("div");
 		selectionBubble.id = "utstSelectionBubble";
-		selectionBubble.innerHTML = `
+		setStyledHtml(selectionBubble, `
       <button id="utstSelectionBubbleClose" type="button" title="${bubbleLabels.closeTitle}" aria-label="${bubbleLabels.closeTitle}">×</button>
       <div id="utstSelectionBubbleDivider" aria-hidden="true"></div>
       <button id="utstSelectionBubbleAction" type="button" title="${bubbleLabels.translateTitle}" aria-label="${bubbleLabels.translateTitle}">
@@ -7956,7 +10918,7 @@ limitations under the License.
         <button id="utstBubbleHideSite" class="utst-bubble-menu-btn" type="button">${bubbleLabels.hideSite}</button>
         <button id="utstBubbleHideGlobal" class="utst-bubble-menu-btn" type="button">${bubbleLabels.hideGlobal}</button>
       </div>
-    `;
+    `);
 		root.appendChild(selectionBubble);
 		return selectionBubble;
 	}
@@ -8615,7 +11577,7 @@ limitations under the License.
 				if (!buttonEl) return;
 				buttonEl.classList.toggle("utst-dictating", active);
 				buttonEl.setAttribute("aria-pressed", String(active));
-				const label = active ? "Stop dictation" : "Start dictation";
+				const label = fileMessage(resolveUiLang(toolLanguagePreference), active ? "Stop dictation" : "Start dictation");
 				buttonEl.setAttribute("aria-label", label);
 				buttonEl.title = label;
 			}
@@ -8638,7 +11600,7 @@ limitations under the License.
 				if (!buttonEl) return;
 				buttonEl.disabled = true;
 				buttonEl.setAttribute("aria-disabled", "true");
-				buttonEl.title = "Voice dictation is not supported by this browser";
+				buttonEl.title = fileMessage(resolveUiLang(toolLanguagePreference), "Voice dictation is not supported by this browser");
 			});
 			function stopSpeaking() {
 				speechService.stopSpeaking();
@@ -8692,6 +11654,7 @@ limitations under the License.
 					},
 					languageApi: {
 						getBrowserLanguage: () => browserLang,
+						getUiLanguage: () => resolveUiLang(toolLanguagePreference),
 						getDefaultTargetLanguage: () => defaultTargetLang,
 						getOverlayLabels: () => overlayLabels,
 						getLanguageNames: () => langNames,

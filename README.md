@@ -26,6 +26,7 @@ No copy-paste, no external tools: translation happens directly on the page.
   <li>Automatic source language detection</li>
   <li>Translation into the browser’s default language</li>
   <li>One-click translation button directly on text selection</li>
+  <li>Import multiple images, text files, ODT or DOCX documents in the translation panel</li>
 </ul>
 
 <h3>Listening System</h3>
@@ -89,6 +90,8 @@ For detailed installation instructions, see the **[Installation Guide](./docs/IN
 <p>
 The script uses `translate.googleapis.com` for translation requests. All translations are performed directly from your browser without requiring an API key.
 </p>
+
+File import supports PNG, JPEG, WebP and BMP images up to 15 MB; plain-text, Markdown, CSV and TSV files up to 1 MB; and ODT and DOCX documents up to 10 MB. Only document text is extracted; layout, images and other embedded content are not translated. The combined source text is limited to 50,000 characters. Extraction is local, and the extracted text is automatically sent to the configured translation service. Click a file badge to preview its image or extracted text. Image recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0); document archives use [fflate](https://github.com/101arrowz/fflate) (MIT). OCR downloads its worker, WebAssembly engine, and language data from jsDelivr; a site's security policy may prevent the OCR worker from running. OCR uses the selected source language where supported; otherwise it uses English and the browser language when available, so recognition quality can vary. Distribution compatibility with Greasy Fork's external-code rules still needs verification.
 
 
 ## Feedback & Contributions

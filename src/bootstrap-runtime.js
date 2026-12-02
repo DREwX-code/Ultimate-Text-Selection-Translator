@@ -1,6 +1,7 @@
 import { translationLibrary } from './library/translation.js';
+import logoUrl from '../assets/icons/utst-icon-small.png?inline';
 
-export const UTST_LOGO_URL = 'https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script_no-background.png';
+export const UTST_LOGO_URL = logoUrl;
 
 export function createBootstrapRuntime({
     documentRef,
@@ -28,9 +29,22 @@ export function createBootstrapRuntime({
             setImportantStyle(host, property, value);
         }
         const root = host.attachShadow({ mode: 'open' });
-        const style = documentRef.createElement('style');
-        style.textContent = getShadowSafeStyleText(cssText);
-        root.appendChild(style);
+        const css = getShadowSafeStyleText(cssText);
+        const Sheet = documentRef.defaultView?.CSSStyleSheet;
+        let adopted = false;
+        if (Sheet && 'adoptedStyleSheets' in root && Sheet.prototype.replaceSync) {
+            try {
+                const sheet = new Sheet();
+                sheet.replaceSync(css);
+                root.adoptedStyleSheets = [sheet];
+                adopted = true;
+            } catch { /* Older browsers can reject constructed stylesheets. */ }
+        }
+        if (!adopted) {
+            const style = documentRef.createElement('style');
+            style.textContent = css;
+            root.appendChild(style);
+        }
         documentRef.documentElement.appendChild(host);
         return { host, root, usesShadow: true };
     }
