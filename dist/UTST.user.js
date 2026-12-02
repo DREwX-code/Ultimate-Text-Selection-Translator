@@ -6079,11 +6079,7 @@ SOFTWARE.
 		function setFullscreenLoading(active, mode = "translate") {
 			setLoaderState(fullscreenLoadingOverlay, fullscreenLoadingTitle, active, mode);
 		}
-		function updateFullscreenTexts() {
-			const overlayLabels = getOverlayLabels();
-			const langNames = getLanguageNames();
-			const sidePanelLabels = getSidePanelLabels(overlayLabels);
-			const settingsTitle = translationBox?.querySelector("#settingsHeaderTitle")?.textContent || "Settings";
+		function updateFileAndSettingsLabels() {
 			const headings = translationBox.querySelectorAll("#settingsPanel .utst-settings-section-title");
 			[
 				"Languages",
@@ -6105,6 +6101,8 @@ SOFTWARE.
 				panelRetry.setAttribute("aria-label", retry.title);
 			}
 			previewExtracted.querySelector("summary").textContent = imageMessage("Show recognized text");
+		}
+		function updateActionLabels(langNames) {
 			for (const [selector, message] of Object.entries({
 				"#settingsButton": "Settings",
 				"#closeButton": "Close",
@@ -6147,6 +6145,14 @@ SOFTWARE.
 					element.setAttribute("aria-label", label);
 				}
 			}
+		}
+		function updateFullscreenTexts() {
+			const overlayLabels = getOverlayLabels();
+			const langNames = getLanguageNames();
+			const sidePanelLabels = getSidePanelLabels(overlayLabels);
+			const settingsTitle = translationBox?.querySelector("#settingsHeaderTitle")?.textContent || "Settings";
+			updateFileAndSettingsLabels();
+			updateActionLabels(langNames);
 			const sourceSection = translationBox.querySelector("#panelSourceSection");
 			const sourceActions = translationBox.querySelector("#panelSourceActions");
 			sourceSection?.setAttribute("aria-label", overlayLabels.source);

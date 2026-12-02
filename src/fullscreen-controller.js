@@ -448,11 +448,7 @@ export function createFullscreenController({
         setLoaderState(fullscreenLoadingOverlay, fullscreenLoadingTitle, active, mode);
     }
 
-    function updateFullscreenTexts() {
-        const overlayLabels = getOverlayLabels();
-        const langNames = getLanguageNames();
-        const sidePanelLabels = getSidePanelLabels(overlayLabels);
-        const settingsTitle = translationBox?.querySelector('#settingsHeaderTitle')?.textContent || 'Settings';
+    function updateFileAndSettingsLabels() {
         const headings = translationBox.querySelectorAll('#settingsPanel .utst-settings-section-title');
         ['Languages', 'Appearance', 'Shortcut', 'Selection bubble'].forEach((label, index) => {
             if (headings[index]) headings[index].textContent = imageMessage(label);
@@ -466,6 +462,9 @@ export function createFullscreenController({
         const panelRetry = translationBox.querySelector('.utst-panel-retry');
         if (panelRetry) { panelRetry.title = retry.title; panelRetry.setAttribute('aria-label', retry.title); }
         previewExtracted.querySelector('summary').textContent = imageMessage('Show recognized text');
+    }
+
+    function updateActionLabels(langNames) {
         const actionLabels = {
             '#settingsButton': 'Settings', '#closeButton': 'Close', '#backButton': 'Back',
             '#panelSwap': 'Swap languages', '#fullscreenSwap': 'Swap languages',
@@ -493,6 +492,15 @@ export function createFullscreenController({
             const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
             if (element) { element.title = label; element.setAttribute('aria-label', label); }
         }
+    }
+
+    function updateFullscreenTexts() {
+        const overlayLabels = getOverlayLabels();
+        const langNames = getLanguageNames();
+        const sidePanelLabels = getSidePanelLabels(overlayLabels);
+        const settingsTitle = translationBox?.querySelector('#settingsHeaderTitle')?.textContent || 'Settings';
+        updateFileAndSettingsLabels();
+        updateActionLabels(langNames);
         const sourceSection = translationBox.querySelector('#panelSourceSection');
         const sourceActions = translationBox.querySelector('#panelSourceActions');
         sourceSection?.setAttribute('aria-label', overlayLabels.source);
