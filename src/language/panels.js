@@ -1,3 +1,4 @@
+import { applyDeclarations, setStyledHtml } from '../dom-styles.js';
 import { positionMenu } from '../viewport.js';
 export function createLanguagePanels({
     windowRef,
@@ -111,7 +112,7 @@ export function createLanguagePanels({
         const buttons = getLanguageGridOptions(selectEl, customOptions)
             .filter(option => languageGridOptionMatchesQuery(option, query))
             .map(option => buildLanguageGridButton(option, current, style));
-        gridEl.innerHTML = buttons.join('');
+        setStyledHtml(gridEl, buttons.join(''));
         bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
         updateLanguageGridCurrentLabel(currentLabelEl, current);
     }
@@ -240,7 +241,7 @@ export function createLanguagePanels({
 
     function buildInlinePanel(selectEl, placeholder = getNavigatorPlaceholder()) {
         const panel = documentRef.createElement('div');
-        panel.style.cssText = `
+        applyDeclarations(panel, `
             all: initial;
             display:none;
             position: absolute;
@@ -252,11 +253,11 @@ export function createLanguagePanels({
             border-radius: 10px;
             padding: 8px;
             z-index: 2147483646;
-        `;
-        panel.innerHTML = `
+        `);
+        setStyledHtml(panel, `
             <input class="inlineLangSearch" placeholder="${placeholder}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
             <div class="inlineLangGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; max-height:190px; overflow-y:auto; padding-top:8px;"></div>
-        `;
+        `);
         panel.classList.add('utst-inline-lang-panel');
         const searchEl = panel.querySelector('.inlineLangSearch');
         applyLanguagePanelContainerTheme(panel, searchEl);

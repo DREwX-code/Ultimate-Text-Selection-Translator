@@ -1,3 +1,4 @@
+import { setStyledHtml } from './dom-styles.js';
 import { positionMenu } from './viewport.js';
 export function createThemeController({
     windowRef,
@@ -160,7 +161,7 @@ export function createThemeController({
     function updateThemePickerCurrentLabel() {
         if (!panelThemeCurrent) return;
         const selected = panelThemeSelect ? normalizePanelTheme(panelThemeSelect.value || currentPanelTheme) : currentPanelTheme;
-        panelThemeCurrent.innerHTML = getThemeLabelMarkup(selected);
+        setStyledHtml(panelThemeCurrent, getThemeLabelMarkup(selected));
     }
 
     function renderThemePickerOptions() {
@@ -170,7 +171,7 @@ export function createThemeController({
         const selected = normalizePanelTheme(panelThemeSelect.value || currentPanelTheme);
         const isLightTheme = currentPanelTheme === 'light';
         const options = ['blue', 'dark', 'light'];
-        panelThemeGrid.innerHTML = options.map((value) => {
+        setStyledHtml(panelThemeGrid, options.map((value) => {
             const active = value === selected;
             const activeBorder = isLightTheme ? '#2d5cbe' : style.buttonActiveBorder;
             const idleBorder = isLightTheme ? '#94a3b8' : style.buttonBorder;
@@ -194,7 +195,7 @@ export function createThemeController({
                     font-size:12px;
                     transition:background 0.15s ease, border 0.15s ease;
                 "><span class="utst-theme-option-label">${getThemeLabelMarkup(value)}</span></button>`;
-        }).join('');
+        }).join(''));
 
         panelThemeGrid.querySelectorAll('button').forEach(btn => {
             const restoreThemeAfterPreview = () => {

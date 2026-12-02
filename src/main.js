@@ -98,8 +98,8 @@
 // @connect      translate.googleapis.com
 // @match        *://*/*
 // @run-at       document-start
-// @version      1.5.0
-// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script_no-background.png
+// @version      1.5.1
+// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script.png
 // @tag          translation
 // @tag          text selection
 // @tag          translate
@@ -139,6 +139,7 @@ import { createLanguagePanels } from './language/panels.js';
 import { createThemeController } from './theme-controller.js';
 import { createPanelController } from './panel-controller.js';
 import { createFullscreenController } from './fullscreen-controller.js';
+import { fileMessage } from './file-locales.js';
 import { createSettingsController } from './settings-controller.js';
 import {
     createBootstrapRuntime,
@@ -937,7 +938,7 @@ function runUltimateTextSelectionTranslator() {
             if (!buttonEl) return;
             buttonEl.classList.toggle('utst-dictating', active);
             buttonEl.setAttribute('aria-pressed', String(active));
-            const label = active ? 'Stop dictation' : 'Start dictation';
+            const label = fileMessage(resolveUiLang(toolLanguagePreference), active ? 'Stop dictation' : 'Start dictation');
             buttonEl.setAttribute('aria-label', label);
             buttonEl.title = label;
         }
@@ -960,7 +961,7 @@ function runUltimateTextSelectionTranslator() {
                 if (!buttonEl) return;
                 buttonEl.disabled = true;
                 buttonEl.setAttribute('aria-disabled', 'true');
-                buttonEl.title = 'Voice dictation is not supported by this browser';
+                buttonEl.title = fileMessage(resolveUiLang(toolLanguagePreference), 'Voice dictation is not supported by this browser');
             });
         }
 
@@ -1019,6 +1020,7 @@ function runUltimateTextSelectionTranslator() {
                 panelUi: { sourceLangSelect, targetLangSelect },
                 languageApi: {
                     getBrowserLanguage: () => browserLang,
+                    getUiLanguage: () => resolveUiLang(toolLanguagePreference),
                     getDefaultTargetLanguage: () => defaultTargetLang,
                     getOverlayLabels: () => overlayLabels,
                     getLanguageNames: () => langNames,
