@@ -1,15 +1,11 @@
 import {
+    escapeHtml,
     getLanguageName,
     getLocalizedValue,
     getSupportedUiLanguages
 } from '../utils.js';
 
-export function createLanguageModel({ translationLibrary, browserLang }) {
-    const languageNames = translationLibrary.languageNames;
-    const englishLangNames = getLanguageName(languageNames, 'en', {});
-    const supportedUiLanguages = getSupportedUiLanguages(translationLibrary, languageNames);
-
-    const googleTranslateLanguages = {
+export const googleTranslateLanguages = {
         'af': 'Afrikaans',
         'sq': 'Albanian',
         'am': 'Amharic',
@@ -120,6 +116,13 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
         'zu': 'Zulu'
     };
 
+export function createLanguageModel({ translationLibrary, browserLang }) {
+    const languageNames = translationLibrary.languageNames;
+    const englishLangNames = getLanguageName(languageNames, 'en', {});
+    const supportedUiLanguages = getSupportedUiLanguages(translationLibrary, languageNames);
+
+
+
     const commonFavoriteTargetLangs = ['en', 'fr', 'es', 'de', 'it', 'pt', 'ru', 'zh-CN', 'ja'];
 
     function resolveUiLang(preference) {
@@ -162,6 +165,7 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
 
     let favoriteTargetLangs = null;
     let sortedGoogleLanguageEntries = null;
+    const displayNamesCache = new Map();
 
     function initializeTargetLanguageCollections() {
         if (favoriteTargetLangs && sortedGoogleLanguageEntries) return;
@@ -171,13 +175,22 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
     }
 
     function getLanguageLabel(code, localizedLanguageNames) {
+        localizedLanguageNames ||= englishLangNames;
         if (code === 'auto') {
             return localizedLanguageNames.auto || englishLangNames.auto || 'Detect language';
         }
         if (code === 'navigator') {
-            return englishLangNames.navigator || 'Browser language';
+            return localizedLanguageNames.navigator || englishLangNames.navigator || 'Browser language';
         }
-        return englishLangNames[code] || googleTranslateLanguages[code] || code;
+        const locale = Object.keys(languageNames).find(key => languageNames[key] === localizedLanguageNames) || 'en';
+        if (typeof Intl.DisplayNames === 'function') {
+            try {
+                if (!displayNamesCache.has(locale)) displayNamesCache.set(locale, new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }));
+                const label = displayNamesCache.get(locale).of(code);
+                if (label) return label;
+            } catch { /* Use the bundled label when the browser lacks this locale or code. */ }
+        }
+        return localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
     }
 
     function buildTargetLanguageOptions(includeNavigator = false, localizedLanguageNames) {
@@ -186,14 +199,14 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
             .filter(code => code === 'navigator' ? includeNavigator : googleTranslateLanguages[code])
             .map(code => {
                 const optionValue = code === 'navigator' ? 'navigator' : code;
-                return `<option value="${optionValue}">${getLanguageLabel(optionValue, localizedLanguageNames)}</option>`;
+                return `<option value="${escapeHtml(optionValue)}">${escapeHtml(getLanguageLabel(optionValue, localizedLanguageNames))}</option>`;
             })
             .join('');
 
         const favoriteCodes = new Set(favoriteTargetLangs.filter(code => code !== 'navigator'));
         const others = sortedGoogleLanguageEntries
             .filter(([code]) => !favoriteCodes.has(code))
-            .map(([code, name]) => `<option value="${code}">${name}</option>`)
+            .map(([code]) => `<option value="${escapeHtml(code)}">${escapeHtml(getLanguageLabel(code, localizedLanguageNames))}</option>`)
             .join('');
 
         const parts = [];
@@ -209,26 +222,27 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
         return parts.join('');
     }
 
-    function getToolLanguageLabel(code) {
+    function getToolLanguageLabel(code, localizedLanguageNames) {
         if (code === 'browser') {
-            return englishLangNames.navigator || 'Browser language';
+            return localizedLanguageNames?.navigator || englishLangNames.navigator || 'Browser language';
         }
-        return englishLangNames[code] || languageNames.en[code] || code;
+        return getLanguageLabel(code, localizedLanguageNames);
     }
 
-    function buildToolLanguageOptionsHtml() {
+    function buildToolLanguageOptionsHtml(localizedLanguageNames) {
         return ['browser', ...supportedUiLanguages]
-            .map(code => `<option value="${code}">${getToolLanguageLabel(code)}</option>`)
+            .map(code => `<option value="${escapeHtml(code)}">${escapeHtml(getToolLanguageLabel(code, localizedLanguageNames))}</option>`)
             .join('');
     }
 
     function buildSourceLanguageOptionsHtml(localizedLanguageNames) {
         const entries = Object.entries(googleTranslateLanguages)
+            .map(([code]) => [code, getLanguageLabel(code, localizedLanguageNames)])
             .sort(([, a], [, b]) => a.localeCompare(b));
         const options = entries
-            .map(([code, name]) => `<option value="${code}">${name}</option>`)
+            .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
             .join('');
-        return `<option value="auto">${localizedLanguageNames.auto}</option>${options}`;
+        return `<option value="auto">${escapeHtml(localizedLanguageNames.auto)}</option>${options}`;
     }
 
     return {

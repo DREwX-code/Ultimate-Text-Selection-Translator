@@ -72,14 +72,21 @@ export function createSpeechRecognitionService({
         if (!session?.shouldListen || !isSupported()) return;
         const activeSession = session;
         const activeVersion = sessionVersion;
-        const instance = new Recognition();
+        let instance;
+        try { instance = new Recognition(); } catch (error) {
+            activeSession.shouldListen = false;
+            session = null;
+            activeSession.onError?.(error?.name || 'start-failed');
+            notify(false, activeSession.targetId);
+            return;
+        }
         recognition = instance;
         activeSession.finalResults = new Map();
         activeSession.interimResults = new Map();
 
         const recognitionLanguage = getRecognitionLanguage(activeSession.language);
         if (recognitionLanguage) instance.lang = recognitionLanguage;
-        instance.continuous = true;
+        instance.continuous = activeSession.continuous;
         instance.interimResults = !activeSession.finalResultsOnly;
         instance.maxAlternatives = 1;
 
@@ -154,6 +161,7 @@ export function createSpeechRecognitionService({
         language,
         onTranscript,
         onError,
+        continuous = true,
         finalResultsOnly = false,
         restartOnEnd = true
     }) {
@@ -168,6 +176,7 @@ export function createSpeechRecognitionService({
             language,
             onTranscript,
             onError,
+            continuous,
             finalResultsOnly,
             restartOnEnd,
             usedBrowserLanguageFallback: false,

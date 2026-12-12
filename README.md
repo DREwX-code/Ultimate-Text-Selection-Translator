@@ -7,14 +7,16 @@
 [![CodeFactor](https://img.shields.io/codefactor/grade/github/DREwX-code/Ultimate-Text-Selection-Translator?style=flat-square&label=Code%20quality&logo=codefactor&logoColor=white)](https://www.codefactor.io/repository/github/drewx-code/ultimate-text-selection-translator)
 <p>
 <strong><a href="https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text">
-Ultimate Text Selection Translator</a></strong>
- is a powerful Tampermonkey userscript for desktop and mobile that allows you to instantly translate any selected text on any website using a customizable keyboard shortcut or the built-in floating translation button.
-No copy-paste, no external tools: translation happens directly on the page.
+Ultimate Text Selection Translator (UTST)</a></strong> is a userscript for desktop and mobile that lets you instantly translate selected text, look up definitions, and listen to pronunciation directly on webpages.
+Use a customizable keyboard shortcut or the floating translation button without leaving the page.
 </p>
+
+<p>
+<strong>Free to use. No account or API key required.</strong>
+</p>
+
 <p align="center">
-  <img src="https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/UTST_poster.png" 
-       alt="Ultimate Text Selection Translator Poster" 
-       width="100%">
+  <img src="https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/utst-poster.png" alt="Ultimate Text Selection Translator Poster" width="100%">
 </p>
 
 
@@ -22,18 +24,32 @@ No copy-paste, no external tools: translation happens directly on the page.
 
 <h3>Translation</h3>
 <ul>
-  <li>Instant translation using a customizable keyboard shortcut (default: <strong><kbd>Ctrl</kbd> + <kbd>L</kbd></strong>)</li>
+  <li>Instant translation in over 100 languages</li>
   <li>Automatic source language detection</li>
-  <li>Translation into the browser’s default language</li>
-  <li>One-click translation button directly on text selection</li>
-  <li>Import multiple images, text files, ODT or DOCX documents in the translation panel</li>
+  <li>Translation into your browser's default language or preferred language</li>
+  <li>One-click translation using the floating selection button</li>
+  <li>Customizable keyboard shortcut</li>
+  <li>Editable source text and language swapping</li>
 </ul>
 
-<h3>Listening System</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/utst-poster-1.6.0.png" alt="What’s new in UTST 1.6.0" width="100%">
+</p>
+
+<h3>Dictionary</h3>
 <ul>
-  <li>Integrated text-to-speech for translated content</li>
-  <li>Voice dictation with live transcription in the source text field</li>
-  <li>Stable audio playback with instant stop control</li>
+  <li>Integrated multilingual dictionary with definitions and examples</li>
+  <li>Word lookup directly from source or translated text</li>
+  <li>Automatic translation of definitions and examples</li>
+  <li>Base-form suggestions for inflected words</li>
+  <li>Direct access to Wiktionary</li>
+</ul>
+
+<h3>Speech & Audio</h3>
+<ul>
+  <li>Text-to-speech for translated content and dictionary entries</li>
+  <li>Voice dictation with real-time transcription on supported browsers</li>
+  <li>One-click audio playback and stop controls</li>
 </ul>
 
 <h3>Interface</h3>
@@ -53,7 +69,7 @@ No copy-paste, no external tools: translation happens directly on the page.
 
 <h3>Performance & Compatibility</h3>
 <ul>
-  <li>Works on ordinary pages, editable text, and supported frames; browser and site restrictions can still apply</li>
+  <li>Works on ordinary pages and editable text in the top-level document; browser and site restrictions can still apply</li>
   <li>Voice dictation support on compatible mobile browsers</li>
   <li>Fast, lightweight, and optimized for smooth browsing</li>
 </ul>
@@ -62,7 +78,7 @@ No copy-paste, no external tools: translation happens directly on the page.
 
 <p>
 Select any text on a webpage and use your configured keyboard shortcut to instantly translate it without leaving the page.
-The default shortcut is <strong><kbd>Ctrl</kbd> + <kbd>L</kbd></strong>, and it can be changed from the script settings.
+The default shortcut is <strong><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd></strong>, and it can be changed from the script settings.
 </p>
 
 <p>
@@ -83,29 +99,53 @@ For detailed installation instructions, see the **[Installation Guide](./docs/IN
 
 ## Technical Information
 
-<p>
-<strong>Ultimate Text Selection Translator</strong> was created on <strong>May 17, 2025</strong>.
-</p>
+Ultimate Text Selection Translator was created on **May 17, 2025**.
 
-<p>
-The script uses `translate.googleapis.com` for translation requests. All translations are performed directly from your browser without requiring an API key.
-</p>
+UTST uses Google Translate for translations, multiple dictionary
+providers for word definitions, and Tesseract.js for image recognition.
 
-File import supports PNG, JPEG, WebP and BMP images up to 15 MB; plain-text, Markdown, CSV and TSV files up to 1 MB; and ODT and DOCX documents up to 10 MB. Only document text is extracted; layout, images and other embedded content are not translated. The combined source text is limited to 50,000 characters. Extraction is local, and the extracted text is automatically sent to the configured translation service. Click a file badge to preview its image or extracted text. Image recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0); document archives use [fflate](https://github.com/101arrowz/fflate) (MIT). OCR downloads its worker, WebAssembly engine, and language data from jsDelivr; a site's security policy may prevent the OCR worker from running. OCR uses the selected source language where supported; otherwise it uses English and the browser language when available, so recognition quality can vary. Distribution compatibility with Greasy Fork's external-code rules still needs verification.
+File extraction and OCR are performed locally before the extracted
+text is sent to the translation service.
 
+For more details, see the [Technical Documentation](./docs/TECHNICAL.md)
+and [Privacy Information](./docs/PRIVACY.md).
+
+
+### Third-party credits
+
+| Component | Purpose | License |
+|---|---|---|
+| [Tesseract.js](https://github.com/naptha/tesseract.js) | Optical character recognition (OCR) | Apache-2.0 |
+| [Tesseract.js Core](https://github.com/naptha/tesseract.js-core) | OCR engine | Apache-2.0 |
+| [tessdata](https://github.com/naptha/tessdata) | OCR language models | Apache-2.0 |
+| [Fuse.js](https://github.com/krisk/Fuse) | Fuzzy search | Apache-2.0 |
+| [fflate](https://github.com/101arrowz/fflate) | Document archive extraction | MIT |
+| [regenerator-runtime](https://github.com/facebook/regenerator) | JavaScript runtime compatibility | MIT |
+| [WiktAPI](https://wiktapi.dev/) | Dictionary provider | See entry attribution |
+| [Free Dictionary API](https://dictionaryapi.dev/) | Dictionary provider | See entry attribution |
+| [FreeDictionaryAPI.com](https://freedictionaryapi.com/) | Dictionary provider | See entry attribution |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) | Greasy Fork icon | GPL-3.0-only (specific icon) |
+
+**Additional notices:**
+
+- Bundled dependencies retain their respective license notices.
+- Tesseract.js worker includes its own [third-party notices](https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js.LICENSE.txt).
+- Dictionary content is attributed to its original sources with applicable licenses and references.
+- The [Greasy Fork icon](https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfork.svg) is loaded at runtime and is not bundled into UTST. The Simple Icons collection is licensed under CC0-1.0.
 
 ## Feedback & Contributions
 
 Feedback, bug reports, and improvement suggestions are welcome.
+- [Contribution guide](./CONTRIBUTING.md)
 - [GreasyFork Feedback](https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text/feedback)
 - [GitHub Issues](https://github.com/DREwX-code/Ultimate-Text-Selection-Translator/issues)
 
 ## Author
 
 Developed and maintained by **Dℝ∃wX** (GitHub: [DREwX-code](https://github.com/DREwX-code)).   
-Project designed with a focus on speed, simplicity, and seamless user experience.
+Project built with a focus on accessibility, simplicity, and seamless user experience.
 
 ## License
 
-This project is licensed under the <strong>Apache License 2.0</strong>.  
+This project is licensed under the [Apache License, Version 2.0](./LICENSE).
 You are free to use, modify, and redistribute it under the terms of the license.

@@ -17,3 +17,26 @@ export function buildTranslationChunks(text, maxLength = 1200) {
     }
     return chunks;
 }
+
+// Limit the encoded q parameter as well as UTF-16 length. URLSearchParams
+// uses form encoding, so its serialized length reflects the actual GET URL.
+export function buildUrlSafeTranslationChunks(text, maxEncodedLength = 1200) {
+    if (!Number.isInteger(maxEncodedLength) || maxEncodedLength < 12) throw new RangeError('maxEncodedLength must be at least 12');
+    const chunks = [];
+    for (const part of buildTranslationChunks(text)) {
+        let current = '';
+        let encodedLength = 0;
+        for (const character of part) {
+            const length = new URLSearchParams({ q: character }).toString().length - 2;
+            if (encodedLength + length > maxEncodedLength) {
+                chunks.push(current);
+                current = '';
+                encodedLength = 0;
+            }
+            current += character;
+            encodedLength += length;
+        }
+        if (current) chunks.push(current);
+    }
+    return chunks;
+}

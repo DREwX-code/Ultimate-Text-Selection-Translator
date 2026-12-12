@@ -41,47 +41,47 @@
 // @name:ckb         Ultimate Text Selection Translator – Her Nivîsarek Hilbijartî tavilê Wergerîne
 // @name:es-419      Ultimate Text Selection Translator – Traduce instantáneamente cualquier texto seleccionado
 
-// @description       Instantly translate selected text using the smart button or the Ctrl+L shortcut. Automatically detects the language and translates it into the language of your choice.
-// @description:fr    Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
-// @description:es    Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+L. Detecta automáticamente el idioma y lo traduce al idioma de tu elección.
-// @description:de    Übersetzen Sie ausgewählten Text sofort über die intelligente Schaltfläche oder die Tastenkombination Strg+L. Erkennt die Sprache automatisch und übersetzt sie in die Sprache Ihrer Wahl.
-// @description:ru    Мгновенно переводите выделенный текст с помощью умной кнопки или сочетания Ctrl+L. Автоматически определяет язык и переводит его на выбранный вами язык.
-// @description:zh-CN 使用智能按钮或 Ctrl+L 快捷键立即翻译所选文本。自动检测语言并将其翻译为您选择的语言。
-// @description:zh-TW 使用智慧按鈕或 Ctrl+L 快捷鍵立即翻譯所選文字。自動偵測語言並翻譯為您選擇的語言。
-// @description:ja    スマートボタンまたは Ctrl+L ショートカットで選択したテキストを即座に翻訳します。言語を自動検出し、選択した言語に翻訳します。
-// @description:pt    Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
-// @description:it    Traduci istantaneamente il testo selezionato tramite il pulsante intelligente o la scorciatoia Ctrl+L. Rileva automaticamente la lingua e la traduce nella lingua scelta.
-// @description:ar    ترجم النص المحدد فورًا باستخدام الزر الذكي أو اختصار Ctrl+L. يكتشف اللغة تلقائيًا ويترجمها إلى اللغة التي تختارها.
-// @description:be    Імгненна перакладайце вылучаны тэкст з дапамогай разумнай кнопкі або спалучэння Ctrl+L. Аўтаматычна вызначае мову і перакладае яе на мову па вашым выбары.
-// @description:bg    Превеждайте избрания текст незабавно чрез интелигентния бутон или клавишната комбинация Ctrl+L. Автоматично разпознава езика и го превежда на езика по ваш избор.
-// @description:cs    Okamžitě přeložte vybraný text pomocí chytrého tlačítka nebo zkratky Ctrl+L. Automaticky rozpozná jazyk a přeloží jej do vámi zvoleného jazyka.
-// @description:da    Oversæt valgt tekst med det samme ved hjælp af den smarte knap eller genvejen Ctrl+L. Registrerer automatisk sproget og oversætter det til det sprog, du vælger.
-// @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
-// @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
-// @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
-// @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
-// @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
-// @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
-// @description:id    Terjemahkan teks yang dipilih secara instan menggunakan tombol pintar atau pintasan Ctrl+L. Secara otomatis mendeteksi bahasa dan menerjemahkannya ke bahasa pilihan Anda.
-// @description:ka    შერჩეული ტექსტი მყისიერად თარგმნეთ ჭკვიანი ღილაკის ან Ctrl+L მალსახმობის გამოყენებით. ავტომატურად ამოიცნობს ენას და თარგმნის თქვენს მიერ არჩეულ ენაზე.
-// @description:ko    스마트 버튼 또는 Ctrl+L 단축키를 사용하여 선택한 텍스트를 즉시 번역하세요. 언어를 자동으로 감지하고 원하는 언어로 번역합니다.
-// @description:mr    स्मार्ट बटण किंवा Ctrl+L शॉर्टकट वापरून निवडलेला मजकूर त्वरित भाषांतरित करा. भाषा आपोआप ओळखते आणि तुमच्या निवडीच्या भाषेत अनुवादित करते.
-// @description:nl    Vertaal geselecteerde tekst direct met de slimme knop of de sneltoets Ctrl+L. Detecteert automatisch de taal en vertaalt deze naar de taal van jouw keuze.
-// @description:nb    Oversett valgt tekst umiddelbart med den smarte knappen eller Ctrl+L-snarveien. Oppdager språket automatisk og oversetter det til språket du velger.
-// @description:pl    Natychmiast przetłumacz zaznaczony tekst za pomocą inteligentnego przycisku lub skrótu Ctrl+L. Automatycznie wykrywa język i tłumaczy go na wybrany przez Ciebie język.
-// @description:pt-BR Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
-// @description:ro    Traduceți instantaneu textul selectat folosind butonul inteligent sau combinația Ctrl+L. Detectează automat limba și o traduce în limba aleasă de dvs.
-// @description:sk    Okamžite preložte vybraný text pomocou inteligentného tlačidla alebo skratky Ctrl+L. Automaticky rozpozná jazyk a preloží ho do jazyka podľa vášho výberu.
-// @description:sr    Одмах преведите изабрани текст помоћу паметног дугмета или пречице Ctrl+L. Аутоматски препознаје језик и преводи га на језик по вашем избору.
-// @description:sv    Översätt markerad text direkt med den smarta knappen eller genvägen Ctrl+L. Identifierar automatiskt språket och översätter det till det språk du väljer.
-// @description:th    แปลข้อความที่เลือกทันทีด้วยปุ่มอัจฉริยะหรือคีย์ลัด Ctrl+L ระบบจะตรวจจับภาษาอัตโนมัติและแปลเป็นภาษาที่คุณเลือก
-// @description:tr    Seçilen metni akıllı düğme veya Ctrl+L kısayolu ile anında çevirin. Dili otomatik olarak algılar ve seçtiğiniz dile çevirir.
-// @description:ug    تاللانغان تېكىستنى ئەقلىي كۇنۇپكا ياكى Ctrl+L قىسقا يولى ئارقىلىق دەرھال تەرجىمە قىلىڭ. تىلنى ئاپتوماتىك بايقىپ، سىز تاللىغان تىلغا تەرجىمە قىلىدۇ.
-// @description:uk    Миттєво перекладіть виділений текст за допомогою розумної кнопки або поєднання Ctrl+L. Автоматично визначає мову та перекладає її на обрану вами мову.
-// @description:vi    Dịch ngay văn bản đã chọn bằng nút thông minh hoặc phím tắt Ctrl+L. Tự động phát hiện ngôn ngữ và dịch sang ngôn ngữ bạn chọn.
-// @description:fr-CA Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
-// @description:ckb   دەقە هەڵبژێردراوەکانت بە شێوەیەکی خێرا بە دوگمەی زیرەک یان Ctrl+L وەرگێڕە. زمان بە ئۆتۆماتیکی دەدۆزێتەوە و دەیگۆڕێتە سەر زمانی هەڵبژێردراوی تۆ.
-// @description:es-419 Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+L. Detecta automáticamente el idioma y lo traduce al idioma que elijas.
+// @description       Instantly translate selected text using the smart button or the Ctrl+Alt+Shift+L shortcut. Automatically detects the language and translates it into the language of your choice.
+// @description:fr    Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+Alt+Shift+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
+// @description:es    Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+Alt+Shift+L. Detecta automáticamente el idioma y lo traduce al idioma de tu elección.
+// @description:de    Übersetzen Sie ausgewählten Text sofort über die intelligente Schaltfläche oder die Tastenkombination Strg+Alt+Umschalt+L. Erkennt die Sprache automatisch und übersetzt sie in die Sprache Ihrer Wahl.
+// @description:ru    Мгновенно переводите выделенный текст с помощью умной кнопки или сочетания Ctrl+Alt+Shift+L. Автоматически определяет язык и переводит его на выбранный вами язык.
+// @description:zh-CN 使用智能按钮或 Ctrl+Alt+Shift+L 快捷键立即翻译所选文本。自动检测语言并将其翻译为您选择的语言。
+// @description:zh-TW 使用智慧按鈕或 Ctrl+Alt+Shift+L 快捷鍵立即翻譯所選文字。自動偵測語言並翻譯為您選擇的語言。
+// @description:ja    スマートボタンまたは Ctrl+Alt+Shift+L ショートカットで選択したテキストを即座に翻訳します。言語を自動検出し、選択した言語に翻訳します。
+// @description:pt    Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+Alt+Shift+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
+// @description:it    Traduci istantaneamente il testo selezionato tramite il pulsante intelligente o la scorciatoia Ctrl+Alt+Shift+L. Rileva automaticamente la lingua e la traduce nella lingua scelta.
+// @description:ar    ترجم النص المحدد فورًا باستخدام الزر الذكي أو اختصار Ctrl+Alt+Shift+L. يكتشف اللغة تلقائيًا ويترجمها إلى اللغة التي تختارها.
+// @description:be    Імгненна перакладайце вылучаны тэкст з дапамогай разумнай кнопкі або спалучэння Ctrl+Alt+Shift+L. Аўтаматычна вызначае мову і перакладае яе на мову па вашым выбары.
+// @description:bg    Превеждайте избрания текст незабавно чрез интелигентния бутон или клавишната комбинация Ctrl+Alt+Shift+L. Автоматично разпознава езика и го превежда на езика по ваш избор.
+// @description:cs    Okamžitě přeložte vybraný text pomocí chytrého tlačítka nebo zkratky Ctrl+Alt+Shift+L. Automaticky rozpozná jazyk a přeloží jej do vámi zvoleného jazyka.
+// @description:da    Oversæt valgt tekst med det samme ved hjælp af den smarte knap eller genvejen Ctrl+Alt+Shift+L. Registrerer automatisk sproget og oversætter det til det sprog, du vælger.
+// @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+Alt+Shift+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
+// @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+Alt+Shift+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
+// @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+Alt+Shift+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
+// @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+Alt+Shift+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
+// @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+Alt+Shift+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
+// @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+Alt+Shift+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
+// @description:id    Terjemahkan teks yang dipilih secara instan menggunakan tombol pintar atau pintasan Ctrl+Alt+Shift+L. Secara otomatis mendeteksi bahasa dan menerjemahkannya ke bahasa pilihan Anda.
+// @description:ka    შერჩეული ტექსტი მყისიერად თარგმნეთ ჭკვიანი ღილაკის ან Ctrl+Alt+Shift+L მალსახმობის გამოყენებით. ავტომატურად ამოიცნობს ენას და თარგმნის თქვენს მიერ არჩეულ ენაზე.
+// @description:ko    스마트 버튼 또는 Ctrl+Alt+Shift+L 단축키를 사용하여 선택한 텍스트를 즉시 번역하세요. 언어를 자동으로 감지하고 원하는 언어로 번역합니다.
+// @description:mr    स्मार्ट बटण किंवा Ctrl+Alt+Shift+L शॉर्टकट वापरून निवडलेला मजकूर त्वरित भाषांतरित करा. भाषा आपोआप ओळखते आणि तुमच्या निवडीच्या भाषेत अनुवादित करते.
+// @description:nl    Vertaal geselecteerde tekst direct met de slimme knop of de sneltoets Ctrl+Alt+Shift+L. Detecteert automatisch de taal en vertaalt deze naar de taal van jouw keuze.
+// @description:nb    Oversett valgt tekst umiddelbart med den smarte knappen eller Ctrl+Alt+Shift+L-snarveien. Oppdager språket automatisk og oversetter det til språket du velger.
+// @description:pl    Natychmiast przetłumacz zaznaczony tekst za pomocą inteligentnego przycisku lub skrótu Ctrl+Alt+Shift+L. Automatycznie wykrywa język i tłumaczy go na wybrany przez Ciebie język.
+// @description:pt-BR Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+Alt+Shift+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
+// @description:ro    Traduceți instantaneu textul selectat folosind butonul inteligent sau combinația Ctrl+Alt+Shift+L. Detectează automat limba și o traduce în limba aleasă de dvs.
+// @description:sk    Okamžite preložte vybraný text pomocou inteligentného tlačidla alebo skratky Ctrl+Alt+Shift+L. Automaticky rozpozná jazyk a preloží ho do jazyka podľa vášho výberu.
+// @description:sr    Одмах преведите изабрани текст помоћу паметног дугмета или пречице Ctrl+Alt+Shift+L. Аутоматски препознаје језик и преводи га на језик по вашем избору.
+// @description:sv    Översätt markerad text direkt med den smarta knappen eller genvägen Ctrl+Alt+Shift+L. Identifierar automatiskt språket och översätter det till det språk du väljer.
+// @description:th    แปลข้อความที่เลือกทันทีด้วยปุ่มอัจฉริยะหรือคีย์ลัด Ctrl+Alt+Shift+L ระบบจะตรวจจับภาษาอัตโนมัติและแปลเป็นภาษาที่คุณเลือก
+// @description:tr    Seçilen metni akıllı düğme veya Ctrl+Alt+Shift+L kısayolu ile anında çevirin. Dili otomatik olarak algılar ve seçtiğiniz dile çevirir.
+// @description:ug    تاللانغان تېكىستنى ئەقلىي كۇنۇپكا ياكى Ctrl+Alt+Shift+L قىسقا يولى ئارقىلىق دەرھال تەرجىمە قىلىڭ. تىلنى ئاپتوماتىك بايقىپ، سىز تاللىغان تىلغا تەرجىمە قىلىدۇ.
+// @description:uk    Миттєво перекладіть виділений текст за допомогою розумної кнопки або поєднання Ctrl+Alt+Shift+L. Автоматично визначає мову та перекладає її на обрану вами мову.
+// @description:vi    Dịch ngay văn bản đã chọn bằng nút thông minh hoặc phím tắt Ctrl+Alt+Shift+L. Tự động phát hiện ngôn ngữ và dịch sang ngôn ngữ bạn chọn.
+// @description:fr-CA Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+Alt+Shift+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
+// @description:ckb   دەقە هەڵبژێردراوەکانت بە شێوەیەکی خێرا بە دوگمەی زیرەک یان Ctrl+Alt+Shift+L وەرگێڕە. زمان بە ئۆتۆماتیکی دەدۆزێتەوە و دەیگۆڕێتە سەر زمانی هەڵبژێردراوی تۆ.
+// @description:es-419 Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+Alt+Shift+L. Detecta automáticamente el idioma y lo traduce al idioma que elijas.
 
 // @namespace    https://github.com/DREwX-code
 // @author       Dℝ∃wX
@@ -96,10 +96,15 @@
 // @grant        GM.setValue
 // @grant        GM_setValue
 // @connect      translate.googleapis.com
+// @connect      api.dictionaryapi.dev
+// @connect      en.wiktionary.org
+// @connect      api.wiktapi.dev
+// @connect      freedictionaryapi.com
 // @match        *://*/*
+// @noframes
 // @run-at       document-start
-// @version      1.5.1
-// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script.png
+// @version      1.6.0
+// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/utst-icon.png
 // @tag          translation
 // @tag          text selection
 // @tag          translate
@@ -111,6 +116,7 @@
 // @tag          multilingual
 
 // ==/UserScript==
+
 
 /*
 Copyright 2025-2026 Dℝ∃wX
@@ -139,7 +145,7 @@ import { createLanguagePanels } from './language/panels.js';
 import { createThemeController } from './theme-controller.js';
 import { createPanelController } from './panel-controller.js';
 import { createFullscreenController } from './fullscreen-controller.js';
-import { fileMessage } from './file-locales.js';
+import { fileMessage, keyboardDictationMessages } from './locales/file-locales.js';
 import { createSettingsController } from './settings-controller.js';
 import {
     createBootstrapRuntime,
@@ -201,7 +207,7 @@ function runUltimateTextSelectionTranslator() {
 
         const translationLibrary = getTranslationLibrary();
         if (!translationLibrary || !translationLibrary.languageNames) {
-            console.error('[Ultimate Translator] Missing TraductionOutilTranslator language library.');
+            console.error('[UTST] Missing translation language library.');
             return;
         }
 
@@ -240,7 +246,7 @@ function runUltimateTextSelectionTranslator() {
         }
 
         function buildToolLanguageOptionsHtml() {
-            return languageModel.buildToolLanguageOptionsHtml();
+            return languageModel.buildToolLanguageOptionsHtml(langNames);
         }
 
         function buildSourceLanguageOptionsHtml() {
@@ -255,9 +261,11 @@ function runUltimateTextSelectionTranslator() {
         const translationBox = createTranslationBoxView({
             documentRef: document,
             root: utstUiRoot,
+            uiLanguage: resolveUiLang(toolLanguagePreference),
             logoUrl: UTST_LOGO_URL,
             settingsTitle,
             googleTranslateLanguages,
+            sourceLanguageOptionsHtml,
             targetLanguageOptionsHtml,
             overlayLabels,
             tooltips,
@@ -352,7 +360,6 @@ function runUltimateTextSelectionTranslator() {
             shortcutCaptureButton,
             shortcutResetButton,
             shortcutCaptureHelp,
-            bubbleToggleLabel,
             bubbleBlacklistLabel
         } = uiRefs.settings;
         const {
@@ -450,6 +457,7 @@ function runUltimateTextSelectionTranslator() {
             saveBubbleBlacklist,
             getLanguageState: () => ({
                 langNames,
+                uiLanguage: resolveUiLang(toolLanguagePreference),
                 fallback: languageNames.en || {}
             }),
             onTranslateSelection: (text, position) => {
@@ -562,24 +570,31 @@ function runUltimateTextSelectionTranslator() {
             if (!buttonEl) return;
             let state = copyFeedbackStates.get(buttonEl);
             if (!state) {
-                state = { originalSvg: buttonEl.querySelector('svg')?.outerHTML || '', timer: 0 };
+                state = { originalSvg: buttonEl.querySelector('svg')?.cloneNode(true) || null, timer: 0 };
                 copyFeedbackStates.set(buttonEl, state);
             }
             clearTimeout(state.timer);
             const svg = buttonEl.querySelector('svg');
             if (svg) {
-                svg.outerHTML = `<svg class="utst-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>`;
+                const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                check.classList.add('utst-copy-check');
+                for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) check.setAttribute(name, value);
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', 'm5 12 4 4L19 6');
+                check.appendChild(path);
+                svg.replaceWith(check);
             }
             buttonEl.classList.add('utst-copy-success');
             state.timer = setTimeout(() => {
                 const check = buttonEl.querySelector('.utst-copy-check');
-                if (check && state.originalSvg) check.outerHTML = state.originalSvg;
+                if (check && state.originalSvg) check.replaceWith(state.originalSvg);
                 buttonEl.classList.remove('utst-copy-success');
                 applyIconThemeColors();
                 copyFeedbackStates.delete(buttonEl);
             }, 900);
         }
         const panelLanguageApi = {
+            getUiLanguage: () => resolveUiLang(toolLanguagePreference),
             getBrowserLanguage: () => browserLang,
             getErrors: () => errors,
             getPanelTexts: () => ({
@@ -597,8 +612,10 @@ function runUltimateTextSelectionTranslator() {
             resolveTargetSpeechLanguage,
             getLanguageLabel
         };
-        const translationApi = { translateText };
+        const translationApi = { translateText, translateDictionary: (...args) => dictionaryTranslationService.translateText(...args) };
         let dictationService = null;
+        let currentSpeakerId = null;
+        let speechPlaying = false;
         const panelSpeechApi = {
             stopSpeaking,
             speak,
@@ -777,7 +794,7 @@ function runUltimateTextSelectionTranslator() {
         }
 
         function ensureSelectValue(selectEl, lang) {
-            if (selectEl.querySelector(`option[value="${lang}"]`)) {
+            if (Array.from(selectEl.options).some(option => option.value === lang)) {
                 selectEl.value = lang;
                 return lang;
             }
@@ -788,7 +805,7 @@ function runUltimateTextSelectionTranslator() {
         function getSavedTargetLanguage() {
             return loadStoredDefaultTargetLanguage(
                 defaultTargetLang,
-                language => !!targetLangSelect.querySelector(`option[value="${language}"]`)
+                language => Array.from(targetLangSelect.options).some(option => option.value === language)
             );
         }
 
@@ -796,7 +813,7 @@ function runUltimateTextSelectionTranslator() {
             return saveStoredDefaultTargetLanguage(
                 lang,
                 defaultTargetLang,
-                language => !!defaultTranslateLangSelect.querySelector(`option[value="${language}"]`)
+                language => Array.from(defaultTranslateLangSelect.options).some(option => option.value === language)
             );
         }
 
@@ -804,18 +821,20 @@ function runUltimateTextSelectionTranslator() {
             ui: {
                 defaultTranslateLangSelect,
                 toolLanguageSelect,
+                sourceLangSelect,
                 targetLangSelect,
                 defaultTranslateLangLabel,
                 toolLanguageLabel,
                 panelThemeLabel,
-                bubbleToggleLabel,
                 bubbleBlacklistLabel,
                 bubbleBlacklistAddButton,
                 settingsButton,
-                settingsHeaderTitle
+                settingsHeaderTitle,
+                settingsPanel
             },
             languageApi: {
                 getBrowserLanguage: () => browserLang,
+                getUiLanguage: () => resolveUiLang(toolLanguagePreference),
                 getDefaultTargetLanguage: () => defaultTargetLang,
                 getLanguageNames: () => langNames,
                 getEnglishLanguageNames: () => languageNames.en,
@@ -830,6 +849,7 @@ function runUltimateTextSelectionTranslator() {
                     settingsToolLabel
                 }),
                 buildToolLanguageOptionsHtml,
+                buildSourceLanguageOptionsHtml,
                 buildTargetLanguageOptions,
                 ensureSelectValue
             },
@@ -885,9 +905,9 @@ function runUltimateTextSelectionTranslator() {
 
         const translationService = createTranslationService({
             getErrorMessages: () => errors,
-            isSupportedDetectedLanguage: detected => Boolean(googleTranslateLanguages[detected]),
+            isSupportedDetectedLanguage: detected => Object.prototype.hasOwnProperty.call(googleTranslateLanguages, detected),
             onDetectedLanguage: runDetectedLang => {
-                if (runDetectedLang && sourceLangSelect.querySelector(`option[value="${runDetectedLang}"]`)) {
+                if (runDetectedLang && Array.from(sourceLangSelect.options).some(option => option.value === runDetectedLang)) {
                     detectedSourceLang = runDetectedLang;
                 } else {
                     sourceLangSelect.value = 'auto';
@@ -897,6 +917,12 @@ function runUltimateTextSelectionTranslator() {
             }
         });
 
+        const dictionaryTranslationService = createTranslationService({
+            getErrorMessages: () => errors,
+            isSupportedDetectedLanguage: () => false,
+            onDetectedLanguage: () => {}
+        });
+
         function translateText(text, sourceLang, targetLang, callback, position) {
             const target = resolveTargetLanguageValue(targetLang, getSavedTargetLanguage());
             return translationService.translateText(text, sourceLang, target, (translation, resolved, error, detected) => {
@@ -904,8 +930,6 @@ function runUltimateTextSelectionTranslator() {
             });
         }
 
-        let currentSpeakerId = null;
-        let speechPlaying = false;
         const SPEECH_ACTIVE_STROKE = COPY_FEEDBACK_STROKE;
 
         function setSpeakButtonVisualState(buttonEl, active) {
@@ -959,6 +983,11 @@ function runUltimateTextSelectionTranslator() {
         if (!dictationService.isSupported()) {
             [panelSourceDictate, panelDictate, fullscreenSourceDictate].forEach(buttonEl => {
                 if (!buttonEl) return;
+                if (window.matchMedia('(pointer: coarse), (max-width: 640px)').matches || (buttonEl === fullscreenSourceDictate && window.matchMedia('(max-width: 640px), (pointer: coarse) and (max-height: 500px)').matches)) {
+                    buttonEl.title = keyboardDictationMessages[resolveUiLang(toolLanguagePreference)] || keyboardDictationMessages.en;
+                    buttonEl.setAttribute('aria-label', buttonEl.title);
+                    return;
+                }
                 buttonEl.disabled = true;
                 buttonEl.setAttribute('aria-disabled', 'true');
                 buttonEl.title = fileMessage(resolveUiLang(toolLanguagePreference), 'Voice dictation is not supported by this browser');
@@ -1146,9 +1175,9 @@ function runUltimateTextSelectionTranslator() {
             getFullscreenController().openFullscreenOverlay();
         }
 
-        userscriptApi.registerMenuCommand('UTST — Ouvrir la traduction', openTranslationFromUserscriptMenu);
-        userscriptApi.registerMenuCommand('UTST — Ouvrir le volet de traduction', openSidePanelFromUserscriptMenu);
-        userscriptApi.registerMenuCommand('UTST — Désactiver la bulle sur ce site', () => {
+        userscriptApi.registerMenuCommand('UTST — Open translation', openTranslationFromUserscriptMenu);
+        userscriptApi.registerMenuCommand('UTST — Open translation panel', openSidePanelFromUserscriptMenu);
+        userscriptApi.registerMenuCommand('UTST — Disable selection bubble on this site', () => {
             if (disableSelectionBubbleForCurrentSite()) scheduleSelectionBubbleUpdate(0);
         });
 

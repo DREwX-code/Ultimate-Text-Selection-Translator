@@ -1,3 +1,7 @@
+export function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+
 export function getSupportedUiLanguages(library, availableLanguageNames) {
     return Array.isArray(library.supportedUiLanguages) && library.supportedUiLanguages.length
         ? library.supportedUiLanguages

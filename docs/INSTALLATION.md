@@ -4,7 +4,7 @@ This guide explains how to install Ultimate Text Selection Translator on support
 
 ## Step 1 — Install a Userscript Manager
 
-I recommend **Tampermonkey**, which provides the best compatibility with Ultimate Text Selection Translator.
+Install a userscript manager compatible with your browser. **Tampermonkey is recommended for most users.**
 
 <table>
   <thead>
@@ -80,6 +80,14 @@ I recommend **Tampermonkey**, which provides the best compatibility with Ultimat
     </tr>
     <tr>
       <td>
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firefox/firefox-original.svg" width="16" alt="Firefox">
+        Firefox for Android
+      </td>
+      <td><a href="https://www.tampermonkey.net/">Tampermonkey</a></td>
+      <td><a href="https://violentmonkey.github.io/get-it/">Violentmonkey</a></td>
+    </tr>
+    <tr>
+      <td>
         <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/safari/safari-original.svg" width="16" alt="Safari">
         Safari (macOS / iPhone / iPad)
       </td>
@@ -98,16 +106,18 @@ I recommend **Tampermonkey**, which provides the best compatibility with Ultimat
 [![Install Userscript](https://img.shields.io/badge/Install-Userscript-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://update.greasyfork.org/scripts/536284/Ultimate%20Text%20Selection%20Translator%20-%20Instantly%20Translate%20Any%20Selected%20Text.user.js)
 [![View on Greasy Fork](https://img.shields.io/badge/View-Greasy%20Fork-960000?style=for-the-badge&logo=greasyfork&logoColor=white)](https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text)
 
-Click **Install Userscript** for direct installation, or open the **<a href="https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text">Greasy Fork page</a>** to review the script before installing it.
+Open the **[UTST page on Greasy Fork](https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text)** and click **Install this script**, or use the direct installation button above. Review the script in your userscript manager and confirm the installation.
 
 ## Step 3 — Start Translating
 
-Select any text on a webpage and translate it instantly using either:
+Open or refresh a regular webpage after installation. Select text and translate it using either:
 
-- **Your configured keyboard shortcut** (default: **Ctrl + L**)
+- **Your configured keyboard shortcut** (default: **Ctrl + Alt + Shift + L**)
 - **The floating translation button** that appears next to selected text
 
-The keyboard shortcut can be changed at any time from the script settings, and the floating translation button can also be enabled or disabled globally or on a per-site basis.
+The keyboard shortcut can be changed in the script settings. You can also enable or disable the floating button globally or for individual sites. Browser-restricted pages and content inside iframes are not supported.
+
+For details about requests and data, see [Technical Information](TECHNICAL.md) and [Privacy](PRIVACY.md).
 
 ## Updating
 
