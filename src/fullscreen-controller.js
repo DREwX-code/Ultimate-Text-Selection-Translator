@@ -1,6 +1,10 @@
 import { createWorker } from 'tesseract.js';
 import { extractDocumentText } from './document-import.js';
-import { fileMessage } from './file-locales.js';
+import { fileMessage, keyboardDictationMessages } from './locales/file-locales.js';
+import { showMobileDictationHelp } from './mobile-dictation.js';
+import { loadDictionaryVisible } from './storage.js';
+import { createDictionaryPanel, wordAtOffset, isDictionaryWord, normalizeDictionaryWord } from './dictionary.js';
+import { dictionaryMessages, dictionaryExtraControls } from './locales/dictionary-locales.js';
 
 const OCR_LANGUAGES = Object.freeze({
     en: 'eng', fr: 'fra', es: 'spa', de: 'deu', it: 'ita', pt: 'por', nl: 'nld',
@@ -125,7 +129,7 @@ export function createFullscreenController({
     const retry = fullscreenSource.ownerDocument.createElement('button');
     retry.type = 'button';
     retry.textContent = '↻';
-    retry.title = 'Retry / Réessayer';
+    retry.title = fileMessage(getUiLanguage(), 'Retry');
     retry.setAttribute('aria-label', retry.title);
     retry.hidden = true;
     const errorStatus = fullscreenSource.ownerDocument.createElement('div');
@@ -146,6 +150,78 @@ export function createFullscreenController({
     let actionControlsBound = false;
     const documentRef = fullscreenOverlay.ownerDocument;
     const windowRef = documentRef.defaultView;
+    const isMobileFullscreen = () => windowRef.matchMedia('(max-width: 640px), (pointer: coarse) and (max-height: 500px)').matches;
+    const dictionary = createDictionaryPanel({ documentRef, container: fullscreenOverlay.querySelector('#fullscreenPanel'), getLanguage: getUiLanguage, speechApi, speakerId: 'fullscreen-dictionary', isEnabled: () => loadDictionaryVisible('panel'), getSourceLanguage: () => fullscreenSourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value, getTargetLanguage: getUiLanguage, getWordTargetLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()), translateDictionary: translationApi.translateDictionary });
+    const mobileDictionaryToggle = documentRef.createElement('button');
+    mobileDictionaryToggle.type = 'button'; mobileDictionaryToggle.className = 'utst-mobile-dictionary-toggle';
+    mobileDictionaryToggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg>';
+    fullscreenSettings.before(mobileDictionaryToggle);
+    let mobileDictionaryHasWord = false;
+    const mobileDictionaryArea = fullscreenOverlay.querySelector('#fullscreenPanel > .utst-dictionary');
+    const mobileDictionaryTitle = mobileDictionaryArea.querySelector('.utst-dictionary-title');
+    const mobileDictionaryHandle = documentRef.createElement('button');
+    mobileDictionaryHandle.type = 'button';
+    mobileDictionaryHandle.className = 'utst-mobile-dictionary-handle';
+    mobileDictionaryHandle.innerHTML = '<span aria-hidden="true"></span>';
+    mobileDictionaryArea.prepend(mobileDictionaryHandle);
+    mobileDictionaryArea.id = 'utst-fullscreen-dictionary';
+    mobileDictionaryHandle.setAttribute('aria-controls', mobileDictionaryArea.id);
+    mobileDictionaryToggle.setAttribute('aria-controls', mobileDictionaryArea.id);
+    function syncMobileDictionary(open) {
+        const available = mobileDictionaryHasWord && loadDictionaryVisible('panel');
+        fullscreenOverlay.classList.toggle('utst-mobile-dictionary-available', available);
+        fullscreenOverlay.classList.toggle('utst-mobile-dictionary-open', !!open);
+        mobileDictionaryToggle.hidden = !available;
+        const code = String(getUiLanguage() || 'en').toLowerCase().split('-')[0];
+        const title = (dictionaryMessages[code] || dictionaryMessages.en)[0];
+        const controls = dictionaryExtraControls[code] || dictionaryExtraControls.en;
+        const action = controls[open ? 4 : 3];
+        mobileDictionaryToggle.title = title;
+        mobileDictionaryToggle.setAttribute('aria-label', title);
+        mobileDictionaryToggle.setAttribute('aria-expanded', String(!!open));
+        mobileDictionaryHandle.title = action;
+        mobileDictionaryHandle.setAttribute('aria-label', action);
+        mobileDictionaryHandle.setAttribute('aria-expanded', String(!!open));
+    }
+    mobileDictionaryToggle.addEventListener('click', () => syncMobileDictionary(!fullscreenOverlay.classList.contains('utst-mobile-dictionary-open')));
+    let dictionaryDrag = null;
+    let suppressHandleClick = false;
+    mobileDictionaryHandle.addEventListener('pointerdown', event => {
+        if (!isMobileFullscreen() || event.button !== 0) return;
+        suppressHandleClick = false;
+        const open = fullscreenOverlay.classList.contains('utst-mobile-dictionary-open');
+        const max = Math.min(windowRef.innerHeight * .3, 220);
+        dictionaryDrag = { y: event.clientY, height: mobileDictionaryArea.getBoundingClientRect().height, open, max };
+        mobileDictionaryArea.classList.add('utst-dictionary-dragging');
+        mobileDictionaryHandle.setPointerCapture(event.pointerId);
+    });
+    mobileDictionaryHandle.addEventListener('pointermove', event => {
+        if (!dictionaryDrag) return;
+        const height = Math.max(50, Math.min(dictionaryDrag.max, dictionaryDrag.height + dictionaryDrag.y - event.clientY));
+        mobileDictionaryArea.style.setProperty('--utst-mobile-dictionary-height', `${height}px`);
+    });
+    function finishDictionaryDrag(event, cancelled = false) {
+        if (!dictionaryDrag) return;
+        const delta = event.clientY - dictionaryDrag.y;
+        const moved = Math.abs(delta) > 8;
+        const open = !cancelled && Math.abs(delta) > 30 ? delta < 0 : dictionaryDrag.open;
+        dictionaryDrag = null;
+        suppressHandleClick = moved;
+        mobileDictionaryArea.classList.remove('utst-dictionary-dragging');
+        mobileDictionaryArea.style.removeProperty('--utst-mobile-dictionary-height');
+        syncMobileDictionary(open);
+    }
+    mobileDictionaryHandle.addEventListener('pointerup', event => finishDictionaryDrag(event));
+    mobileDictionaryHandle.addEventListener('pointercancel', event => finishDictionaryDrag(event, true));
+    mobileDictionaryHandle.addEventListener('click', () => {
+        if (suppressHandleClick) { suppressHandleClick = false; return; }
+        syncMobileDictionary(!fullscreenOverlay.classList.contains('utst-mobile-dictionary-open'));
+    });
+    mobileDictionaryTitle.addEventListener('click', () => {
+        if (isMobileFullscreen()) syncMobileDictionary(!fullscreenOverlay.classList.contains('utst-mobile-dictionary-open'));
+    });
+    documentRef.addEventListener('utst-dictionary-visibility-change', () => syncMobileDictionary(false));
+    syncMobileDictionary(false);
     const imageButton = fullscreenOverlay.querySelector('#fullscreenImageImport');
     const imageInput = fullscreenOverlay.querySelector('#fullscreenImageFile');
     const imageStatus = fullscreenOverlay.querySelector('#fullscreenImageStatus');
@@ -483,6 +559,11 @@ export function createFullscreenController({
         for (const selector of ['#panelSourceDictate', '#panelDictate', '#fullscreenSourceDictate']) {
             const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
             if (!element) continue;
+            if (isMobileFullscreen() && !isDictationSupported()) {
+                element.title = keyboardDictationMessages[getUiLanguage()] || keyboardDictationMessages.en;
+                element.setAttribute('aria-label', element.title);
+                continue;
+            }
             const key = element.disabled ? 'Voice dictation is not supported by this browser' :
                 element.getAttribute('aria-pressed') === 'true' ? 'Stop dictation' : 'Start dictation';
             element.title = imageMessage(key);
@@ -495,6 +576,7 @@ export function createFullscreenController({
     }
 
     function updateFullscreenTexts() {
+        dictionary.refresh();
         const overlayLabels = getOverlayLabels();
         const langNames = getLanguageNames();
         const sidePanelLabels = getSidePanelLabels(overlayLabels);
@@ -509,7 +591,10 @@ export function createFullscreenController({
         if (fullscreenTitleEl) fullscreenTitleEl.textContent = isSidePanelViewport() ? 'UTST' : overlayLabels.title;
         if (fullscreenSourceLabel) fullscreenSourceLabel.textContent = overlayLabels.source;
         if (fullscreenTargetLabel) fullscreenTargetLabel.textContent = overlayLabels.target;
-        if (fullscreenToggle) fullscreenToggle.title = isSidePanelViewport() ? sidePanelLabels.open : overlayLabels.open;
+        if (fullscreenToggle) {
+            fullscreenToggle.title = isSidePanelViewport() ? sidePanelLabels.open : overlayLabels.open;
+            fullscreenToggle.setAttribute('aria-label', fullscreenToggle.title);
+        }
         if (fullscreenSettings) {
             fullscreenSettings.title = settingsTitle;
             fullscreenSettings.setAttribute('aria-label', settingsTitle);
@@ -540,7 +625,7 @@ export function createFullscreenController({
     }
 
     function showDrawerSettings() {
-        if (!isSidePanelViewport() || !settingsPanel || !translationBox) return;
+        if ((!isSidePanelViewport() && !isMobileFullscreen()) || !settingsPanel || !translationBox) return;
         if (fullscreenOverlay.classList.contains('utst-drawer-settings-open')) {
             hideDrawerSettings();
             return;
@@ -612,7 +697,7 @@ export function createFullscreenController({
             const prev = fullscreenSourceLangSelect.value || 'auto';
             const sourceLanguageOptionsHtml = buildSourceLanguageOptionsHtml();
             fullscreenSourceLangSelect.innerHTML = sourceLanguageOptionsHtml;
-            fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${prev}"]`) ? prev : 'auto';
+            fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some(option => option.value === prev) ? prev : 'auto';
         }
         if (fullscreenTargetLangSelect) {
             const prev = fullscreenTargetLangSelect.value || defaultTargetLang;
@@ -625,6 +710,12 @@ export function createFullscreenController({
     }
 
     function openFullscreenOverlay() {
+        mobileDictionaryHasWord = false;
+        syncMobileDictionary(false);
+        if (fullscreenSourceDictate && !isDictationSupported()) {
+            fullscreenSourceDictate.disabled = !isMobileFullscreen();
+            fullscreenSourceDictate.setAttribute('aria-disabled', String(fullscreenSourceDictate.disabled));
+        }
         const defaultTargetLang = getDefaultTargetLanguage();
         const sidePanel = isSidePanelViewport();
         stopDictation();
@@ -643,15 +734,17 @@ export function createFullscreenController({
         fullscreenOverlay.style.display = 'flex';
         fullscreenClose.focus({ preventScroll: true });
         fullscreenSource.value = getCurrentSelectedText() || '';
+        dictionary.clear();
         fullscreenTarget.value = getCurrentTranslatedText() || '';
         if (fullscreenSourceLangSelect) {
             const srcVal = sourceLangSelect ? sourceLangSelect.value : 'auto';
-            fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${srcVal}"]`) ? srcVal : 'auto';
+            fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some(option => option.value === srcVal) ? srcVal : 'auto';
         }
         if (fullscreenTargetLangSelect) {
             const tgtVal = targetLangSelect ? targetLangSelect.value : defaultTargetLang;
             ensureFullscreenTargetLanguageValid(tgtVal);
         }
+        dictionary.search(fullscreenSource.value.trim());
         updateFullscreenSourceCurrentLabel();
         updateFullscreenTargetCurrentLabel();
         hideLanguagePanels();
@@ -665,6 +758,7 @@ export function createFullscreenController({
     }
 
     function closeFullscreenOverlay() {
+        dictionary.clear();
         imageRequestId++;
         fileBatchId++;
         imageWorker?.terminate().catch(() => {});
@@ -711,6 +805,7 @@ export function createFullscreenController({
         cancelTranslation = translateText(text, srcLang, target, (translation, pos, resolvedTargetLang, error, _detectedLanguage) => {
             if (requestId !== fullscreenTranslateRequestId) return;
             setFullscreenLoading(false, reason === 'language' ? 'language' : 'translate');
+            if (!error) dictionary.refreshSource();
             fullscreenTarget.value = error ? '' : translation;
             errorStatus.textContent = error?.message || '';
             retry.hidden = !error;
@@ -822,6 +917,7 @@ export function createFullscreenController({
             }
         });
         if (fullscreenSourceDictate) fullscreenSourceDictate.addEventListener('click', () => {
+            if (!isDictationSupported() && isMobileFullscreen()) { showMobileDictationHelp(fullscreenSource, getUiLanguage()); return; }
             if (!isDictationSupported() || fullscreenSourceDictate.disabled) return;
             const selectedSource = fullscreenSourceLangSelect ? fullscreenSourceLangSelect.value : 'auto';
             const detectedSource = getDetectedSourceLanguage();
@@ -831,7 +927,8 @@ export function createFullscreenController({
                 targetId: 'fullscreen-source',
                 language: recognitionLanguage,
                 onTranscript: captureTextareaInsertion(fullscreenSource),
-                finalResultsOnly: mobile,
+                continuous: !mobile,
+            onError: () => { if (isMobileFullscreen()) showMobileDictationHelp(fullscreenSource, getUiLanguage(), 'error'); },
                 restartOnEnd: !mobile
             });
         });
@@ -881,9 +978,34 @@ export function createFullscreenController({
     }
 
     function bindFullscreenInputControls() {
+        const selectedWord = (textarea, language) => {
+            if (!isMobileFullscreen()) return wordAtOffset(textarea.value, textarea.selectionStart, language);
+            const selected = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd);
+            const word = normalizeDictionaryWord(selected, language);
+            return isDictionaryWord(word) ? word : '';
+        };
+        const showMobileDictionary = word => {
+            if (!isMobileFullscreen() || !word || !loadDictionaryVisible('panel')) return;
+            mobileDictionaryHasWord = true;
+            syncMobileDictionary(true);
+        };
+        const clearMobileDictionary = () => {
+            dictionary.clear();
+            if (isMobileFullscreen()) { mobileDictionaryHasWord = false; syncMobileDictionary(false); }
+        };
         if (fullscreenSource) fullscreenSource.addEventListener('pointerdown', markFullscreenResizeStart);
         if (fullscreenTarget) fullscreenTarget.addEventListener('pointerdown', markFullscreenResizeStart);
         if (fullscreenSource) {
+            const lookupSourceWord = () => {
+                const language = fullscreenSourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
+                const word = selectedWord(fullscreenSource, language);
+                if (!word) return;
+                showMobileDictionary(word); dictionary.search(word);
+            };
+            fullscreenSource.addEventListener('click', lookupSourceWord);
+            fullscreenSource.addEventListener('select', () => { if (isMobileFullscreen() && fullscreenSource.getRootNode().activeElement === fullscreenSource) lookupSourceWord(); });
+            fullscreenSource.addEventListener('keyup', event => { if (event.key === 'Enter') lookupSourceWord(); });
+            fullscreenSource.addEventListener('input', clearMobileDictionary);
             fullscreenSource.addEventListener('compositionstart', () => { composing = true; cancelTranslation(); clearTimer(fullscreenTranslateTimer); fullscreenTranslateRequestId++; });
             fullscreenSource.addEventListener('compositionend', () => { composing = false; scheduleFullscreenTranslate(350); });
             fullscreenSource.addEventListener('input', () => {
@@ -895,10 +1017,29 @@ export function createFullscreenController({
                 if (!composing) scheduleFullscreenTranslate(350);
             });
         }
+        if (fullscreenTarget) {
+            const lookupTargetWord = () => {
+                const word = selectedWord(fullscreenTarget, resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()));
+                if (!word) return;
+                showMobileDictionary(word);
+                dictionary.search(word, {
+                    getSourceLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()),
+                    getWordTargetLanguage: () => {
+                        const source = fullscreenSourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
+                        return source && source !== 'auto' ? source : getUiLanguage();
+                    }
+                });
+            };
+            fullscreenTarget.addEventListener('click', lookupTargetWord);
+            fullscreenTarget.addEventListener('select', () => { if (isMobileFullscreen() && fullscreenTarget.getRootNode().activeElement === fullscreenTarget) lookupTargetWord(); });
+            fullscreenTarget.addEventListener('keyup', event => { if (event.key === 'Enter') lookupTargetWord(); });
+            fullscreenTarget.addEventListener('input', clearMobileDictionary);
+        }
         fullscreenOverlay.addEventListener('keydown', event => {
             if (event.key === 'Escape') { event.stopPropagation(); closeFullscreenOverlay(); }
         });
         if (fullscreenSourceLangSelect) fullscreenSourceLangSelect.addEventListener('change', () => {
+            dictionary.reload();
             stopDictation('fullscreen-source');
             if (fullscreenSourceLangSelect.value !== 'auto') {
                 setDetectedSourceLanguage(fullscreenSourceLangSelect.value);
@@ -907,6 +1048,7 @@ export function createFullscreenController({
             scheduleFullscreenTranslate(0, 'language');
         });
         if (fullscreenTargetLangSelect) fullscreenTargetLangSelect.addEventListener('change', () => {
+            dictionary.reload();
             const defaultTargetLang = getDefaultTargetLanguage();
             const validTarget = ensureFullscreenTargetLanguageValid(fullscreenTargetLangSelect.value);
             setCurrentResolvedTargetLanguage(resolveTargetLanguageValue(
@@ -923,13 +1065,14 @@ export function createFullscreenController({
         const defaultTargetLang = getDefaultTargetLanguage();
         stopSpeaking();
 
+        dictionary.clear();
         const srcText = fullscreenSource.value;
         fullscreenSource.value = fullscreenTarget.value;
         fullscreenTarget.value = srcText;
 
         const srcLang = fullscreenSourceLangSelect.value || 'auto';
         const tgtLang = fullscreenTargetLangSelect.value || defaultTargetLang;
-        fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${tgtLang}"]`) ? tgtLang : 'auto';
+        fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some(option => option.value === tgtLang) ? tgtLang : 'auto';
 
         let swappedTargetLang = srcLang;
         if (swappedTargetLang === 'auto') {

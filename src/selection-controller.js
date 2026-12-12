@@ -1,4 +1,5 @@
 import { getViewport, clampPosition } from './viewport.js';
+import { fileMessage } from './locales/file-locales.js';
 export function createSelectionController({
     windowRef,
     documentRef,
@@ -251,30 +252,31 @@ export function createSelectionController({
 
     function renderBubbleBlacklist() {
         if (!bubbleBlacklistList) return;
-        const { langNames } = getLanguageState();
+        const { langNames, uiLanguage } = getLanguageState();
+        bubbleBlacklistList.replaceChildren();
         if (!selectionBubbleBlacklist.length) {
-            bubbleBlacklistList.innerHTML = `<div class="utst-blacklist-empty">${langNames.settingsBlacklistEmpty}</div>`;
+            const empty = documentRef.createElement('div');
+            empty.className = 'utst-blacklist-empty';
+            empty.textContent = langNames.settingsBlacklistEmpty;
+            bubbleBlacklistList.appendChild(empty);
             return;
         }
-        bubbleBlacklistList.innerHTML = selectionBubbleBlacklist
-            .map(site => `
-                <div class="utst-blacklist-item">
-                    <span>${site}</span>
-                    <button class="utst-blacklist-remove" type="button" data-site="${site}" title="Remove">×</button>
-                </div>
-            `)
-            .join('');
-
-        bubbleBlacklistList.querySelectorAll('.utst-blacklist-remove').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const site = normalizeHostname(btn.getAttribute('data-site') || '');
-                if (!site) return;
+        for (const site of selectionBubbleBlacklist) {
+            const row = documentRef.createElement('div'); row.className = 'utst-blacklist-item';
+            const text = documentRef.createElement('span'); text.textContent = site;
+            const button = documentRef.createElement('button'); button.className = 'utst-blacklist-remove';
+            button.type = 'button'; button.dataset.site = site;
+            button.title = fileMessage(uiLanguage, 'Remove');
+            button.setAttribute('aria-label', `${button.title}: ${site}`);
+            button.textContent = '×';
+            button.addEventListener('click', () => {
                 selectionBubbleBlacklist = selectionBubbleBlacklist.filter(entry => entry !== site);
                 persistBubbleBlacklist();
                 renderBubbleBlacklist();
                 scheduleSelectionBubbleUpdate(0);
             });
-        });
+            row.append(text, button); bubbleBlacklistList.appendChild(row);
+        }
     }
 
     function getSelectionBubbleUiLabels() {
@@ -297,7 +299,10 @@ export function createSelectionController({
 
     function syncSelectionBubbleSettingsUi() {
         const labels = getSelectionBubbleUiLabels();
+        const { langNames, fallback } = getLanguageState();
         if (selectionBubbleEnabledCheckbox) {
+            const toggleLabel = selectionBubbleEnabledCheckbox.closest('.utst-toggle-row')?.querySelector('span');
+            if (toggleLabel) toggleLabel.textContent = langNames?.settingsBubbleLabel || fallback?.settingsBubbleLabel || 'Selection Bubble';
             const mobileLocked = isMobileBubbleLocked();
             if (mobileLocked) selectionBubbleEnabled = true;
             selectionBubbleEnabledCheckbox.checked = !!selectionBubbleEnabled;

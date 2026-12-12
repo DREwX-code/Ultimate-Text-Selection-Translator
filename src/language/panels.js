@@ -1,5 +1,57 @@
 import { applyDeclarations, setStyledHtml } from '../dom-styles.js';
 import { positionMenu } from '../viewport.js';
+import Fuse from 'fuse.js';
+import { escapeHtml } from '../utils.js';
+
+// Browser CLDR names let every picker understand language names across locales,
+// independent of the current UI language. No search terms leave the browser.
+import { googleTranslateLanguages } from './model.js';
+
+const normalizeLanguageSearch = value => String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const languageAliasCache = new Map();
+let languageDisplayNames;
+function getLanguageAliases(code) {
+    if (languageAliasCache.has(code)) return languageAliasCache.get(code);
+    if (!Object.prototype.hasOwnProperty.call(googleTranslateLanguages, code)) return [];
+    if (!languageDisplayNames) {
+        languageDisplayNames = [];
+        if (typeof Intl.DisplayNames === 'function') {
+            for (const locale of Object.keys(googleTranslateLanguages)) {
+                try {
+                    if (Intl.DisplayNames.supportedLocalesOf([locale]).length) languageDisplayNames.push(new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }));
+                } catch { /* Locale unavailable in this browser. */ }
+            }
+        }
+    }
+    const names = new Set([googleTranslateLanguages[code]]);
+    for (const displayNames of languageDisplayNames) {
+        try { const name = displayNames.of(code); if (name) names.add(name); } catch { /* Ignore unsupported language codes. */ }
+    }
+    const aliases = [...names];
+    languageAliasCache.set(code, aliases);
+    return aliases;
+}
+
+export function filterLanguageOptions(options, search) {
+    const query = String(search || '').trim();
+    if (!query) return options;
+    const normalizedQuery = normalizeLanguageSearch(query);
+    if (normalizedQuery.length <= 3) {
+        const matchingCode = options.filter(option => normalizeLanguageSearch(option.code) === normalizedQuery);
+        if (matchingCode.length) return matchingCode;
+    }
+    const direct = [], aliasMatches = [], rest = [];
+    for (const option of options) {
+        if (normalizeLanguageSearch(option.name).includes(normalizedQuery) || normalizeLanguageSearch(option.code).includes(normalizedQuery)) direct.push(option);
+        else if (getLanguageAliases(option.code).some(name => normalizeLanguageSearch(name).includes(normalizedQuery))) aliasMatches.push(option);
+        else rest.push(option);
+    }
+    if (normalizedQuery.length < 3) return [...direct, ...aliasMatches];
+    const fuzzy = new Fuse(rest.map(option => ({ option, names: [option.name, ...getLanguageAliases(option.code)] })), {
+        keys: ['names'], threshold: 0.3, ignoreLocation: true, ignoreDiacritics: true, minMatchCharLength: 3
+    });
+    return [...direct, ...aliasMatches, ...fuzzy.search(query).map(result => result.item.option)];
+}
 export function createLanguagePanels({
     windowRef,
     documentRef,
@@ -63,16 +115,9 @@ export function createLanguagePanels({
             .map(option => ({ code: option.value, name: option.textContent || getLanguageLabel(option.value) }));
     }
 
-    function languageGridOptionMatchesQuery(option, query) {
-        if (!query) return true;
-        const name = String(option.name || '').toLowerCase();
-        const code = String(option.code || '').toLowerCase();
-        return name.includes(query) || code.includes(query);
-    }
-
     function buildLanguageGridButton(option, current, style) {
         const active = option.code === current;
-        return `<button data-code="${option.code}" style="
+        return `<button data-code="${escapeHtml(option.code)}" style="
                 padding:6px 8px;
                 text-align:left;
                 border-radius:8px;
@@ -84,14 +129,14 @@ export function createLanguagePanels({
                 cursor:pointer;
                 font-size:12px;
                 transition:background 0.15s ease, border 0.15s ease;
-            ">${option.name}</button>`;
+            ">${escapeHtml(option.name)}</button>`;
     }
 
     function bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
         gridEl.querySelectorAll('button').forEach(btn => {
             btn.addEventListener('click', () => {
                 const code = btn.getAttribute('data-code');
-                if (!code || !selectEl.querySelector(`option[value="${code}"]`)) return;
+                if (!code || !Array.from(selectEl.options).some(option => option.value === code)) return;
                 applyLanguageGridSelection(code, selectEl);
                 updateLanguageGridCurrentLabel(currentLabelEl, code);
                 renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
@@ -109,8 +154,7 @@ export function createLanguagePanels({
         applyLanguagePanelContainerTheme(panelEl, searchEl);
         const query = (searchEl && searchEl.value || '').toLowerCase();
         const current = getLanguageGridCurrentValue(selectEl);
-        const buttons = getLanguageGridOptions(selectEl, customOptions)
-            .filter(option => languageGridOptionMatchesQuery(option, query))
+        const buttons = filterLanguageOptions(getLanguageGridOptions(selectEl, customOptions), query)
             .map(option => buildLanguageGridButton(option, current, style));
         setStyledHtml(gridEl, buttons.join(''));
         bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
@@ -255,7 +299,7 @@ export function createLanguagePanels({
             z-index: 2147483646;
         `);
         setStyledHtml(panel, `
-            <input class="inlineLangSearch" placeholder="${placeholder}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
+            <input class="inlineLangSearch" placeholder="${escapeHtml(placeholder)}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
             <div class="inlineLangGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; max-height:190px; overflow-y:auto; padding-top:8px;"></div>
         `);
         panel.classList.add('utst-inline-lang-panel');

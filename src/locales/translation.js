@@ -1,26 +1,4 @@
 /*
-UTST Translation Library
-
-This file is NOT intended to be used or installed on its own.
-It is a shared internal library already connected to the main script.
-
-Do not import or modify this file directly unless you know exactly what you are doing.
-*/
-
-
-
-// ==UserScript==
-// @name         UTST Translation Library
-// @description  Central translation library for UTST
-// @namespace    https://github.com/DREwX-code
-// @author       Dℝ∃wX
-// @copyright    2025-2026 Dℝ∃wX
-// @version      1.0.4
-// @license      Apache-2.0
-// @grant        none
-// ==/UserScript==
-
-/*
 Copyright 2025-2026 Dℝ∃wX
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,7 +15,7 @@ limitations under the License.
 */
 
 
-import { fileMessage } from '../file-locales.js';
+import { fileMessage } from './file-locales.js';
 
 export const translationLibrary = (() => {
     'use strict';
@@ -323,7 +301,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'سمة:',
             'settingsBubbleLabel': 'فقاعة الاختيار',
             'settingsBlacklistLabel': 'القائمة السوداء',
-            'settingsBlacklistAdd': 'يضيف',
+            'settingsBlacklistAdd': 'إضافة',
             'settingsBlacklistEmpty': 'لا توجد مواقع محجوبة.'
         },
         'hi': {
@@ -384,8 +362,8 @@ export const translationLibrary = (() => {
             'he': 'हिब्रू',
             'settingsThemeLabel': 'विषय:',
             'settingsBubbleLabel': 'चयन बुलबुला',
-            'settingsBlacklistLabel': 'काला सूची में डालना',
-            'settingsBlacklistAdd': 'जोड़ना',
+            'settingsBlacklistLabel': 'अवरुद्ध साइटें',
+            'settingsBlacklistAdd': 'जोड़ें',
             'settingsBlacklistEmpty': 'कोई अवरुद्ध साइटें नहीं.'
         },
         'ko': {
@@ -447,7 +425,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': '주제:',
             'settingsBubbleLabel': '선택 버블',
             'settingsBlacklistLabel': '블랙리스트',
-            'settingsBlacklistAdd': '추가하다',
+            'settingsBlacklistAdd': '추가',
             'settingsBlacklistEmpty': '차단된 사이트가 없습니다.'
         },
         'tr': {
@@ -509,7 +487,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Tema:',
             'settingsBubbleLabel': 'Seçim Balonu',
             'settingsBlacklistLabel': 'Kara liste',
-            'settingsBlacklistAdd': 'Eklemek',
+            'settingsBlacklistAdd': 'Ekle',
             'settingsBlacklistEmpty': 'Engellenen site yok.'
         },
         'nl': {
@@ -633,7 +611,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Temat:',
             'settingsBubbleLabel': 'Bańka wyboru',
             'settingsBlacklistLabel': 'Czarna lista',
-            'settingsBlacklistAdd': 'Dodać',
+            'settingsBlacklistAdd': 'Dodaj',
             'settingsBlacklistEmpty': 'Brak zablokowanych witryn.'
         },
         'id': {
@@ -695,7 +673,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Tema:',
             'settingsBubbleLabel': 'Gelembung Seleksi',
             'settingsBlacklistLabel': 'Daftar Hitam',
-            'settingsBlacklistAdd': 'Menambahkan',
+            'settingsBlacklistAdd': 'Tambah',
             'settingsBlacklistEmpty': 'Tidak ada situs yang diblokir.'
         },
         'vi': {
@@ -819,7 +797,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Тема:',
             'settingsBubbleLabel': 'Вибір бульбашка',
             'settingsBlacklistLabel': 'Чорний список',
-            'settingsBlacklistAdd': 'додати',
+            'settingsBlacklistAdd': 'Додати',
             'settingsBlacklistEmpty': 'Немає заблокованих сайтів.'
         },
         'he': {
@@ -881,7 +859,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'נוֹשֵׂא:',
             'settingsBubbleLabel': 'בועת בחירה',
             'settingsBlacklistLabel': 'רשימה שחורה',
-            'settingsBlacklistAdd': 'לְהוֹסִיף',
+            'settingsBlacklistAdd': 'הוספה',
             'settingsBlacklistEmpty': 'אין אתרים חסומים.'
         },
         'fr': {
@@ -1131,7 +1109,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Tema:',
             'settingsBubbleLabel': 'Bolla di selezione',
             'settingsBlacklistLabel': 'Lista nera',
-            'settingsBlacklistAdd': 'Aggiungere',
+            'settingsBlacklistAdd': 'Aggiungi',
             'settingsBlacklistEmpty': 'Nessun sito bloccato.'
         },
         'pt': {
@@ -1255,7 +1233,7 @@ export const translationLibrary = (() => {
             'settingsThemeLabel': 'Тема:',
             'settingsBubbleLabel': 'Пузырь выбора',
             'settingsBlacklistLabel': 'Черный список',
-            'settingsBlacklistAdd': 'Добавлять',
+            'settingsBlacklistAdd': 'Добавить',
             'settingsBlacklistEmpty': 'Никаких заблокированных сайтов.'
         },
         'zh-CN': {

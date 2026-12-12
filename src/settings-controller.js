@@ -1,3 +1,4 @@
+import { aboutTranslations, communityTranslations } from './locales/about-locales.js';
 import {
     normalizeToolLanguagePreference,
     readDefaultTargetLanguage,
@@ -19,18 +20,20 @@ export function createSettingsController({
     const {
         defaultTranslateLangSelect,
         toolLanguageSelect,
+        sourceLangSelect,
         targetLangSelect,
         defaultTranslateLangLabel,
         toolLanguageLabel,
         panelThemeLabel,
-        bubbleToggleLabel,
         bubbleBlacklistLabel,
         bubbleBlacklistAddButton,
         settingsButton,
-        settingsHeaderTitle
+        settingsHeaderTitle,
+        settingsPanel
     } = ui;
     const {
         getBrowserLanguage,
+        getUiLanguage,
         getDefaultTargetLanguage,
         getLanguageNames,
         getEnglishLanguageNames,
@@ -41,6 +44,7 @@ export function createSettingsController({
         persistDefaultTargetLanguage,
         getSettingsTextState,
         buildToolLanguageOptionsHtml,
+        buildSourceLanguageOptionsHtml,
         buildTargetLanguageOptions,
         ensureSelectValue
     } = languageApi;
@@ -88,13 +92,23 @@ export function createSettingsController({
         const englishLanguageNames = getEnglishLanguageNames();
         return {
             theme: langNames.settingsThemeLabel || englishLanguageNames.settingsThemeLabel || 'Theme:',
-            bubble: langNames.settingsBubbleLabel || englishLanguageNames.settingsBubbleLabel || 'Selection Bubble',
             blacklist: langNames.settingsBlacklistLabel || englishLanguageNames.settingsBlacklistLabel || 'Blacklist',
             blacklistAdd: langNames.settingsBlacklistAdd || englishLanguageNames.settingsBlacklistAdd || 'Add'
         };
     }
 
     function updateSettingsTexts() {
+        const lang = String(getUiLanguage() || 'en').toLowerCase().split('-')[0];
+        const about = aboutTranslations[lang] || aboutTranslations.en;
+
+        ['utstAboutContribute', 'utstAboutFeedback'].forEach((id, index) => {
+            const element = settingsPanel?.querySelector(`#${id}`);
+            if (element) element.textContent = (communityTranslations[lang] || communityTranslations.en)[index];
+        });
+        ['utstAboutTitle', 'utstAboutOpenSource', 'utstAboutTools', 'utstAboutLibraries', 'utstAboutServices'].forEach((id, index) => {
+            const element = settingsPanel?.querySelector(`#${id}`);
+            if (element) element.textContent = about[index];
+        });
         const labels = getCurrentSettingsLabels();
         const {
             settingsTitle,
@@ -105,7 +119,6 @@ export function createSettingsController({
         if (defaultTranslateLangLabel) defaultTranslateLangLabel.textContent = settingsDefaultLabel;
         if (toolLanguageLabel) toolLanguageLabel.textContent = settingsToolLabel;
         if (panelThemeLabel) panelThemeLabel.textContent = labels.theme;
-        if (bubbleToggleLabel) bubbleToggleLabel.textContent = labels.bubble;
         if (bubbleBlacklistLabel) bubbleBlacklistLabel.textContent = labels.blacklist;
         if (bubbleBlacklistAddButton) bubbleBlacklistAddButton.textContent = labels.blacklistAdd;
         if (settingsButton) settingsButton.title = settingsTitle;
@@ -131,6 +144,19 @@ export function createSettingsController({
         ensureSelectValue(defaultTranslateLangSelect, savedDefaultValue);
     }
 
+    function refreshSourceLanguageSelect() {
+        if (!sourceLangSelect) return;
+        const selected = sourceLangSelect.value;
+        const autoOption = sourceLangSelect.querySelector('option[value="auto"]');
+        sourceLangSelect.innerHTML = buildSourceLanguageOptionsHtml();
+        const newAutoOption = sourceLangSelect.querySelector('option[value="auto"]');
+        if (autoOption && newAutoOption) {
+            autoOption.textContent = newAutoOption.textContent;
+            newAutoOption.replaceWith(autoOption);
+        }
+        ensureSelectValue(sourceLangSelect, selected);
+    }
+
     function applyToolLanguage(preference, { persist = false } = {}) {
         const normalizedSelection = normalizeToolLanguagePreference(preference, getSupportedUiLanguages());
         if (persist) saveToolLanguagePreference(normalizedSelection);
@@ -138,6 +164,7 @@ export function createSettingsController({
         const previousErrors = getErrors();
         setLocalizedRuntimeState(normalizedSelection);
         updateSettingsTexts();
+        refreshSourceLanguageSelect();
         updateTranslatorTexts();
         updateFullscreenTexts();
         refreshFullscreenLanguageSelects();

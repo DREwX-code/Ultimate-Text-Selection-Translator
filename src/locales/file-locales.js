@@ -112,7 +112,7 @@ const translations = {
     "Acciones fuente",
     "Archivos importados",
     "Cambiar el tamaño del panel de traducción",
-    "detener el dictado",
+    "Detener el dictado",
     "Este navegador no admite el dictado de voz"
   ],
   "de": [
@@ -260,7 +260,7 @@ const translations = {
     "Копировать источник",
     "Копировать перевод",
     "Начать диктовку",
-    "Слушай",
+    "Прослушать",
     "Исходные действия",
     "Импортированные файлы",
     "Изменение размера панели перевода",
@@ -412,7 +412,7 @@ const translations = {
     "स्रोत कॉपी करें",
     "अनुवाद कॉपी करें",
     "श्रुतलेख प्रारंभ करें",
-    "सुनो",
+    "सुनें",
     "स्रोत क्रियाएं",
     "आयातित फ़ाइलें",
     "अनुवाद पैनल का आकार बदलें",
@@ -450,7 +450,7 @@ const translations = {
     "소스 복사",
     "번역 복사",
     "받아쓰기 시작",
-    "들어봐",
+    "듣기",
     "소스 작업",
     "가져온 파일",
     "번역 패널 크기 조정",
@@ -678,7 +678,7 @@ const translations = {
     "Джерело копії",
     "Копіювати переклад",
     "Почати диктант",
-    "Слухай",
+    "Прослухати",
     "Вихідні дії",
     "Імпортовані файли",
     "Змінити розмір панелі перекладу",
@@ -727,6 +727,37 @@ const translations = {
 
 export const fileMessageKeys = keys;
 export const fileLocales = translations;
+
+export const keyboardDictationMessages = {
+    en: 'Use the microphone on your keyboard', fr: 'Utiliser le micro du clavier', es: 'Usar el micrófono del teclado',
+    de: 'Mikrofon der Tastatur verwenden', it: 'Usa il microfono della tastiera', pt: 'Usar o microfone do teclado',
+    ru: 'Использовать микрофон клавиатуры', 'zh-CN': '使用键盘麦克风', ja: 'キーボードのマイクを使う',
+    ar: 'استخدم ميكروفون لوحة المفاتيح', hi: 'कीबोर्ड का माइक्रोफ़ोन इस्तेमाल करें', ko: '키보드 마이크 사용',
+    tr: 'Klavye mikrofonunu kullan', nl: 'Microfoon van het toetsenbord gebruiken', pl: 'Użyj mikrofonu klawiatury',
+    id: 'Gunakan mikrofon keyboard', vi: 'Dùng micrô trên bàn phím', uk: 'Використати мікрофон клавіатури', he: 'שימוש במיקרופון המקלדת'
+};
+
+export const dictationErrorMessages = {
+    en: 'Dictation failed. Check microphone permission',
+    fr: 'La dictée a échoué. Vérifiez l’autorisation du micro',
+    es: 'La dictación falló. Comprueba el permiso del micrófono',
+    de: 'Das Diktat ist fehlgeschlagen. Prüfe die Mikrofonberechtigung',
+    it: 'Dettatura non riuscita. Controlla l’autorizzazione del microfono',
+    pt: 'A ditagem falhou. Verifique a permissão do microfone',
+    ru: 'Не удалось распознать речь. Проверьте разрешение на использование микрофона',
+    'zh-CN': '语音输入失败。请检查麦克风权限',
+    ja: '音声入力に失敗しました。マイクの権限を確認してください',
+    ar: 'فشل الإملاء الصوتي. تحقّق من إذن استخدام الميكروفون',
+    hi: 'वॉइस टाइपिंग विफल हुई। माइक्रोफ़ोन की अनुमति जाँचें',
+    ko: '음성 입력에 실패했습니다. 마이크 권한을 확인하세요',
+    tr: 'Dikte başarısız oldu. Mikrofon iznini kontrol edin',
+    nl: 'Dicteren is mislukt. Controleer de microfoontoestemming',
+    pl: 'Dyktowanie nie powiodło się. Sprawdź uprawnienia mikrofonu',
+    id: 'Dikte gagal. Periksa izin mikrofon',
+    vi: 'Nhập bằng giọng nói thất bại. Hãy kiểm tra quyền dùng micrô',
+    uk: 'Диктування не вдалося. Перевірте дозвіл на використання мікрофона',
+    he: 'ההכתבה נכשלה. יש לבדוק את ההרשאה למיקרופון'
+};
 
 export function fileMessage(language, message) {
     const index = keys.indexOf(message);

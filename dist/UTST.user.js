@@ -41,47 +41,47 @@
 // @name:ckb         Ultimate Text Selection Translator – Her Nivîsarek Hilbijartî tavilê Wergerîne
 // @name:es-419      Ultimate Text Selection Translator – Traduce instantáneamente cualquier texto seleccionado
 
-// @description       Instantly translate selected text using the smart button or the Ctrl+L shortcut. Automatically detects the language and translates it into the language of your choice.
-// @description:fr    Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
-// @description:es    Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+L. Detecta automáticamente el idioma y lo traduce al idioma de tu elección.
-// @description:de    Übersetzen Sie ausgewählten Text sofort über die intelligente Schaltfläche oder die Tastenkombination Strg+L. Erkennt die Sprache automatisch und übersetzt sie in die Sprache Ihrer Wahl.
-// @description:ru    Мгновенно переводите выделенный текст с помощью умной кнопки или сочетания Ctrl+L. Автоматически определяет язык и переводит его на выбранный вами язык.
-// @description:zh-CN 使用智能按钮或 Ctrl+L 快捷键立即翻译所选文本。自动检测语言并将其翻译为您选择的语言。
-// @description:zh-TW 使用智慧按鈕或 Ctrl+L 快捷鍵立即翻譯所選文字。自動偵測語言並翻譯為您選擇的語言。
-// @description:ja    スマートボタンまたは Ctrl+L ショートカットで選択したテキストを即座に翻訳します。言語を自動検出し、選択した言語に翻訳します。
-// @description:pt    Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
-// @description:it    Traduci istantaneamente il testo selezionato tramite il pulsante intelligente o la scorciatoia Ctrl+L. Rileva automaticamente la lingua e la traduce nella lingua scelta.
-// @description:ar    ترجم النص المحدد فورًا باستخدام الزر الذكي أو اختصار Ctrl+L. يكتشف اللغة تلقائيًا ويترجمها إلى اللغة التي تختارها.
-// @description:be    Імгненна перакладайце вылучаны тэкст з дапамогай разумнай кнопкі або спалучэння Ctrl+L. Аўтаматычна вызначае мову і перакладае яе на мову па вашым выбары.
-// @description:bg    Превеждайте избрания текст незабавно чрез интелигентния бутон или клавишната комбинация Ctrl+L. Автоматично разпознава езика и го превежда на езика по ваш избор.
-// @description:cs    Okamžitě přeložte vybraný text pomocí chytrého tlačítka nebo zkratky Ctrl+L. Automaticky rozpozná jazyk a přeloží jej do vámi zvoleného jazyka.
-// @description:da    Oversæt valgt tekst med det samme ved hjælp af den smarte knap eller genvejen Ctrl+L. Registrerer automatisk sproget og oversætter det til det sprog, du vælger.
-// @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
-// @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
-// @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
-// @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
-// @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
-// @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
-// @description:id    Terjemahkan teks yang dipilih secara instan menggunakan tombol pintar atau pintasan Ctrl+L. Secara otomatis mendeteksi bahasa dan menerjemahkannya ke bahasa pilihan Anda.
-// @description:ka    შერჩეული ტექსტი მყისიერად თარგმნეთ ჭკვიანი ღილაკის ან Ctrl+L მალსახმობის გამოყენებით. ავტომატურად ამოიცნობს ენას და თარგმნის თქვენს მიერ არჩეულ ენაზე.
-// @description:ko    스마트 버튼 또는 Ctrl+L 단축키를 사용하여 선택한 텍스트를 즉시 번역하세요. 언어를 자동으로 감지하고 원하는 언어로 번역합니다.
-// @description:mr    स्मार्ट बटण किंवा Ctrl+L शॉर्टकट वापरून निवडलेला मजकूर त्वरित भाषांतरित करा. भाषा आपोआप ओळखते आणि तुमच्या निवडीच्या भाषेत अनुवादित करते.
-// @description:nl    Vertaal geselecteerde tekst direct met de slimme knop of de sneltoets Ctrl+L. Detecteert automatisch de taal en vertaalt deze naar de taal van jouw keuze.
-// @description:nb    Oversett valgt tekst umiddelbart med den smarte knappen eller Ctrl+L-snarveien. Oppdager språket automatisk og oversetter det til språket du velger.
-// @description:pl    Natychmiast przetłumacz zaznaczony tekst za pomocą inteligentnego przycisku lub skrótu Ctrl+L. Automatycznie wykrywa język i tłumaczy go na wybrany przez Ciebie język.
-// @description:pt-BR Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
-// @description:ro    Traduceți instantaneu textul selectat folosind butonul inteligent sau combinația Ctrl+L. Detectează automat limba și o traduce în limba aleasă de dvs.
-// @description:sk    Okamžite preložte vybraný text pomocou inteligentného tlačidla alebo skratky Ctrl+L. Automaticky rozpozná jazyk a preloží ho do jazyka podľa vášho výberu.
-// @description:sr    Одмах преведите изабрани текст помоћу паметног дугмета или пречице Ctrl+L. Аутоматски препознаје језик и преводи га на језик по вашем избору.
-// @description:sv    Översätt markerad text direkt med den smarta knappen eller genvägen Ctrl+L. Identifierar automatiskt språket och översätter det till det språk du väljer.
-// @description:th    แปลข้อความที่เลือกทันทีด้วยปุ่มอัจฉริยะหรือคีย์ลัด Ctrl+L ระบบจะตรวจจับภาษาอัตโนมัติและแปลเป็นภาษาที่คุณเลือก
-// @description:tr    Seçilen metni akıllı düğme veya Ctrl+L kısayolu ile anında çevirin. Dili otomatik olarak algılar ve seçtiğiniz dile çevirir.
-// @description:ug    تاللانغان تېكىستنى ئەقلىي كۇنۇپكا ياكى Ctrl+L قىسقا يولى ئارقىلىق دەرھال تەرجىمە قىلىڭ. تىلنى ئاپتوماتىك بايقىپ، سىز تاللىغان تىلغا تەرجىمە قىلىدۇ.
-// @description:uk    Миттєво перекладіть виділений текст за допомогою розумної кнопки або поєднання Ctrl+L. Автоматично визначає мову та перекладає її на обрану вами мову.
-// @description:vi    Dịch ngay văn bản đã chọn bằng nút thông minh hoặc phím tắt Ctrl+L. Tự động phát hiện ngôn ngữ và dịch sang ngôn ngữ bạn chọn.
-// @description:fr-CA Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
-// @description:ckb   دەقە هەڵبژێردراوەکانت بە شێوەیەکی خێرا بە دوگمەی زیرەک یان Ctrl+L وەرگێڕە. زمان بە ئۆتۆماتیکی دەدۆزێتەوە و دەیگۆڕێتە سەر زمانی هەڵبژێردراوی تۆ.
-// @description:es-419 Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+L. Detecta automáticamente el idioma y lo traduce al idioma que elijas.
+// @description       Instantly translate selected text using the smart button or the Ctrl+Alt+Shift+L shortcut. Automatically detects the language and translates it into the language of your choice.
+// @description:fr    Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+Alt+Shift+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
+// @description:es    Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+Alt+Shift+L. Detecta automáticamente el idioma y lo traduce al idioma de tu elección.
+// @description:de    Übersetzen Sie ausgewählten Text sofort über die intelligente Schaltfläche oder die Tastenkombination Strg+Alt+Umschalt+L. Erkennt die Sprache automatisch und übersetzt sie in die Sprache Ihrer Wahl.
+// @description:ru    Мгновенно переводите выделенный текст с помощью умной кнопки или сочетания Ctrl+Alt+Shift+L. Автоматически определяет язык и переводит его на выбранный вами язык.
+// @description:zh-CN 使用智能按钮或 Ctrl+Alt+Shift+L 快捷键立即翻译所选文本。自动检测语言并将其翻译为您选择的语言。
+// @description:zh-TW 使用智慧按鈕或 Ctrl+Alt+Shift+L 快捷鍵立即翻譯所選文字。自動偵測語言並翻譯為您選擇的語言。
+// @description:ja    スマートボタンまたは Ctrl+Alt+Shift+L ショートカットで選択したテキストを即座に翻訳します。言語を自動検出し、選択した言語に翻訳します。
+// @description:pt    Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+Alt+Shift+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
+// @description:it    Traduci istantaneamente il testo selezionato tramite il pulsante intelligente o la scorciatoia Ctrl+Alt+Shift+L. Rileva automaticamente la lingua e la traduce nella lingua scelta.
+// @description:ar    ترجم النص المحدد فورًا باستخدام الزر الذكي أو اختصار Ctrl+Alt+Shift+L. يكتشف اللغة تلقائيًا ويترجمها إلى اللغة التي تختارها.
+// @description:be    Імгненна перакладайце вылучаны тэкст з дапамогай разумнай кнопкі або спалучэння Ctrl+Alt+Shift+L. Аўтаматычна вызначае мову і перакладае яе на мову па вашым выбары.
+// @description:bg    Превеждайте избрания текст незабавно чрез интелигентния бутон или клавишната комбинация Ctrl+Alt+Shift+L. Автоматично разпознава езика и го превежда на езика по ваш избор.
+// @description:cs    Okamžitě přeložte vybraný text pomocí chytrého tlačítka nebo zkratky Ctrl+Alt+Shift+L. Automaticky rozpozná jazyk a přeloží jej do vámi zvoleného jazyka.
+// @description:da    Oversæt valgt tekst med det samme ved hjælp af den smarte knap eller genvejen Ctrl+Alt+Shift+L. Registrerer automatisk sproget og oversætter det til det sprog, du vælger.
+// @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+Alt+Shift+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
+// @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+Alt+Shift+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
+// @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+Alt+Shift+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
+// @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+Alt+Shift+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
+// @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+Alt+Shift+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
+// @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+Alt+Shift+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
+// @description:id    Terjemahkan teks yang dipilih secara instan menggunakan tombol pintar atau pintasan Ctrl+Alt+Shift+L. Secara otomatis mendeteksi bahasa dan menerjemahkannya ke bahasa pilihan Anda.
+// @description:ka    შერჩეული ტექსტი მყისიერად თარგმნეთ ჭკვიანი ღილაკის ან Ctrl+Alt+Shift+L მალსახმობის გამოყენებით. ავტომატურად ამოიცნობს ენას და თარგმნის თქვენს მიერ არჩეულ ენაზე.
+// @description:ko    스마트 버튼 또는 Ctrl+Alt+Shift+L 단축키를 사용하여 선택한 텍스트를 즉시 번역하세요. 언어를 자동으로 감지하고 원하는 언어로 번역합니다.
+// @description:mr    स्मार्ट बटण किंवा Ctrl+Alt+Shift+L शॉर्टकट वापरून निवडलेला मजकूर त्वरित भाषांतरित करा. भाषा आपोआप ओळखते आणि तुमच्या निवडीच्या भाषेत अनुवादित करते.
+// @description:nl    Vertaal geselecteerde tekst direct met de slimme knop of de sneltoets Ctrl+Alt+Shift+L. Detecteert automatisch de taal en vertaalt deze naar de taal van jouw keuze.
+// @description:nb    Oversett valgt tekst umiddelbart med den smarte knappen eller Ctrl+Alt+Shift+L-snarveien. Oppdager språket automatisk og oversetter det til språket du velger.
+// @description:pl    Natychmiast przetłumacz zaznaczony tekst za pomocą inteligentnego przycisku lub skrótu Ctrl+Alt+Shift+L. Automatycznie wykrywa język i tłumaczy go na wybrany przez Ciebie język.
+// @description:pt-BR Traduza instantaneamente o texto selecionado usando o botão inteligente ou o atalho Ctrl+Alt+Shift+L. Detecta automaticamente o idioma e o traduz para o idioma de sua escolha.
+// @description:ro    Traduceți instantaneu textul selectat folosind butonul inteligent sau combinația Ctrl+Alt+Shift+L. Detectează automat limba și o traduce în limba aleasă de dvs.
+// @description:sk    Okamžite preložte vybraný text pomocou inteligentného tlačidla alebo skratky Ctrl+Alt+Shift+L. Automaticky rozpozná jazyk a preloží ho do jazyka podľa vášho výberu.
+// @description:sr    Одмах преведите изабрани текст помоћу паметног дугмета или пречице Ctrl+Alt+Shift+L. Аутоматски препознаје језик и преводи га на језик по вашем избору.
+// @description:sv    Översätt markerad text direkt med den smarta knappen eller genvägen Ctrl+Alt+Shift+L. Identifierar automatiskt språket och översätter det till det språk du väljer.
+// @description:th    แปลข้อความที่เลือกทันทีด้วยปุ่มอัจฉริยะหรือคีย์ลัด Ctrl+Alt+Shift+L ระบบจะตรวจจับภาษาอัตโนมัติและแปลเป็นภาษาที่คุณเลือก
+// @description:tr    Seçilen metni akıllı düğme veya Ctrl+Alt+Shift+L kısayolu ile anında çevirin. Dili otomatik olarak algılar ve seçtiğiniz dile çevirir.
+// @description:ug    تاللانغان تېكىستنى ئەقلىي كۇنۇپكا ياكى Ctrl+Alt+Shift+L قىسقا يولى ئارقىلىق دەرھال تەرجىمە قىلىڭ. تىلنى ئاپتوماتىك بايقىپ، سىز تاللىغان تىلغا تەرجىمە قىلىدۇ.
+// @description:uk    Миттєво перекладіть виділений текст за допомогою розумної кнопки або поєднання Ctrl+Alt+Shift+L. Автоматично визначає мову та перекладає її на обрану вами мову.
+// @description:vi    Dịch ngay văn bản đã chọn bằng nút thông minh hoặc phím tắt Ctrl+Alt+Shift+L. Tự động phát hiện ngôn ngữ và dịch sang ngôn ngữ bạn chọn.
+// @description:fr-CA Traduisez instantanément le texte sélectionné grâce au bouton intelligent ou au raccourci Ctrl+Alt+Shift+L. Détection automatique de la langue et traduction immédiate dans la langue de votre choix.
+// @description:ckb   دەقە هەڵبژێردراوەکانت بە شێوەیەکی خێرا بە دوگمەی زیرەک یان Ctrl+Alt+Shift+L وەرگێڕە. زمان بە ئۆتۆماتیکی دەدۆزێتەوە و دەیگۆڕێتە سەر زمانی هەڵبژێردراوی تۆ.
+// @description:es-419 Traduce instantáneamente el texto seleccionado mediante el botón inteligente o el atajo Ctrl+Alt+Shift+L. Detecta automáticamente el idioma y lo traduce al idioma que elijas.
 
 // @namespace    https://github.com/DREwX-code
 // @author       Dℝ∃wX
@@ -96,10 +96,15 @@
 // @grant        GM.setValue
 // @grant        GM_setValue
 // @connect      translate.googleapis.com
+// @connect      api.dictionaryapi.dev
+// @connect      en.wiktionary.org
+// @connect      api.wiktapi.dev
+// @connect      freedictionaryapi.com
 // @match        *://*/*
+// @noframes
 // @run-at       document-start
-// @version      1.5.1
-// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/Icon_Translate_Script.png
+// @version      1.6.0
+// @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/utst-icon.png
 // @tag          translation
 // @tag          text selection
 // @tag          translate
@@ -133,6 +138,216 @@ Third-party software included in this bundle:
 
 tesseract.js 6.0.1 - https://github.com/naptha/tesseract.js
 License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+
+External OCR engine loaded at runtime:
+tesseract.js-core 6.1.2 - https://github.com/naptha/tesseract.js-core
+License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+Worker third-party notices: https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js.LICENSE.txt
+
+fuse.js 7.5.0 - https://github.com/krisk/Fuse
+License: Apache License 2.0
+Copyright 2017 Kirollos Risk (Fuse.js)
+
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "{}"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
 
 fflate 0.8.3 - https://github.com/101arrowz/fflate
 License: MIT
@@ -183,7 +398,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+External artwork loaded at runtime (not included in this bundle):
+Greasy Fork icon from Simple Icons 15.22.0 - https://simpleicons.org/
+Icon artwork: GPL-3.0-only - https://www.gnu.org/licenses/gpl-3.0.html
+Simple Icons collection: CC0-1.0 - https://github.com/simple-icons/simple-icons/blob/15.22.0/LICENSE.md
+Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfork.svg
 */
+
+/*!
+ * The buffer module from node.js, for the browser.
+ *
+ * @author   Feross Aboukhadijeh <https://feross.org>
+ * @license  MIT
+ */
+
+/*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+/** @license zlib.js 2012 - imaya [ https://github.com/imaya/zlib.js ] The MIT License */
 
 (function() {
 	"use strict";
@@ -301,6 +535,15 @@ SOFTWARE.
 			return copied;
 		}
 	}
+	function escapeHtml(value) {
+		return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+			"&": "&amp;",
+			"<": "&lt;",
+			">": "&gt;",
+			"\"": "&quot;",
+			"'": "&#39;"
+		})[character]);
+	}
 	function getSupportedUiLanguages(library, availableLanguageNames) {
 		return Array.isArray(library.supportedUiLanguages) && library.supportedUiLanguages.length ? library.supportedUiLanguages : Object.keys(availableLanguageNames);
 	}
@@ -324,120 +567,120 @@ SOFTWARE.
 			iw: "he"
 		}[base] || base;
 	}
+	var googleTranslateLanguages = {
+		"af": "Afrikaans",
+		"sq": "Albanian",
+		"am": "Amharic",
+		"ar": "Arabic",
+		"hy": "Armenian",
+		"az": "Azerbaijani",
+		"eu": "Basque",
+		"be": "Belarusian",
+		"bn": "Bengali",
+		"bs": "Bosnian",
+		"bg": "Bulgarian",
+		"ca": "Catalan",
+		"ceb": "Cebuano",
+		"ny": "Chichewa",
+		"zh-CN": "Chinese (Simplified)",
+		"zh-TW": "Chinese (Traditional)",
+		"co": "Corsican",
+		"hr": "Croatian",
+		"cs": "Czech",
+		"da": "Danish",
+		"nl": "Dutch",
+		"en": "English",
+		"eo": "Esperanto",
+		"et": "Estonian",
+		"tl": "Filipino",
+		"fi": "Finnish",
+		"fr": "French",
+		"gl": "Galician",
+		"ka": "Georgian",
+		"de": "German",
+		"el": "Greek",
+		"gu": "Gujarati",
+		"ht": "Haitian Creole",
+		"ha": "Hausa",
+		"haw": "Hawaiian",
+		"he": "Hebrew",
+		"hi": "Hindi",
+		"hmn": "Hmong",
+		"hu": "Hungarian",
+		"is": "Icelandic",
+		"ig": "Igbo",
+		"id": "Indonesian",
+		"ga": "Irish",
+		"it": "Italian",
+		"ja": "Japanese",
+		"jw": "Javanese",
+		"kn": "Kannada",
+		"kk": "Kazakh",
+		"km": "Khmer",
+		"rw": "Kinyarwanda",
+		"ko": "Korean",
+		"ku": "Kurdish",
+		"ky": "Kyrgyz",
+		"lo": "Lao",
+		"la": "Latin",
+		"lv": "Latvian",
+		"lt": "Lithuanian",
+		"lb": "Luxembourgish",
+		"mk": "Macedonian",
+		"mg": "Malagasy",
+		"ms": "Malay",
+		"ml": "Malayalam",
+		"mt": "Maltese",
+		"mi": "Maori",
+		"mr": "Marathi",
+		"mn": "Mongolian",
+		"my": "Myanmar",
+		"ne": "Nepali",
+		"no": "Norwegian",
+		"or": "Odia",
+		"ps": "Pashto",
+		"fa": "Persian",
+		"pl": "Polish",
+		"pt": "Portuguese",
+		"pa": "Punjabi",
+		"ro": "Romanian",
+		"ru": "Russian",
+		"sm": "Samoan",
+		"gd": "Scots Gaelic",
+		"sr": "Serbian",
+		"st": "Sesotho",
+		"sn": "Shona",
+		"sd": "Sindhi",
+		"si": "Sinhala",
+		"sk": "Slovak",
+		"sl": "Slovenian",
+		"so": "Somali",
+		"es": "Spanish",
+		"su": "Sundanese",
+		"sw": "Swahili",
+		"sv": "Swedish",
+		"tg": "Tajik",
+		"ta": "Tamil",
+		"tt": "Tatar",
+		"te": "Telugu",
+		"th": "Thai",
+		"tr": "Turkish",
+		"tk": "Turkmen",
+		"uk": "Ukrainian",
+		"ur": "Urdu",
+		"ug": "Uyghur",
+		"uz": "Uzbek",
+		"vi": "Vietnamese",
+		"cy": "Welsh",
+		"xh": "Xhosa",
+		"yi": "Yiddish",
+		"yo": "Yoruba",
+		"zu": "Zulu"
+	};
 	function createLanguageModel({ translationLibrary, browserLang }) {
 		const languageNames = translationLibrary.languageNames;
 		const englishLangNames = getLanguageName(languageNames, "en", {});
 		const supportedUiLanguages = getSupportedUiLanguages(translationLibrary, languageNames);
-		const googleTranslateLanguages = {
-			"af": "Afrikaans",
-			"sq": "Albanian",
-			"am": "Amharic",
-			"ar": "Arabic",
-			"hy": "Armenian",
-			"az": "Azerbaijani",
-			"eu": "Basque",
-			"be": "Belarusian",
-			"bn": "Bengali",
-			"bs": "Bosnian",
-			"bg": "Bulgarian",
-			"ca": "Catalan",
-			"ceb": "Cebuano",
-			"ny": "Chichewa",
-			"zh-CN": "Chinese (Simplified)",
-			"zh-TW": "Chinese (Traditional)",
-			"co": "Corsican",
-			"hr": "Croatian",
-			"cs": "Czech",
-			"da": "Danish",
-			"nl": "Dutch",
-			"en": "English",
-			"eo": "Esperanto",
-			"et": "Estonian",
-			"tl": "Filipino",
-			"fi": "Finnish",
-			"fr": "French",
-			"gl": "Galician",
-			"ka": "Georgian",
-			"de": "German",
-			"el": "Greek",
-			"gu": "Gujarati",
-			"ht": "Haitian Creole",
-			"ha": "Hausa",
-			"haw": "Hawaiian",
-			"he": "Hebrew",
-			"hi": "Hindi",
-			"hmn": "Hmong",
-			"hu": "Hungarian",
-			"is": "Icelandic",
-			"ig": "Igbo",
-			"id": "Indonesian",
-			"ga": "Irish",
-			"it": "Italian",
-			"ja": "Japanese",
-			"jw": "Javanese",
-			"kn": "Kannada",
-			"kk": "Kazakh",
-			"km": "Khmer",
-			"rw": "Kinyarwanda",
-			"ko": "Korean",
-			"ku": "Kurdish",
-			"ky": "Kyrgyz",
-			"lo": "Lao",
-			"la": "Latin",
-			"lv": "Latvian",
-			"lt": "Lithuanian",
-			"lb": "Luxembourgish",
-			"mk": "Macedonian",
-			"mg": "Malagasy",
-			"ms": "Malay",
-			"ml": "Malayalam",
-			"mt": "Maltese",
-			"mi": "Maori",
-			"mr": "Marathi",
-			"mn": "Mongolian",
-			"my": "Myanmar",
-			"ne": "Nepali",
-			"no": "Norwegian",
-			"or": "Odia",
-			"ps": "Pashto",
-			"fa": "Persian",
-			"pl": "Polish",
-			"pt": "Portuguese",
-			"pa": "Punjabi",
-			"ro": "Romanian",
-			"ru": "Russian",
-			"sm": "Samoan",
-			"gd": "Scots Gaelic",
-			"sr": "Serbian",
-			"st": "Sesotho",
-			"sn": "Shona",
-			"sd": "Sindhi",
-			"si": "Sinhala",
-			"sk": "Slovak",
-			"sl": "Slovenian",
-			"so": "Somali",
-			"es": "Spanish",
-			"su": "Sundanese",
-			"sw": "Swahili",
-			"sv": "Swedish",
-			"tg": "Tajik",
-			"ta": "Tamil",
-			"tt": "Tatar",
-			"te": "Telugu",
-			"th": "Thai",
-			"tr": "Turkish",
-			"tk": "Turkmen",
-			"uk": "Ukrainian",
-			"ur": "Urdu",
-			"ug": "Uyghur",
-			"uz": "Uzbek",
-			"vi": "Vietnamese",
-			"cy": "Welsh",
-			"xh": "Xhosa",
-			"yi": "Yiddish",
-			"yo": "Yoruba",
-			"zu": "Zulu"
-		};
 		const commonFavoriteTargetLangs = [
 			"en",
 			"fr",
@@ -479,24 +722,35 @@ SOFTWARE.
 		}
 		let favoriteTargetLangs = null;
 		let sortedGoogleLanguageEntries = null;
+		const displayNamesCache = new Map();
 		function initializeTargetLanguageCollections() {
 			if (favoriteTargetLangs && sortedGoogleLanguageEntries) return;
 			favoriteTargetLangs = buildFavoriteTargetLanguages();
 			sortedGoogleLanguageEntries = Object.entries(googleTranslateLanguages).sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB));
 		}
 		function getLanguageLabel(code, localizedLanguageNames) {
+			localizedLanguageNames || (localizedLanguageNames = englishLangNames);
 			if (code === "auto") return localizedLanguageNames.auto || englishLangNames.auto || "Detect language";
-			if (code === "navigator") return englishLangNames.navigator || "Browser language";
-			return englishLangNames[code] || googleTranslateLanguages[code] || code;
+			if (code === "navigator") return localizedLanguageNames.navigator || englishLangNames.navigator || "Browser language";
+			const locale = Object.keys(languageNames).find((key) => languageNames[key] === localizedLanguageNames) || "en";
+			if (typeof Intl.DisplayNames === "function") try {
+				if (!displayNamesCache.has(locale)) displayNamesCache.set(locale, new Intl.DisplayNames([locale], {
+					type: "language",
+					fallback: "none"
+				}));
+				const label = displayNamesCache.get(locale).of(code);
+				if (label) return label;
+			} catch {}
+			return localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
 		}
 		function buildTargetLanguageOptions(includeNavigator = false, localizedLanguageNames) {
 			initializeTargetLanguageCollections();
 			const favorites = favoriteTargetLangs.filter((code) => code === "navigator" ? includeNavigator : googleTranslateLanguages[code]).map((code) => {
 				const optionValue = code === "navigator" ? "navigator" : code;
-				return `<option value="${optionValue}">${getLanguageLabel(optionValue, localizedLanguageNames)}</option>`;
+				return `<option value="${escapeHtml(optionValue)}">${escapeHtml(getLanguageLabel(optionValue, localizedLanguageNames))}</option>`;
 			}).join("");
 			const favoriteCodes = new Set(favoriteTargetLangs.filter((code) => code !== "navigator"));
-			const others = sortedGoogleLanguageEntries.filter(([code]) => !favoriteCodes.has(code)).map(([code, name]) => `<option value="${code}">${name}</option>`).join("");
+			const others = sortedGoogleLanguageEntries.filter(([code]) => !favoriteCodes.has(code)).map(([code]) => `<option value="${escapeHtml(code)}">${escapeHtml(getLanguageLabel(code, localizedLanguageNames))}</option>`).join("");
 			const parts = [];
 			if (favorites) parts.push(favorites);
 			if (others) {
@@ -505,16 +759,16 @@ SOFTWARE.
 			}
 			return parts.join("");
 		}
-		function getToolLanguageLabel(code) {
-			if (code === "browser") return englishLangNames.navigator || "Browser language";
-			return englishLangNames[code] || languageNames.en[code] || code;
+		function getToolLanguageLabel(code, localizedLanguageNames) {
+			if (code === "browser") return localizedLanguageNames?.navigator || englishLangNames.navigator || "Browser language";
+			return getLanguageLabel(code, localizedLanguageNames);
 		}
-		function buildToolLanguageOptionsHtml() {
-			return ["browser", ...supportedUiLanguages].map((code) => `<option value="${code}">${getToolLanguageLabel(code)}</option>`).join("");
+		function buildToolLanguageOptionsHtml(localizedLanguageNames) {
+			return ["browser", ...supportedUiLanguages].map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(getToolLanguageLabel(code, localizedLanguageNames))}</option>`).join("");
 		}
 		function buildSourceLanguageOptionsHtml(localizedLanguageNames) {
-			const options = Object.entries(googleTranslateLanguages).sort(([, a], [, b]) => a.localeCompare(b)).map(([code, name]) => `<option value="${code}">${name}</option>`).join("");
-			return `<option value="auto">${localizedLanguageNames.auto}</option>${options}`;
+			const options = Object.entries(googleTranslateLanguages).map(([code]) => [code, getLanguageLabel(code, localizedLanguageNames)]).sort(([, a], [, b]) => a.localeCompare(b)).map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`).join("");
+			return `<option value="auto">${escapeHtml(localizedLanguageNames.auto)}</option>${options}`;
 		}
 		return {
 			buildSourceLanguageOptionsHtml,
@@ -625,6 +879,26 @@ SOFTWARE.
 				chunks.push(line.slice(start, end));
 				start = end;
 			}
+		}
+		return chunks;
+	}
+	function buildUrlSafeTranslationChunks(text, maxEncodedLength = 1200) {
+		if (!Number.isInteger(maxEncodedLength) || maxEncodedLength < 12) throw new RangeError("maxEncodedLength must be at least 12");
+		const chunks = [];
+		for (const part of buildTranslationChunks(text)) {
+			let current = "";
+			let encodedLength = 0;
+			for (const character of part) {
+				const length = new URLSearchParams({ q: character }).toString().length - 2;
+				if (encodedLength + length > maxEncodedLength) {
+					chunks.push(current);
+					current = "";
+					encodedLength = 0;
+				}
+				current += character;
+				encodedLength += length;
+			}
+			if (current) chunks.push(current);
 		}
 		return chunks;
 	}
@@ -943,13 +1217,22 @@ SOFTWARE.
 			if (!session?.shouldListen || !isSupported()) return;
 			const activeSession = session;
 			const activeVersion = sessionVersion;
-			const instance = new Recognition();
+			let instance;
+			try {
+				instance = new Recognition();
+			} catch (error) {
+				activeSession.shouldListen = false;
+				session = null;
+				activeSession.onError?.(error?.name || "start-failed");
+				notify(false, activeSession.targetId);
+				return;
+			}
 			recognition = instance;
 			activeSession.finalResults = new Map();
 			activeSession.interimResults = new Map();
 			const recognitionLanguage = getRecognitionLanguage(activeSession.language);
 			if (recognitionLanguage) instance.lang = recognitionLanguage;
-			instance.continuous = true;
+			instance.continuous = activeSession.continuous;
 			instance.interimResults = !activeSession.finalResultsOnly;
 			instance.maxAlternatives = 1;
 			instance.onresult = (event) => {
@@ -1010,7 +1293,7 @@ SOFTWARE.
 				notify(false, activeSession.targetId);
 			}
 		}
-		function start({ targetId, language, onTranscript, onError, finalResultsOnly = false, restartOnEnd = true }) {
+		function start({ targetId, language, onTranscript, onError, continuous = true, finalResultsOnly = false, restartOnEnd = true }) {
 			stop();
 			if (!isSupported() || !targetId || typeof onTranscript !== "function") {
 				onError?.("unsupported");
@@ -1022,6 +1305,7 @@ SOFTWARE.
 				language,
 				onTranscript,
 				onError,
+				continuous,
 				finalResultsOnly,
 				restartOnEnd,
 				usedBrowserLanguageFallback: false,
@@ -1089,17 +1373,21 @@ SOFTWARE.
 	var TOOL_LANGUAGE_KEY = "defaultToolLang";
 	var DEFAULT_TARGET_LANGUAGE_KEY = "defaultTranslateLang";
 	var BUBBLE_ENABLED_KEY = "selectionBubbleEnabled";
-	var BUBBLE_ENABLED_RECOVERY_KEY = "selectionBubbleEnabledRecovery";
 	var BUBBLE_BLACKLIST_KEY = "selectionBubbleBlacklist";
 	var PANEL_THEME_KEY = "panelTheme";
 	var SHORTCUT_KEY = "selectionShortcut";
 	var SIDE_PANEL_WIDTH_KEY = "sidePanelWidth";
+	var POPUP_EXPANDED_KEY = "popupExpandedByDefault";
+	var DICTIONARY_POPUP_KEY = "dictionaryShowPopup";
+	var DICTIONARY_PANEL_KEY = "dictionaryShowPanel";
+	var DICTIONARY_SIDE_KEY = "dictionaryPopupSide";
+	var DICTIONARY_SIDE_ALWAYS_OPEN_KEY = "dictionarySideAlwaysOpen";
 	var DEFAULT_TOOL_LANGUAGE = "browser";
 	var DEFAULT_PANEL_THEME = "blue";
 	var DEFAULT_SHORTCUT = Object.freeze({
 		ctrl: true,
-		alt: false,
-		shift: false,
+		alt: true,
+		shift: true,
 		meta: false,
 		key: "l",
 		code: "KeyL",
@@ -1118,15 +1406,35 @@ SOFTWARE.
 		userscriptApi.setValue(TOOL_LANGUAGE_KEY, preference);
 	}
 	function loadSelectionBubbleEnabled() {
-		if (userscriptApi.getValue("selectionBubbleEnabledRecovery", 0) < 1) {
-			userscriptApi.setValue(BUBBLE_ENABLED_RECOVERY_KEY, 1);
-			userscriptApi.setValue(BUBBLE_ENABLED_KEY, true);
-			return true;
-		}
 		return userscriptApi.getValue(BUBBLE_ENABLED_KEY, true) !== false;
 	}
 	function saveSelectionBubbleEnabled(enabled) {
 		userscriptApi.setValue(BUBBLE_ENABLED_KEY, enabled);
+	}
+	function loadPopupExpanded() {
+		return userscriptApi.getValue(POPUP_EXPANDED_KEY, false) === true;
+	}
+	function savePopupExpanded(expanded) {
+		userscriptApi.setValue(POPUP_EXPANDED_KEY, !!expanded);
+	}
+	function loadDictionaryVisible(surface) {
+		return userscriptApi.getValue(surface === "panel" ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, true) !== false;
+	}
+	function saveDictionaryVisible(surface, visible) {
+		userscriptApi.setValue(surface === "panel" ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, !!visible);
+	}
+	function loadDictionarySide() {
+		const mobile = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse), (max-width: 640px)").matches;
+		return userscriptApi.getValue(DICTIONARY_SIDE_KEY, !mobile) === true;
+	}
+	function saveDictionarySide(enabled) {
+		userscriptApi.setValue(DICTIONARY_SIDE_KEY, !!enabled);
+	}
+	function loadDictionarySideAlwaysOpen() {
+		return userscriptApi.getValue(DICTIONARY_SIDE_ALWAYS_OPEN_KEY, false) === true;
+	}
+	function saveDictionarySideAlwaysOpen(enabled) {
+		userscriptApi.setValue(DICTIONARY_SIDE_ALWAYS_OPEN_KEY, !!enabled);
 	}
 	function normalizePanelTheme(value) {
 		return value === "dark" || value === "light" ? value : DEFAULT_PANEL_THEME;
@@ -1158,7 +1466,7 @@ SOFTWARE.
 	}
 	function loadShortcutSetting(normalizeShortcutCandidate) {
 		const saved = userscriptApi.getValue(SHORTCUT_KEY, null);
-		const normalized = normalizeShortcutCandidate(saved);
+		const normalized = normalizeShortcutCandidate(saved && saved.ctrl === true && !saved.alt && !saved.shift && !saved.meta && (saved.code === "KeyL" || !saved.code && String(saved.key || "").toLowerCase() === "l") ? cloneDefaultShortcut() : saved);
 		if (!saved || JSON.stringify(saved) !== JSON.stringify(normalized)) userscriptApi.setValue(SHORTCUT_KEY, normalized);
 		return normalized;
 	}
@@ -1201,11 +1509,15 @@ SOFTWARE.
 			TOOL_LANGUAGE_KEY,
 			DEFAULT_TARGET_LANGUAGE_KEY,
 			BUBBLE_ENABLED_KEY,
-			BUBBLE_ENABLED_RECOVERY_KEY,
 			BUBBLE_BLACKLIST_KEY,
 			PANEL_THEME_KEY,
 			SHORTCUT_KEY,
-			SIDE_PANEL_WIDTH_KEY
+			SIDE_PANEL_WIDTH_KEY,
+			POPUP_EXPANDED_KEY,
+			DICTIONARY_POPUP_KEY,
+			DICTIONARY_PANEL_KEY,
+			DICTIONARY_SIDE_KEY,
+			DICTIONARY_SIDE_ALWAYS_OPEN_KEY
 		]);
 	}
 	function createLayoutController({ windowRef, documentRef, translationBox, dragHandle, fullscreenOverlay, fullscreenSource, fullscreenTarget, fullscreenSourceWrap, fullscreenTargetWrap, requestFrame, cancelFrame }) {
@@ -1858,6 +2170,814 @@ SOFTWARE.
 			updateShortcutSettingsUi
 		};
 	}
+	var keys = [
+		"Show recognized text",
+		"Remove",
+		"File removed; edited text was kept.",
+		"The source text changed; the file was not inserted.",
+		"The file is empty or the text exceeds 50,000 characters.",
+		"Choose an image smaller than 15 MB.",
+		"Preparing image recognition…",
+		"Reading image",
+		"No text found in this image.",
+		"Image recognition failed. Check your connection or try another site.",
+		"Import a file",
+		"Close preview",
+		"Text files must be smaller than 1 MB.",
+		"Could not read this file.",
+		"Unsupported file type.",
+		"Languages",
+		"Appearance",
+		"Shortcut",
+		"Selection bubble",
+		"Retry",
+		"Translation panel",
+		"Open translation panel",
+		"Settings",
+		"Close",
+		"Back",
+		"Swap languages",
+		"Clear source text",
+		"Copy source",
+		"Copy translation",
+		"Start dictation",
+		"Listen",
+		"Source actions",
+		"Imported files",
+		"Resize translation panel",
+		"Stop dictation",
+		"Voice dictation is not supported by this browser"
+	];
+	var translations = {
+		"en": [
+			"Show recognized text",
+			"Remove",
+			"File removed; edited text was kept.",
+			"The source text changed; the file was not inserted.",
+			"The file is empty or the text exceeds 50,000 characters.",
+			"Choose an image smaller than 15 MB.",
+			"Preparing image recognition…",
+			"Reading image",
+			"No text found in this image.",
+			"Image recognition failed. Check your connection or try another site.",
+			"Import a file",
+			"Close preview",
+			"Text files must be smaller than 1 MB.",
+			"Could not read this file.",
+			"Unsupported file type.",
+			"Languages",
+			"Appearance",
+			"Shortcut",
+			"Selection bubble",
+			"Retry",
+			"Translation panel",
+			"Open translation panel",
+			"Settings",
+			"Close",
+			"Back",
+			"Swap languages",
+			"Clear source text",
+			"Copy source",
+			"Copy translation",
+			"Start dictation",
+			"Listen",
+			"Source actions",
+			"Imported files",
+			"Resize translation panel",
+			"Stop dictation",
+			"Voice dictation is not supported by this browser"
+		],
+		"fr": [
+			"Afficher le texte reconnu",
+			"Retirer",
+			"Fichier retiré ; le texte modifié a été conservé.",
+			"Le texte source a changé ; le fichier n’a pas été inséré.",
+			"Le fichier est vide ou le texte dépasse 50 000 caractères.",
+			"Choisis une image de moins de 15 Mo.",
+			"Préparation de la reconnaissance…",
+			"Lecture de l’image",
+			"Aucun texte détecté dans cette image.",
+			"La reconnaissance a échoué. Vérifie ta connexion ou essaie sur un autre site.",
+			"Importer un fichier",
+			"Fermer l’aperçu",
+			"Le fichier texte doit faire moins de 1 Mo.",
+			"Impossible de lire ce fichier.",
+			"Ce type de fichier n’est pas pris en charge.",
+			"Langues",
+			"Apparence",
+			"Raccourci",
+			"Bulle de sélection",
+			"Réessayer",
+			"Volet de traduction",
+			"Ouvrir le volet de traduction",
+			"Paramètres",
+			"Fermer",
+			"Retour",
+			"Inverser les langues",
+			"Effacer le texte source",
+			"Copier le texte source",
+			"Copier la traduction",
+			"Démarrer la dictée",
+			"Écouter",
+			"Actions du texte source",
+			"Fichiers importés",
+			"Redimensionner le volet de traduction",
+			"Arrêter la dictée",
+			"La dictée vocale n’est pas prise en charge par ce navigateur"
+		],
+		"es": [
+			"Mostrar texto reconocido",
+			"Quitar",
+			"Archivo eliminado; Se mantuvo el texto editado.",
+			"El texto fuente cambió; el archivo no fue insertado.",
+			"El archivo está vacío o el texto supera los 50.000 caracteres.",
+			"Elija una imagen de menos de 15 MB.",
+			"Preparando el reconocimiento de imágenes…",
+			"Imagen de lectura",
+			"No se encontró texto en esta imagen.",
+			"Error en el reconocimiento de imágenes. Verifique su conexión o pruebe con otro sitio.",
+			"Importar un archivo",
+			"Cerrar vista previa",
+			"Los archivos de texto deben tener un tamaño inferior a 1 MB.",
+			"No se pudo leer este archivo.",
+			"Tipo de archivo no compatible.",
+			"Idiomas",
+			"Apariencia",
+			"Atajo",
+			"Burbuja de selección",
+			"Reintentar",
+			"Panel de traducción",
+			"Abrir panel de traducción",
+			"Configuración",
+			"Cerrar",
+			"Atrás",
+			"Intercambiar idiomas",
+			"Borrar texto fuente",
+			"Copiar fuente",
+			"Copiar traducción",
+			"Iniciar dictado",
+			"Escuchar",
+			"Acciones fuente",
+			"Archivos importados",
+			"Cambiar el tamaño del panel de traducción",
+			"Detener el dictado",
+			"Este navegador no admite el dictado de voz"
+		],
+		"de": [
+			"Erkannten Text anzeigen",
+			"Entfernen",
+			"Datei entfernt; Der bearbeitete Text wurde beibehalten.",
+			"Der Quelltext wurde geändert; Die Datei wurde nicht eingefügt.",
+			"Die Datei ist leer oder der Text umfasst mehr als 50.000 Zeichen.",
+			"Wählen Sie ein Bild, das kleiner als 15 MB ist.",
+			"Bilderkennung wird vorbereitet…",
+			"Bild lesen",
+			"In diesem Bild wurde kein Text gefunden.",
+			"Die Bilderkennung ist fehlgeschlagen. Überprüfen Sie Ihre Verbindung oder versuchen Sie es mit einer anderen Website.",
+			"Importieren Sie eine Datei",
+			"Vorschau schließen",
+			"Textdateien müssen kleiner als 1 MB sein.",
+			"Diese Datei konnte nicht gelesen werden.",
+			"Nicht unterstützter Dateityp.",
+			"Sprachen",
+			"Aussehen",
+			"Abkürzung",
+			"Auswahlblase",
+			"Versuchen Sie es noch einmal",
+			"Übersetzungsfenster",
+			"Übersetzungsfenster öffnen",
+			"Einstellungen",
+			"Schließen",
+			"Zurück",
+			"Sprachen tauschen",
+			"Klarer Quelltext",
+			"Quelle kopieren",
+			"Übersetzung kopieren",
+			"Diktat starten",
+			"Hören Sie",
+			"Quellaktionen",
+			"Importierte Dateien",
+			"Größe des Übersetzungsbereichs ändern",
+			"Stoppen Sie das Diktat",
+			"Sprachdiktate werden von diesem Browser nicht unterstützt"
+		],
+		"it": [
+			"Mostra testo riconosciuto",
+			"Rimuovi",
+			"File rimosso; il testo modificato è stato mantenuto.",
+			"Il testo originale è cambiato; il file non è stato inserito.",
+			"Il file è vuoto o il testo supera i 50.000 caratteri.",
+			"Scegli un'immagine più piccola di 15 MB.",
+			"Preparazione del riconoscimento delle immagini…",
+			"Lettura dell'immagine",
+			"Nessun testo trovato in questa immagine.",
+			"Il riconoscimento dell'immagine non è riuscito. Controlla la connessione o prova un altro sito.",
+			"Importa un file",
+			"Chiudi l'anteprima",
+			"I file di testo devono essere inferiori a 1 MB.",
+			"Impossibile leggere questo file.",
+			"Tipo di file non supportato.",
+			"Lingue",
+			"Aspetto",
+			"Scorciatoia",
+			"Bolla di selezione",
+			"Riprova",
+			"Pannello di traduzione",
+			"Apri il pannello di traduzione",
+			"Impostazioni",
+			"Chiudi",
+			"Indietro",
+			"Scambiare le lingue",
+			"Cancella il testo di partenza",
+			"Copia fonte",
+			"Copia traduzione",
+			"Inizia la dettatura",
+			"Ascolta",
+			"Azioni di origine",
+			"File importati",
+			"Ridimensiona il pannello di traduzione",
+			"Interrompi la dettatura",
+			"La dettatura vocale non è supportata da questo browser"
+		],
+		"pt": [
+			"Mostrar texto reconhecido",
+			"Remover",
+			"Arquivo removido; o texto editado foi mantido.",
+			"O texto fonte mudou; o arquivo não foi inserido.",
+			"O arquivo está vazio ou o texto excede 50.000 caracteres.",
+			"Escolha uma imagem menor que 15 MB.",
+			"Preparando reconhecimento de imagem…",
+			"Lendo imagem",
+			"Nenhum texto encontrado nesta imagem.",
+			"Falha no reconhecimento de imagem. Verifique sua conexão ou tente outro site.",
+			"Importar um arquivo",
+			"Fechar visualização",
+			"Os arquivos de texto devem ter menos de 1 MB.",
+			"Não foi possível ler este arquivo.",
+			"Tipo de arquivo não suportado.",
+			"Idiomas",
+			"Aparência",
+			"Atalho",
+			"Bolha de seleção",
+			"Tentar novamente",
+			"Painel de tradução",
+			"Abrir painel de tradução",
+			"Configurações",
+			"Fechar",
+			"Voltar",
+			"Trocar idiomas",
+			"Limpar texto fonte",
+			"Fonte de cópia",
+			"Copiar tradução",
+			"Iniciar ditado",
+			"Ouça",
+			"Ações de origem",
+			"Arquivos importados",
+			"Redimensionar painel de tradução",
+			"Pare o ditado",
+			"O ditado de voz não é compatível com este navegador"
+		],
+		"ru": [
+			"Показать распознанный текст",
+			"Удалить",
+			"Файл удален; отредактированный текст сохранен.",
+			"Исходный текст изменился; файл не вставился.",
+			"Файл пуст или текст превышает 50 000 символов.",
+			"Выберите изображение размером менее 15 МБ.",
+			"Подготовка распознавания изображений…",
+			"Чтение изображения",
+			"На этом изображении текст не найден.",
+			"Распознавание изображения не удалось. Проверьте подключение или попробуйте другой сайт.",
+			"Импортировать файл",
+			"Закрыть предварительный просмотр",
+			"Текстовые файлы должны быть меньше 1 МБ.",
+			"Не удалось прочитать этот файл.",
+			"Неподдерживаемый тип файла.",
+			"Языки",
+			"Внешний вид",
+			"Ярлык",
+			"Пузырь выбора",
+			"Повторить попытку",
+			"Панель перевода",
+			"Открыть панель перевода",
+			"Настройки",
+			"Закрыть",
+			"Назад",
+			"Поменять языки",
+			"Очистить исходный текст",
+			"Копировать источник",
+			"Копировать перевод",
+			"Начать диктовку",
+			"Прослушать",
+			"Исходные действия",
+			"Импортированные файлы",
+			"Изменение размера панели перевода",
+			"Остановить диктовку",
+			"Голосовой диктовку не поддерживает этот браузер"
+		],
+		"zh-CN": [
+			"显示识别的文本",
+			"删除",
+			"文件已删除；编辑后的文本被保留。",
+			"源文本已更改；文件未插入。",
+			"文件为空或文本超过 50,000 个字符。",
+			"选择小于 15 MB 的图像。",
+			"准备图像识别...",
+			"读图",
+			"在此图像中未找到任何文字。",
+			"图像识别失败。检查您的连接或尝试其他站点。",
+			"导入文件",
+			"关闭预览",
+			"文本文件必须小于 1 MB。",
+			"无法读取该文件。",
+			"不支持的文件类型。",
+			"语言",
+			"外观",
+			"快捷方式",
+			"选择气泡",
+			"重试",
+			"翻译面板",
+			"打开翻译面板",
+			"设置",
+			"关闭",
+			"返回",
+			"交换语言",
+			"清除源文本",
+			"复制来源",
+			"复制翻译",
+			"开始听写",
+			"听",
+			"来源行动",
+			"导入的文件",
+			"调整翻译面板的大小",
+			"停止听写",
+			"该浏览器不支持语音听写"
+		],
+		"ja": [
+			"認識されたテキストを表示する",
+			"削除",
+			"ファイルが削除されました。編集したテキストは保存されていました。",
+			"ソーステキストが変更されました。ファイルが挿入されていませんでした。",
+			"ファイルが空であるか、テキストが 50,000 文字を超えています。",
+			"15 MB より小さい画像を選択してください。",
+			"画像認識を準備しています…",
+			"読書イメージ",
+			"この画像にはテキストが見つかりません。",
+			"画像認識に失敗しました。接続を確認するか、別のサイトを試してください。",
+			"ファイルをインポートする",
+			"プレビューを閉じる",
+			"テキスト ファイルは 1 MB 未満である必要があります。",
+			"このファイルを読み取れませんでした。",
+			"サポートされていないファイル形式です。",
+			"言語",
+			"外観",
+			"ショートカット",
+			"選択バブル",
+			"再試行",
+			"翻訳パネル",
+			"翻訳パネルを開く",
+			"設定",
+			"閉じる",
+			"戻る",
+			"言語を交換する",
+			"ソーステキストを明確にする",
+			"ソースをコピーする",
+			"翻訳をコピーする",
+			"ディクテーションを開始する",
+			"聞いてください",
+			"ソースアクション",
+			"インポートされたファイル",
+			"翻訳パネルのサイズ変更",
+			"ディクテーションを停止する",
+			"このブラウザでは音声ディクテーションがサポートされていません"
+		],
+		"ar": [
+			"إظهار النص الذي تم التعرف عليه",
+			"إزالة",
+			"تمت إزالة الملف؛ تم الاحتفاظ بالنص المحرر.",
+			"تم تغيير النص المصدر؛ لم يتم إدراج الملف.",
+			"الملف فارغ أو النص يتجاوز 50000 حرف.",
+			"اختر صورة أصغر من 15 ميغابايت.",
+			"جارٍ تحضير التعرف على الصور…",
+			"صورة القراءة",
+			"لم يتم العثور على نص في هذه الصورة.",
+			"فشل التعرف على الصورة. تحقق من اتصالك أو جرب موقعًا آخر.",
+			"استيراد ملف",
+			"إغلاق المعاينة",
+			"يجب أن يكون حجم الملفات النصية أقل من 1 ميغابايت.",
+			"لا يمكن قراءة هذا الملف.",
+			"نوع الملف غير معتمد.",
+			"اللغات",
+			"المظهر",
+			"الاختصار",
+			"فقاعة الاختيار",
+			"أعد المحاولة",
+			"لوحة الترجمة",
+			"افتح لوحة الترجمة",
+			"الإعدادات",
+			"إغلاق",
+			"العودة",
+			"تبادل اللغات",
+			"مسح النص المصدر",
+			"نسخ المصدر",
+			"نسخ الترجمة",
+			"بدء الإملاء",
+			"استمع",
+			"إجراءات المصدر",
+			"الملفات المستوردة",
+			"تغيير حجم لوحة الترجمة",
+			"توقف عن الإملاء",
+			"الإملاء الصوتي غير مدعوم في هذا المتصفح"
+		],
+		"hi": [
+			"मान्यता प्राप्त पाठ दिखाएँ",
+			"हटाओ",
+			"फ़ाइल हटा दी गई; संपादित पाठ रखा गया था.",
+			"स्रोत पाठ बदल गया; फ़ाइल सम्मिलित नहीं की गई थी.",
+			"फ़ाइल खाली है या पाठ 50,000 वर्णों से अधिक है.",
+			"15 एमबी से छोटी छवि चुनें.",
+			"छवि पहचान तैयार की जा रही है...",
+			"छवि पढ़ना",
+			"इस छवि में कोई पाठ नहीं मिला.",
+			"छवि पहचान विफल रही. अपना कनेक्शन जाँचें या कोई अन्य साइट आज़माएँ।",
+			"एक फ़ाइल आयात करें",
+			"पूर्वावलोकन बंद करें",
+			"टेक्स्ट फ़ाइलें 1 एमबी से छोटी होनी चाहिए.",
+			"इस फ़ाइल को पढ़ा नहीं जा सका.",
+			"असमर्थित फ़ाइल प्रकार।",
+			"भाषाएँ",
+			"दिखावट",
+			"शॉर्टकट",
+			"चयन बुलबुला",
+			"पुनः प्रयास करें",
+			"अनुवाद पैनल",
+			"अनुवाद पैनल खोलें",
+			"सेटिंग्स",
+			"बंद करें",
+			"वापस",
+			"भाषाओं की अदला-बदली करें",
+			"स्रोत पाठ साफ़ करें",
+			"स्रोत कॉपी करें",
+			"अनुवाद कॉपी करें",
+			"श्रुतलेख प्रारंभ करें",
+			"सुनें",
+			"स्रोत क्रियाएं",
+			"आयातित फ़ाइलें",
+			"अनुवाद पैनल का आकार बदलें",
+			"श्रुतलेख बंद करो",
+			"ध्वनि श्रुतलेख इस ब्राउज़र द्वारा समर्थित नहीं है"
+		],
+		"ko": [
+			"인식된 텍스트 표시",
+			"제거",
+			"파일이 제거되었습니다. 편집된 텍스트는 그대로 유지되었습니다.",
+			"원본 텍스트가 변경되었습니다. 파일이 삽입되지 않았습니다.",
+			"파일이 비어 있거나 텍스트가 50,000자를 초과합니다.",
+			"15MB보다 작은 이미지를 선택하세요.",
+			"이미지 인식 준비 중…",
+			"이미지 읽기",
+			"이 이미지에는 텍스트가 없습니다.",
+			"이미지 인식에 실패했습니다. 연결을 확인하거나 다른 사이트를 시도해 보세요.",
+			"파일 가져오기",
+			"미리보기 닫기",
+			"텍스트 파일은 1MB보다 작아야 합니다.",
+			"이 파일을 읽을 수 없습니다.",
+			"지원되지 않는 파일 형식입니다.",
+			"언어",
+			"외관",
+			"바로가기",
+			"선택 풍선",
+			"재시도",
+			"번역 패널",
+			"번역 패널 열기",
+			"설정",
+			"닫기",
+			"뒤로",
+			"언어 교환",
+			"원본 텍스트 지우기",
+			"소스 복사",
+			"번역 복사",
+			"받아쓰기 시작",
+			"듣기",
+			"소스 작업",
+			"가져온 파일",
+			"번역 패널 크기 조정",
+			"받아쓰기 중지",
+			"이 브라우저에서는 음성 받아쓰기가 지원되지 않습니다."
+		],
+		"tr": [
+			"Tanınan metni göster",
+			"Kaldır",
+			"Dosya kaldırıldı; düzenlenen metin tutuldu.",
+			"Kaynak metin değişti; dosya eklenmedi.",
+			"Dosya boş veya metin 50.000 karakteri aşıyor.",
+			"15 MB'tan küçük bir resim seçin.",
+			"Görüntü tanıma hazırlanıyor…",
+			"Resim okunuyor",
+			"Bu resimde metin bulunamadı.",
+			"Görüntü tanıma başarısız oldu. Bağlantınızı kontrol edin veya başka bir siteyi deneyin.",
+			"Bir dosyayı içe aktar",
+			"Önizlemeyi kapat",
+			"Metin dosyaları 1 MB'tan küçük olmalıdır.",
+			"Bu dosya okunamadı.",
+			"Desteklenmeyen dosya türü.",
+			"Diller",
+			"Görünüm",
+			"Kısayol",
+			"Seçim balonu",
+			"Yeniden dene",
+			"Çeviri paneli",
+			"Çeviri panelini aç",
+			"Ayarlar",
+			"Kapat",
+			"Geri",
+			"Dilleri değiştir",
+			"Kaynak metni temizle",
+			"Kaynağı kopyala",
+			"Çeviriyi kopyala",
+			"Dikteyi başlat",
+			"Dinle",
+			"Kaynak eylemleri",
+			"İçe aktarılan dosyalar",
+			"Çeviri panelini yeniden boyutlandır",
+			"Dikteyi durdur",
+			"Sesli dikte bu tarayıcı tarafından desteklenmiyor"
+		],
+		"nl": [
+			"Toon herkende tekst",
+			"Verwijderen",
+			"Bestand verwijderd; de bewerkte tekst werd bewaard.",
+			"De brontekst is gewijzigd; het bestand is niet ingevoegd.",
+			"Het bestand is leeg of de tekst bevat meer dan 50.000 tekens.",
+			"Kies een afbeelding kleiner dan 15 MB.",
+			"Beeldherkenning voorbereiden…",
+			"Afbeelding lezen",
+			"Geen tekst gevonden in deze afbeelding.",
+			"Beeldherkenning mislukt. Controleer uw verbinding of probeer een andere site.",
+			"Importeer een bestand",
+			"Voorbeeld sluiten",
+			"Tekstbestanden moeten kleiner zijn dan 1 MB.",
+			"Kan dit bestand niet lezen.",
+			"Niet-ondersteund bestandstype.",
+			"Talen",
+			"Uiterlijk",
+			"Snelkoppeling",
+			"Selectie-bubbel",
+			"Opnieuw proberen",
+			"Vertaalpaneel",
+			"Open het vertaalpaneel",
+			"Instellingen",
+			"Sluiten",
+			"Terug",
+			"Wissel talen",
+			"Duidelijke brontekst",
+			"Bron kopiëren",
+			"Kopieer vertaling",
+			"Begin met dicteren",
+			"Luister",
+			"Bronacties",
+			"Geïmporteerde bestanden",
+			"Formaat van vertaalpaneel wijzigen",
+			"Stop met dicteren",
+			"Spraakdictatie wordt niet ondersteund door deze browser"
+		],
+		"pl": [
+			"Pokaż rozpoznany tekst",
+			"Usuń",
+			"Plik został usunięty; zmieniony tekst został zachowany.",
+			"Tekst źródłowy został zmieniony; plik nie został wstawiony.",
+			"Plik jest pusty lub tekst przekracza 50 000 znaków.",
+			"Wybierz obraz mniejszy niż 15 MB.",
+			"Przygotowuję rozpoznawanie obrazu…",
+			"Czytanie obrazu",
+			"Na tym obrazie nie znaleziono tekstu.",
+			"Rozpoznanie obrazu nie powiodło się. Sprawdź połączenie lub wypróbuj inną witrynę.",
+			"Zaimportuj plik",
+			"Zamknij podgląd",
+			"Pliki tekstowe muszą być mniejsze niż 1 MB.",
+			"Nie można odczytać tego pliku.",
+			"Nieobsługiwany typ pliku.",
+			"Języki",
+			"Wygląd",
+			"Skrót",
+			"Bańka wyboru",
+			"Spróbuj ponownie",
+			"Panel tłumaczeń",
+			"Otwórz panel tłumaczeń",
+			"Ustawienia",
+			"Zamknij",
+			"Powrót",
+			"Zamień języki",
+			"Wyczyść tekst źródłowy",
+			"Skopiuj źródło",
+			"Kopiuj tłumaczenie",
+			"Rozpocznij dyktowanie",
+			"Słuchaj",
+			"Działania źródłowe",
+			"Zaimportowane pliki",
+			"Zmień rozmiar panelu tłumaczenia",
+			"Przestań dyktować",
+			"Ta przeglądarka nie obsługuje dyktowania głosowego"
+		],
+		"id": [
+			"Tampilkan teks yang dikenali",
+			"Hapus",
+			"Berkas dihapus; teks yang diedit disimpan.",
+			"Teks sumber berubah; filenya tidak dimasukkan.",
+			"File kosong atau teks melebihi 50.000 karakter.",
+			"Pilih gambar yang lebih kecil dari 15 MB.",
+			"Mempersiapkan pengenalan gambar…",
+			"Membaca gambar",
+			"Tidak ada teks yang ditemukan pada gambar ini.",
+			"Pengenalan gambar gagal. Periksa koneksi Anda atau coba situs lain.",
+			"Impor file",
+			"Tutup pratinjau",
+			"File teks harus lebih kecil dari 1 MB.",
+			"Tidak dapat membaca file ini.",
+			"Jenis file tidak didukung.",
+			"Bahasa",
+			"Penampilan",
+			"Jalan pintas",
+			"Gelembung seleksi",
+			"Coba lagi",
+			"Panel terjemahan",
+			"Buka panel terjemahan",
+			"Pengaturan",
+			"Tutup",
+			"Kembali",
+			"Tukar bahasa",
+			"Hapus teks sumber",
+			"Salin sumber",
+			"Salin terjemahan",
+			"Mulai dikte",
+			"Dengar",
+			"Tindakan sumber",
+			"File yang diimpor",
+			"Ubah ukuran panel terjemahan",
+			"Hentikan dikte",
+			"Dikte suara tidak didukung oleh browser ini"
+		],
+		"vi": [
+			"Hiển thị văn bản được nhận dạng",
+			"Xóa",
+			"Đã xóa tệp; văn bản đã chỉnh sửa được giữ lại.",
+			"Văn bản nguồn đã thay đổi; tập tin không được chèn vào.",
+			"Tệp trống hoặc văn bản vượt quá 50.000 ký tự.",
+			"Chọn một hình ảnh nhỏ hơn 15 MB.",
+			"Đang chuẩn bị nhận dạng hình ảnh…",
+			"Đọc hình ảnh",
+			"Không tìm thấy văn bản trong hình ảnh này.",
+			"Nhận dạng hình ảnh không thành công. Hãy kiểm tra kết nối của bạn hoặc thử một trang web khác.",
+			"Nhập tệp",
+			"Đóng bản xem trước",
+			"Tệp văn bản phải nhỏ hơn 1 MB.",
+			"Không thể đọc tập tin này.",
+			"Loại tệp không được hỗ trợ.",
+			"Ngôn ngữ",
+			"Ngoại hình",
+			"Phím tắt",
+			"Bong bóng lựa chọn",
+			"Thử lại",
+			"Bảng dịch",
+			"Mở bảng dịch",
+			"Cài đặt",
+			"Đóng",
+			"Quay lại",
+			"Trao đổi ngôn ngữ",
+			"Xóa văn bản nguồn",
+			"Sao chép nguồn",
+			"Sao chép bản dịch",
+			"Bắt đầu đọc chính tả",
+			"Nghe",
+			"Hành động nguồn",
+			"Tệp đã nhập",
+			"Thay đổi kích thước bảng dịch",
+			"Dừng đọc chính tả",
+			"Đọc chính tả bằng giọng nói không được trình duyệt này hỗ trợ"
+		],
+		"uk": [
+			"Показати розпізнаний текст",
+			"видалити",
+			"Файл видалено; редагований текст збережено.",
+			"Вихідний текст змінено; файл не був вставлений.",
+			"Файл порожній або текст перевищує 50 000 символів.",
+			"Виберіть зображення розміром менше 15 Мб.",
+			"Підготовка до розпізнавання зображення…",
+			"Читання зображення",
+			"На цьому зображенні не знайдено тексту.",
+			"Не вдалося розпізнати зображення. Перевірте підключення або спробуйте інший сайт.",
+			"Імпортувати файл",
+			"Закрити попередній перегляд",
+			"Текстові файли мають бути менше 1 МБ.",
+			"Не вдалося прочитати цей файл.",
+			"Непідтримуваний тип файлу.",
+			"Мови",
+			"Зовнішній вигляд",
+			"Ярлик",
+			"Міхур виділення",
+			"Повторіть спробу",
+			"Панель перекладу",
+			"Відкрити панель перекладу",
+			"Налаштування",
+			"Закрити",
+			"Назад",
+			"Поміняти мови",
+			"Очистити вихідний текст",
+			"Джерело копії",
+			"Копіювати переклад",
+			"Почати диктант",
+			"Прослухати",
+			"Вихідні дії",
+			"Імпортовані файли",
+			"Змінити розмір панелі перекладу",
+			"Припинити диктування",
+			"Цей браузер не підтримує голосовий диктування"
+		],
+		"he": [
+			"הצג טקסט מוכר",
+			"הסר",
+			"הקובץ הוסר; הטקסט הערוך נשמר.",
+			"טקסט המקור השתנה; הקובץ לא הוכנס.",
+			"הקובץ ריק או שהטקסט עולה על 50,000 תווים.",
+			"בחר תמונה קטנה מ-15 MB.",
+			"מכין זיהוי תמונה...",
+			"תמונת קריאה",
+			"לא נמצא טקסט בתמונה זו.",
+			"זיהוי תמונה נכשל. בדוק את החיבור שלך או נסה אתר אחר.",
+			"ייבא קובץ",
+			"סגור תצוגה מקדימה",
+			"קובצי טקסט חייבים להיות קטנים מ-1 MB.",
+			"לא ניתן היה לקרוא את הקובץ הזה.",
+			"סוג קובץ לא נתמך.",
+			"שפות",
+			"מראה",
+			"קיצור דרך",
+			"בועת בחירה",
+			"נסה שוב",
+			"פאנל תרגום",
+			"פתח את לוח התרגום",
+			"הגדרות",
+			"סגור",
+			"חזרה",
+			"החלפת שפות",
+			"טקסט מקור נקה",
+			"העתק מקור",
+			"העתק תרגום",
+			"התחל הכתבה",
+			"תקשיב",
+			"פעולות מקור",
+			"קבצים מיובאים",
+			"שנה את גודל לוח התרגום",
+			"תפסיק להכתיב",
+			"הכתבה קולית אינה נתמכת על ידי דפדפן זה"
+		]
+	};
+	var keyboardDictationMessages = {
+		en: "Use the microphone on your keyboard",
+		fr: "Utiliser le micro du clavier",
+		es: "Usar el micrófono del teclado",
+		de: "Mikrofon der Tastatur verwenden",
+		it: "Usa il microfono della tastiera",
+		pt: "Usar o microfone do teclado",
+		ru: "Использовать микрофон клавиатуры",
+		"zh-CN": "使用键盘麦克风",
+		ja: "キーボードのマイクを使う",
+		ar: "استخدم ميكروفون لوحة المفاتيح",
+		hi: "कीबोर्ड का माइक्रोफ़ोन इस्तेमाल करें",
+		ko: "키보드 마이크 사용",
+		tr: "Klavye mikrofonunu kullan",
+		nl: "Microfoon van het toetsenbord gebruiken",
+		pl: "Użyj mikrofonu klawiatury",
+		id: "Gunakan mikrofon keyboard",
+		vi: "Dùng micrô trên bàn phím",
+		uk: "Використати мікрофон клавіатури",
+		he: "שימוש במיקרופון המקלדת"
+	};
+	var dictationErrorMessages = {
+		en: "Dictation failed. Check microphone permission",
+		fr: "La dictée a échoué. Vérifiez l’autorisation du micro",
+		es: "La dictación falló. Comprueba el permiso del micrófono",
+		de: "Das Diktat ist fehlgeschlagen. Prüfe die Mikrofonberechtigung",
+		it: "Dettatura non riuscita. Controlla l’autorizzazione del microfono",
+		pt: "A ditagem falhou. Verifique a permissão do microfone",
+		ru: "Не удалось распознать речь. Проверьте разрешение на использование микрофона",
+		"zh-CN": "语音输入失败。请检查麦克风权限",
+		ja: "音声入力に失敗しました。マイクの権限を確認してください",
+		ar: "فشل الإملاء الصوتي. تحقّق من إذن استخدام الميكروفون",
+		hi: "वॉइस टाइपिंग विफल हुई। माइक्रोफ़ोन की अनुमति जाँचें",
+		ko: "음성 입력에 실패했습니다. 마이크 권한을 확인하세요",
+		tr: "Dikte başarısız oldu. Mikrofon iznini kontrol edin",
+		nl: "Dicteren is mislukt. Controleer de microfoontoestemming",
+		pl: "Dyktowanie nie powiodło się. Sprawdź uprawnienia mikrofonu",
+		id: "Dikte gagal. Periksa izin mikrofon",
+		vi: "Nhập bằng giọng nói thất bại. Hãy kiểm tra quyền dùng micrô",
+		uk: "Диктування не вдалося. Перевірте дозвіл на використання мікрофона",
+		he: "ההכתבה נכשלה. יש לבדוק את ההרשאה למיקרופון"
+	};
+	function fileMessage(language, message) {
+		const index = keys.indexOf(message);
+		return index < 0 ? message : (translations[language] || translations.en)[index];
+	}
 	function createSelectionController({ windowRef, documentRef, selectionBubble, selectionBubbleClose, selectionBubbleAction, bubbleCloseMenu, bubbleHideSiteButton, bubbleHideGlobalButton, translationBox, fullscreenOverlay, selectionBubbleEnabledCheckbox, bubbleBlacklistInput, bubbleBlacklistAddButton, bubbleBlacklistList, margin, eventPathContains, loadSelectionBubbleEnabled, loadBubbleBlacklist, saveSelectionBubbleEnabled, saveBubbleBlacklist, getLanguageState, onTranslateSelection, setTimer, clearTimer }) {
 		let selectionBubbleUpdateTimer = null;
 		let selectionPointerSafetyTimer = null;
@@ -2049,27 +3169,36 @@ SOFTWARE.
 		}
 		function renderBubbleBlacklist() {
 			if (!bubbleBlacklistList) return;
-			const { langNames } = getLanguageState();
+			const { langNames, uiLanguage } = getLanguageState();
+			bubbleBlacklistList.replaceChildren();
 			if (!selectionBubbleBlacklist.length) {
-				bubbleBlacklistList.innerHTML = `<div class="utst-blacklist-empty">${langNames.settingsBlacklistEmpty}</div>`;
+				const empty = documentRef.createElement("div");
+				empty.className = "utst-blacklist-empty";
+				empty.textContent = langNames.settingsBlacklistEmpty;
+				bubbleBlacklistList.appendChild(empty);
 				return;
 			}
-			bubbleBlacklistList.innerHTML = selectionBubbleBlacklist.map((site) => `
-                <div class="utst-blacklist-item">
-                    <span>${site}</span>
-                    <button class="utst-blacklist-remove" type="button" data-site="${site}" title="Remove">×</button>
-                </div>
-            `).join("");
-			bubbleBlacklistList.querySelectorAll(".utst-blacklist-remove").forEach((btn) => {
-				btn.addEventListener("click", () => {
-					const site = normalizeHostname(btn.getAttribute("data-site") || "");
-					if (!site) return;
+			for (const site of selectionBubbleBlacklist) {
+				const row = documentRef.createElement("div");
+				row.className = "utst-blacklist-item";
+				const text = documentRef.createElement("span");
+				text.textContent = site;
+				const button = documentRef.createElement("button");
+				button.className = "utst-blacklist-remove";
+				button.type = "button";
+				button.dataset.site = site;
+				button.title = fileMessage(uiLanguage, "Remove");
+				button.setAttribute("aria-label", `${button.title}: ${site}`);
+				button.textContent = "×";
+				button.addEventListener("click", () => {
 					selectionBubbleBlacklist = selectionBubbleBlacklist.filter((entry) => entry !== site);
 					persistBubbleBlacklist();
 					renderBubbleBlacklist();
 					scheduleSelectionBubbleUpdate(0);
 				});
-			});
+				row.append(text, button);
+				bubbleBlacklistList.appendChild(row);
+			}
 		}
 		function getSelectionBubbleUiLabels() {
 			const { langNames, fallback } = getLanguageState();
@@ -2089,7 +3218,10 @@ SOFTWARE.
 		}
 		function syncSelectionBubbleSettingsUi() {
 			const labels = getSelectionBubbleUiLabels();
+			const { langNames, fallback } = getLanguageState();
 			if (selectionBubbleEnabledCheckbox) {
+				const toggleLabel = selectionBubbleEnabledCheckbox.closest(".utst-toggle-row")?.querySelector("span");
+				if (toggleLabel) toggleLabel.textContent = langNames?.settingsBubbleLabel || fallback?.settingsBubbleLabel || "Selection Bubble";
 				const mobileLocked = isMobileBubbleLocked();
 				if (mobileLocked) selectionBubbleEnabled = true;
 				selectionBubbleEnabledCheckbox.checked = !!selectionBubbleEnabled;
@@ -2254,6 +3386,1604 @@ SOFTWARE.
 			syncSelectionBubbleSettingsUi
 		};
 	}
+	function isArray(value) {
+		return !Array.isArray ? getTag(value) === "[object Array]" : Array.isArray(value);
+	}
+	function baseToString(value) {
+		if (typeof value == "string") return value;
+		if (typeof value === "bigint") return value.toString();
+		const result = value + "";
+		return result == "0" && 1 / value == -1e400 ? "-0" : result;
+	}
+	function toString(value) {
+		return value == null ? "" : baseToString(value);
+	}
+	function isString(value) {
+		return typeof value === "string";
+	}
+	function isNumber(value) {
+		return typeof value === "number";
+	}
+	function isBoolean(value) {
+		return value === true || value === false || isObjectLike(value) && getTag(value) == "[object Boolean]";
+	}
+	function isObject(value) {
+		return typeof value === "object";
+	}
+	function isObjectLike(value) {
+		return isObject(value) && value !== null;
+	}
+	function isDefined(value) {
+		return value !== void 0 && value !== null;
+	}
+	function isBlank(value) {
+		return !value.trim().length;
+	}
+	function getTag(value) {
+		return value == null ? value === void 0 ? "[object Undefined]" : "[object Null]" : Object.prototype.toString.call(value);
+	}
+	var INCORRECT_INDEX_TYPE = "Incorrect 'index' type";
+	var INVALID_DOC_INDEX = "Invalid doc index: must be a non-negative integer within the bounds of the docs array";
+	var LOGICAL_SEARCH_INVALID_QUERY_FOR_KEY = (key) => `Invalid value for key ${key}`;
+	var PATTERN_LENGTH_TOO_LARGE = (max) => `Pattern length exceeds max of ${max}.`;
+	var MISSING_KEY_PROPERTY = (name) => `Missing ${name} property in key`;
+	var INVALID_KEY_WEIGHT_VALUE = (key) => `Property 'weight' in key '${key}' must be a positive integer`;
+	var FUSE_MATCH_TOKEN_SEARCH_UNSUPPORTED = "Fuse.match does not support useTokenSearch: token search requires corpus-level statistics (df, fieldCount) that a one-off string comparison does not have. Use new Fuse(...).search(...) instead.";
+	var hasOwn = Object.prototype.hasOwnProperty;
+	var KeyStore = class {
+		constructor(keys) {
+			this._keys = [];
+			this._keyMap = {};
+			let totalWeight = 0;
+			keys.forEach((key) => {
+				const obj = createKey(key);
+				this._keys.push(obj);
+				this._keyMap[obj.id] = obj;
+				totalWeight += obj.weight;
+			});
+			this._keys.forEach((key) => {
+				key.weight /= totalWeight;
+			});
+		}
+		get(keyId) {
+			return this._keyMap[keyId];
+		}
+		keys() {
+			return this._keys;
+		}
+		toJSON() {
+			return JSON.stringify(this._keys);
+		}
+	};
+	function createKey(key) {
+		let path = null;
+		let id = null;
+		let src = null;
+		let weight = 1;
+		let getFn = null;
+		if (isString(key) || isArray(key)) {
+			src = key;
+			path = createKeyPath(key);
+			id = createKeyId(key);
+		} else {
+			if (!hasOwn.call(key, "name")) throw new Error(MISSING_KEY_PROPERTY("name"));
+			const name = key.name;
+			src = name;
+			if (hasOwn.call(key, "weight") && key.weight !== void 0) {
+				weight = key.weight;
+				if (weight <= 0) throw new Error(INVALID_KEY_WEIGHT_VALUE(createKeyId(name)));
+			}
+			path = createKeyPath(name);
+			id = createKeyId(name);
+			getFn = key.getFn ?? null;
+		}
+		return {
+			path,
+			id,
+			weight,
+			src,
+			getFn
+		};
+	}
+	function createKeyPath(key) {
+		return isArray(key) ? key : key.split(".");
+	}
+	function createKeyId(key) {
+		return isArray(key) ? key.join(".") : key;
+	}
+	function get(obj, path) {
+		const list = [];
+		let arr = false;
+		const deepGet = (obj, path, index, arrayIndex) => {
+			if (!isDefined(obj)) return;
+			if (!path[index]) list.push(arrayIndex !== void 0 ? {
+				v: obj,
+				i: arrayIndex
+			} : obj);
+			else {
+				const value = obj[path[index]];
+				if (!isDefined(value)) return;
+				if (index === path.length - 1 && (isString(value) || isNumber(value) || isBoolean(value) || typeof value === "bigint")) list.push(arrayIndex !== void 0 ? {
+					v: toString(value),
+					i: arrayIndex
+				} : toString(value));
+				else if (isArray(value)) {
+					arr = true;
+					for (let i = 0, len = value.length; i < len; i += 1) deepGet(value[i], path, index + 1, i);
+				} else if (path.length) deepGet(value, path, index + 1, arrayIndex);
+			}
+		};
+		deepGet(obj, isString(path) ? path.split(".") : path, 0);
+		return arr ? list : list[0];
+	}
+	var MatchOptions = {
+		includeMatches: false,
+		findAllMatches: false,
+		minMatchCharLength: 1
+	};
+	var BasicOptions = {
+		isCaseSensitive: false,
+		ignoreDiacritics: false,
+		includeScore: false,
+		keys: [],
+		shouldSort: true,
+		sortFn: (a, b) => a.score === b.score ? a.idx < b.idx ? -1 : 1 : a.score < b.score ? -1 : 1
+	};
+	var FuzzyOptions = {
+		location: 0,
+		threshold: .6,
+		distance: 100
+	};
+	var AdvancedOptions = {
+		useExtendedSearch: false,
+		useTokenSearch: false,
+		tokenize: void 0,
+		tokenMatch: "any",
+		getFn: get,
+		ignoreLocation: false,
+		ignoreFieldNorm: false,
+		fieldNormWeight: 1
+	};
+	var Config = Object.freeze({
+		...BasicOptions,
+		...MatchOptions,
+		...FuzzyOptions,
+		...AdvancedOptions
+	});
+	function isWordSeparator(code) {
+		return code >= 9 && code <= 13 || code === 32 || code === 160;
+	}
+	function norm(weight = 1, mantissa = 3) {
+		const cache = new Map();
+		const m = Math.pow(10, mantissa);
+		return {
+			get(value) {
+				let numTokens = 0;
+				let inWord = false;
+				for (let i = 0; i < value.length; i++) if (!isWordSeparator(value.charCodeAt(i))) {
+					if (!inWord) {
+						numTokens++;
+						inWord = true;
+					}
+				} else inWord = false;
+				if (numTokens === 0) numTokens = 1;
+				if (cache.has(numTokens)) return cache.get(numTokens);
+				const n = Math.round(m / Math.pow(numTokens, .5 * weight)) / m;
+				cache.set(numTokens, n);
+				return n;
+			},
+			clear() {
+				cache.clear();
+			}
+		};
+	}
+	var FuseIndex = class {
+		constructor({ getFn = Config.getFn, fieldNormWeight = Config.fieldNormWeight } = {}) {
+			this.norm = norm(fieldNormWeight, 3);
+			this.getFn = getFn;
+			this.isCreated = false;
+			this.docs = [];
+			this.keys = [];
+			this._keysMap = {};
+			this.setIndexRecords();
+		}
+		setSources(docs = []) {
+			this.docs = docs;
+		}
+		setIndexRecords(records = []) {
+			this.records = records;
+		}
+		setKeys(keys = []) {
+			this.keys = keys;
+			this._keysMap = {};
+			keys.forEach((key, idx) => {
+				this._keysMap[key.id] = idx;
+			});
+		}
+		create() {
+			if (this.isCreated || !this.docs.length) return;
+			this.isCreated = true;
+			const len = this.docs.length;
+			this.records = new Array(len);
+			let recordCount = 0;
+			if (isString(this.docs[0])) for (let i = 0; i < len; i++) {
+				const record = this._createStringRecord(this.docs[i], i);
+				if (record) this.records[recordCount++] = record;
+			}
+			else for (let i = 0; i < len; i++) this.records[recordCount++] = this._createObjectRecord(this.docs[i], i);
+			this.records.length = recordCount;
+			this.norm.clear();
+		}
+		add(doc, docIndex) {
+			if (!Number.isInteger(docIndex) || docIndex < 0) throw new Error(INVALID_DOC_INDEX);
+			if (isString(doc)) {
+				const record = this._createStringRecord(doc, docIndex);
+				if (record) this.records.push(record);
+				return record;
+			}
+			const record = this._createObjectRecord(doc, docIndex);
+			this.records.push(record);
+			return record;
+		}
+		removeAt(idx) {
+			if (!Number.isInteger(idx) || idx < 0) throw new Error(INVALID_DOC_INDEX);
+			for (let i = 0, len = this.records.length; i < len; i += 1) if (this.records[i].i === idx) {
+				this.records.splice(i, 1);
+				break;
+			}
+			for (let i = 0, len = this.records.length; i < len; i += 1) if (this.records[i].i > idx) this.records[i].i -= 1;
+		}
+		removeAll(indices) {
+			const toRemove = new Set();
+			for (const v of indices) if (Number.isInteger(v) && v >= 0) toRemove.add(v);
+			if (toRemove.size === 0) return;
+			this.records = this.records.filter((r) => !toRemove.has(r.i));
+			const sorted = Array.from(toRemove).sort((a, b) => a - b);
+			for (const record of this.records) {
+				let lo = 0;
+				let hi = sorted.length;
+				while (lo < hi) {
+					const mid = lo + hi >>> 1;
+					if (sorted[mid] < record.i) lo = mid + 1;
+					else hi = mid;
+				}
+				record.i -= lo;
+			}
+		}
+		getValueForItemAtKeyId(item, keyId) {
+			return item[this._keysMap[keyId]];
+		}
+		size() {
+			return this.records.length;
+		}
+		_createStringRecord(doc, docIndex) {
+			if (!isDefined(doc) || isBlank(doc)) return null;
+			return {
+				v: doc,
+				i: docIndex,
+				n: this.norm.get(doc)
+			};
+		}
+		_createObjectRecord(doc, docIndex) {
+			const record = {
+				i: docIndex,
+				$: {}
+			};
+			for (let keyIndex = 0, keyLen = this.keys.length; keyIndex < keyLen; keyIndex++) {
+				const key = this.keys[keyIndex];
+				const value = key.getFn ? key.getFn(doc) : this.getFn(doc, key.path);
+				if (!isDefined(value)) continue;
+				if (isArray(value)) {
+					const subRecords = [];
+					for (let i = 0, len = value.length; i < len; i += 1) {
+						const item = value[i];
+						if (!isDefined(item)) continue;
+						if (isString(item)) {
+							if (!isBlank(item)) {
+								const subRecord = {
+									v: item,
+									i,
+									n: this.norm.get(item)
+								};
+								subRecords.push(subRecord);
+							}
+						} else if (isDefined(item.v)) {
+							const text = isString(item.v) ? item.v : toString(item.v);
+							if (!isBlank(text)) {
+								const subRecord = {
+									v: text,
+									i: item.i,
+									n: this.norm.get(text)
+								};
+								subRecords.push(subRecord);
+							}
+						}
+					}
+					record.$[keyIndex] = subRecords;
+				} else if (isString(value) && !isBlank(value)) {
+					const subRecord = {
+						v: value,
+						n: this.norm.get(value)
+					};
+					record.$[keyIndex] = subRecord;
+				}
+			}
+			return record;
+		}
+		toJSON() {
+			return {
+				keys: this.keys.map(({ getFn, ...key }) => key),
+				records: this.records
+			};
+		}
+	};
+	function createIndex(keys, docs, { getFn = Config.getFn, fieldNormWeight = Config.fieldNormWeight } = {}) {
+		const myIndex = new FuseIndex({
+			getFn,
+			fieldNormWeight
+		});
+		myIndex.setKeys(keys.map(createKey));
+		myIndex.setSources(docs);
+		myIndex.create();
+		return myIndex;
+	}
+	function parseIndex(data, { getFn = Config.getFn, fieldNormWeight = Config.fieldNormWeight } = {}) {
+		const { keys, records } = data;
+		const myIndex = new FuseIndex({
+			getFn,
+			fieldNormWeight
+		});
+		myIndex.setKeys(keys);
+		myIndex.setIndexRecords(records);
+		return myIndex;
+	}
+	function convertMaskToIndices(matchmask = [], minMatchCharLength = Config.minMatchCharLength) {
+		const indices = [];
+		let start = -1;
+		let end = -1;
+		let i = 0;
+		for (let len = matchmask.length; i < len; i += 1) {
+			const match = matchmask[i];
+			if (match && start === -1) start = i;
+			else if (!match && start !== -1) {
+				end = i - 1;
+				if (end - start + 1 >= minMatchCharLength) indices.push([start, end]);
+				start = -1;
+			}
+		}
+		if (matchmask[i - 1] && i - start >= minMatchCharLength) indices.push([start, i - 1]);
+		return indices;
+	}
+	function search(text, pattern, patternAlphabet, { location = Config.location, distance = Config.distance, threshold = Config.threshold, findAllMatches = Config.findAllMatches, minMatchCharLength = Config.minMatchCharLength, includeMatches = Config.includeMatches, ignoreLocation = Config.ignoreLocation } = {}) {
+		if (pattern.length > 32) throw new Error(PATTERN_LENGTH_TOO_LARGE(32));
+		const patternLen = pattern.length;
+		const textLen = text.length;
+		const expectedLocation = Math.max(0, Math.min(location, textLen));
+		let currentThreshold = threshold;
+		let bestLocation = expectedLocation;
+		const calcScore = (errors, currentLocation) => {
+			const accuracy = errors / patternLen;
+			if (ignoreLocation) return accuracy;
+			const proximity = Math.abs(expectedLocation - currentLocation);
+			if (!distance) return proximity ? 1 : accuracy;
+			return accuracy + proximity / distance;
+		};
+		const computeMatches = minMatchCharLength > 1 || includeMatches;
+		const matchMask = computeMatches ? Array(textLen) : [];
+		let index;
+		while ((index = text.indexOf(pattern, bestLocation)) > -1) {
+			const score = calcScore(0, index);
+			currentThreshold = Math.min(score, currentThreshold);
+			bestLocation = index + patternLen;
+			if (computeMatches) {
+				let i = 0;
+				while (i < patternLen) {
+					matchMask[index + i] = 1;
+					i += 1;
+				}
+			}
+		}
+		bestLocation = -1;
+		let lastBitArr = [];
+		let finalScore = 1;
+		let bestErrors = 0;
+		let binMax = patternLen + textLen;
+		const mask = 1 << patternLen - 1;
+		for (let i = 0; i < patternLen; i += 1) {
+			let binMin = 0;
+			let binMid = binMax;
+			while (binMin < binMid) {
+				if (calcScore(i, expectedLocation + binMid) <= currentThreshold) binMin = binMid;
+				else binMax = binMid;
+				binMid = Math.floor((binMax - binMin) / 2 + binMin);
+			}
+			binMax = binMid;
+			let start = Math.max(1, expectedLocation - binMid + 1);
+			const finish = findAllMatches ? textLen : Math.min(expectedLocation + binMid, textLen) + patternLen;
+			const bitArr = Array(finish + 2);
+			bitArr[finish + 1] = (1 << i) - 1;
+			for (let j = finish; j >= start; j -= 1) {
+				const currentLocation = j - 1;
+				const charMatch = patternAlphabet[text[currentLocation]];
+				bitArr[j] = (bitArr[j + 1] << 1 | 1) & charMatch;
+				if (i) bitArr[j] |= (lastBitArr[j + 1] | lastBitArr[j]) << 1 | 1 | lastBitArr[j + 1];
+				if (bitArr[j] & mask) {
+					finalScore = calcScore(i, currentLocation);
+					if (finalScore <= currentThreshold) {
+						currentThreshold = finalScore;
+						bestLocation = currentLocation;
+						bestErrors = i;
+						if (bestLocation <= expectedLocation) break;
+						start = Math.max(1, 2 * expectedLocation - bestLocation);
+					}
+				}
+			}
+			if (calcScore(i + 1, expectedLocation) > currentThreshold) break;
+			lastBitArr = bitArr;
+		}
+		if (computeMatches && bestLocation >= 0) {
+			const matchEnd = Math.min(textLen - 1, bestLocation + patternLen - 1 + bestErrors);
+			for (let k = bestLocation; k <= matchEnd; k += 1) if (patternAlphabet[text[k]]) matchMask[k] = 1;
+		}
+		const result = {
+			isMatch: bestLocation >= 0,
+			score: Math.max(.001, finalScore)
+		};
+		if (computeMatches) {
+			const indices = convertMaskToIndices(matchMask, minMatchCharLength);
+			if (!indices.length) result.isMatch = false;
+			else if (includeMatches) result.indices = indices;
+		}
+		return result;
+	}
+	function createPatternAlphabet(pattern) {
+		const mask = {};
+		for (let i = 0, len = pattern.length; i < len; i += 1) {
+			const char = pattern.charAt(i);
+			mask[char] = (mask[char] || 0) | 1 << len - i - 1;
+		}
+		return mask;
+	}
+	function mergeIndices(indices) {
+		if (indices.length <= 1) return indices;
+		indices.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+		const merged = [indices[0]];
+		for (let i = 1, len = indices.length; i < len; i += 1) {
+			const last = merged[merged.length - 1];
+			const curr = indices[i];
+			if (curr[0] <= last[1] + 1) last[1] = Math.max(last[1], curr[1]);
+			else merged.push(curr);
+		}
+		return merged;
+	}
+	var NON_DECOMPOSABLE_MAP = {
+		"ł": "l",
+		"Ł": "L",
+		"đ": "d",
+		"Đ": "D",
+		"ø": "o",
+		"Ø": "O",
+		"ħ": "h",
+		"Ħ": "H",
+		"ŧ": "t",
+		"Ŧ": "T",
+		"ı": "i",
+		"ß": "ss"
+	};
+	var NON_DECOMPOSABLE_RE = new RegExp("[" + Object.keys(NON_DECOMPOSABLE_MAP).join("") + "]", "g");
+	var stripDiacritics = typeof String.prototype.normalize === "function" ? (str) => str.normalize("NFD").replace(/[\u0300-\u036F\u0483-\u0489\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u0711\u0730-\u074A\u07A6-\u07B0\u07EB-\u07F3\u07FD\u0816-\u0819\u081B-\u0823\u0825-\u0827\u0829-\u082D\u0859-\u085B\u08D3-\u08E1\u08E3-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0981-\u0983\u09BC\u09BE-\u09C4\u09C7\u09C8\u09CB-\u09CD\u09D7\u09E2\u09E3\u09FE\u0A01-\u0A03\u0A3C\u0A3E-\u0A42\u0A47\u0A48\u0A4B-\u0A4D\u0A51\u0A70\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB-\u0ACD\u0AE2\u0AE3\u0AFA-\u0AFF\u0B01-\u0B03\u0B3C\u0B3E-\u0B44\u0B47\u0B48\u0B4B-\u0B4D\u0B56\u0B57\u0B62\u0B63\u0B82\u0BBE-\u0BC2\u0BC6-\u0BC8\u0BCA-\u0BCD\u0BD7\u0C00-\u0C04\u0C3E-\u0C44\u0C46-\u0C48\u0C4A-\u0C4D\u0C55\u0C56\u0C62\u0C63\u0C81-\u0C83\u0CBC\u0CBE-\u0CC4\u0CC6-\u0CC8\u0CCA-\u0CCD\u0CD5\u0CD6\u0CE2\u0CE3\u0D00-\u0D03\u0D3B\u0D3C\u0D3E-\u0D44\u0D46-\u0D48\u0D4A-\u0D4D\u0D57\u0D62\u0D63\u0D82\u0D83\u0DCA\u0DCF-\u0DD4\u0DD6\u0DD8-\u0DDF\u0DF2\u0DF3\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0EB1\u0EB4-\u0EB9\u0EBB\u0EBC\u0EC8-\u0ECD\u0F18\u0F19\u0F35\u0F37\u0F39\u0F3E\u0F3F\u0F71-\u0F84\u0F86\u0F87\u0F8D-\u0F97\u0F99-\u0FBC\u0FC6\u102B-\u103E\u1056-\u1059\u105E-\u1060\u1062-\u1064\u1067-\u106D\u1071-\u1074\u1082-\u108D\u108F\u109A-\u109D\u135D-\u135F\u1712-\u1714\u1732-\u1734\u1752\u1753\u1772\u1773\u17B4-\u17D3\u17DD\u180B-\u180D\u1885\u1886\u18A9\u1920-\u192B\u1930-\u193B\u1A17-\u1A1B\u1A55-\u1A5E\u1A60-\u1A7C\u1A7F\u1AB0-\u1ABE\u1B00-\u1B04\u1B34-\u1B44\u1B6B-\u1B73\u1B80-\u1B82\u1BA1-\u1BAD\u1BE6-\u1BF3\u1C24-\u1C37\u1CD0-\u1CD2\u1CD4-\u1CE8\u1CED\u1CF2-\u1CF4\u1CF7-\u1CF9\u1DC0-\u1DF9\u1DFB-\u1DFF\u20D0-\u20F0\u2CEF-\u2CF1\u2D7F\u2DE0-\u2DFF\u302A-\u302F\u3099\u309A\uA66F-\uA672\uA674-\uA67D\uA69E\uA69F\uA6F0\uA6F1\uA802\uA806\uA80B\uA823-\uA827\uA880\uA881\uA8B4-\uA8C5\uA8E0-\uA8F1\uA8FF\uA926-\uA92D\uA947-\uA953\uA980-\uA983\uA9B3-\uA9C0\uA9E5\uAA29-\uAA36\uAA43\uAA4C\uAA4D\uAA7B-\uAA7D\uAAB0\uAAB2-\uAAB4\uAAB7\uAAB8\uAABE\uAABF\uAAC1\uAAEB-\uAAEF\uAAF5\uAAF6\uABE3-\uABEA\uABEC\uABED\uFB1E\uFE00-\uFE0F\uFE20-\uFE2F]/g, "").replace(NON_DECOMPOSABLE_RE, (ch) => NON_DECOMPOSABLE_MAP[ch]) : (str) => str;
+	var BitapSearch = class {
+		constructor(pattern, { location = Config.location, threshold = Config.threshold, distance = Config.distance, includeMatches = Config.includeMatches, findAllMatches = Config.findAllMatches, minMatchCharLength = Config.minMatchCharLength, isCaseSensitive = Config.isCaseSensitive, ignoreDiacritics = Config.ignoreDiacritics, ignoreLocation = Config.ignoreLocation } = {}) {
+			this.options = {
+				location,
+				threshold,
+				distance,
+				includeMatches,
+				findAllMatches,
+				minMatchCharLength,
+				isCaseSensitive,
+				ignoreDiacritics,
+				ignoreLocation
+			};
+			pattern = isCaseSensitive ? pattern : pattern.toLowerCase();
+			pattern = ignoreDiacritics ? stripDiacritics(pattern) : pattern;
+			this.pattern = pattern;
+			this.chunks = [];
+			if (!this.pattern.length) return;
+			const addChunk = (pattern, startIndex) => {
+				this.chunks.push({
+					pattern,
+					alphabet: createPatternAlphabet(pattern),
+					startIndex
+				});
+			};
+			const len = this.pattern.length;
+			if (len > 32) {
+				let i = 0;
+				const remainder = len % 32;
+				const end = len - remainder;
+				while (i < end) {
+					addChunk(this.pattern.substr(i, 32), i);
+					i += 32;
+				}
+				if (remainder) {
+					const startIndex = len - 32;
+					addChunk(this.pattern.substr(startIndex), startIndex);
+				}
+			} else addChunk(this.pattern, 0);
+		}
+		searchIn(text) {
+			const { isCaseSensitive, ignoreDiacritics, includeMatches } = this.options;
+			text = isCaseSensitive ? text : text.toLowerCase();
+			text = ignoreDiacritics ? stripDiacritics(text) : text;
+			if (this.pattern === text) {
+				if (text.length < this.options.minMatchCharLength) return {
+					isMatch: false,
+					score: 1
+				};
+				const result = {
+					isMatch: true,
+					score: 0
+				};
+				if (includeMatches) result.indices = [[0, text.length - 1]];
+				return result;
+			}
+			const { location, distance, threshold, findAllMatches, minMatchCharLength, ignoreLocation } = this.options;
+			const allIndices = [];
+			let totalScore = 0;
+			let hasMatches = false;
+			this.chunks.forEach(({ pattern, alphabet, startIndex }) => {
+				const { isMatch, score, indices } = search(text, pattern, alphabet, {
+					location: location + startIndex,
+					distance,
+					threshold,
+					findAllMatches,
+					minMatchCharLength,
+					includeMatches,
+					ignoreLocation
+				});
+				if (isMatch) hasMatches = true;
+				totalScore += score;
+				if (isMatch && indices) allIndices.push(...indices);
+			});
+			const result = {
+				isMatch: hasMatches,
+				score: hasMatches ? totalScore / this.chunks.length : 1
+			};
+			if (hasMatches && includeMatches) result.indices = mergeIndices(allIndices);
+			return result;
+		}
+	};
+	var MULTI_MATCH_TYPES = new Set(["fuzzy", "include"]);
+	function isInverse(type) {
+		return type.startsWith("inverse");
+	}
+	var matchers = [
+		{
+			type: "exact",
+			multiRegex: /^="(.*)"$/,
+			singleRegex: /^=(.*)$/,
+			create: (pattern) => ({
+				type: "exact",
+				search(text) {
+					const isMatch = text === pattern;
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [0, pattern.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "include",
+			multiRegex: /^'"(.*)"$/,
+			singleRegex: /^'(.*)$/,
+			create: (pattern) => ({
+				type: "include",
+				search(text) {
+					let location = 0;
+					let index;
+					const indices = [];
+					const patternLen = pattern.length;
+					while ((index = text.indexOf(pattern, location)) > -1) {
+						location = index + patternLen;
+						indices.push([index, location - 1]);
+					}
+					const isMatch = !!indices.length;
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices
+					};
+				}
+			})
+		},
+		{
+			type: "prefix-exact",
+			multiRegex: /^\^"(.*)"$/,
+			singleRegex: /^\^(.*)$/,
+			create: (pattern) => ({
+				type: "prefix-exact",
+				search(text) {
+					const isMatch = text.startsWith(pattern);
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [0, pattern.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "inverse-prefix-exact",
+			multiRegex: /^!\^"(.*)"$/,
+			singleRegex: /^!\^(.*)$/,
+			create: (pattern) => ({
+				type: "inverse-prefix-exact",
+				search(text) {
+					const isMatch = !text.startsWith(pattern);
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [0, text.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "inverse-suffix-exact",
+			multiRegex: /^!"(.*)"\$$/,
+			singleRegex: /^!(.*)\$$/,
+			create: (pattern) => ({
+				type: "inverse-suffix-exact",
+				search(text) {
+					const isMatch = !text.endsWith(pattern);
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [0, text.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "suffix-exact",
+			multiRegex: /^"(.*)"\$$/,
+			singleRegex: /^(.*)\$$/,
+			create: (pattern) => ({
+				type: "suffix-exact",
+				search(text) {
+					const isMatch = text.endsWith(pattern);
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [text.length - pattern.length, text.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "inverse-exact",
+			multiRegex: /^!"(.*)"$/,
+			singleRegex: /^!(.*)$/,
+			create: (pattern) => ({
+				type: "inverse-exact",
+				search(text) {
+					const isMatch = text.indexOf(pattern) === -1;
+					return {
+						isMatch,
+						score: isMatch ? 0 : 1,
+						indices: [0, text.length - 1]
+					};
+				}
+			})
+		},
+		{
+			type: "fuzzy",
+			multiRegex: /^"(.*)"$/,
+			singleRegex: /^(.*)$/,
+			create: (pattern, options = {}) => {
+				const bitap = new BitapSearch(pattern, {
+					location: options.location ?? Config.location,
+					threshold: options.threshold ?? Config.threshold,
+					distance: options.distance ?? Config.distance,
+					includeMatches: options.includeMatches ?? Config.includeMatches,
+					findAllMatches: options.findAllMatches ?? Config.findAllMatches,
+					minMatchCharLength: options.minMatchCharLength ?? Config.minMatchCharLength,
+					isCaseSensitive: options.isCaseSensitive ?? Config.isCaseSensitive,
+					ignoreDiacritics: options.ignoreDiacritics ?? Config.ignoreDiacritics,
+					ignoreLocation: options.ignoreLocation ?? Config.ignoreLocation
+				});
+				return {
+					type: "fuzzy",
+					search(text) {
+						return bitap.searchIn(text);
+					}
+				};
+			}
+		}
+	];
+	var matchersLen = matchers.length;
+	var ESCAPED_PIPE = "\0";
+	var OR_TOKEN = "|";
+	function tokenize(pattern) {
+		const tokens = [];
+		const len = pattern.length;
+		let i = 0;
+		while (i < len) {
+			while (i < len && pattern[i] === " ") i++;
+			if (i >= len) break;
+			let j = i;
+			while (j < len && pattern[j] !== " " && pattern[j] !== "\"") j++;
+			if (j < len && pattern[j] === "\"") {
+				j++;
+				while (j < len) {
+					if (pattern[j] === "\"") {
+						const next = j + 1;
+						if (next >= len || pattern[next] === " ") {
+							j++;
+							break;
+						}
+						if (pattern[next] === "$" && (next + 1 >= len || pattern[next + 1] === " ")) {
+							j += 2;
+							break;
+						}
+					}
+					j++;
+				}
+				tokens.push(pattern.substring(i, j));
+				i = j;
+			} else {
+				while (j < len && pattern[j] !== " ") j++;
+				tokens.push(pattern.substring(i, j));
+				i = j;
+			}
+		}
+		return tokens;
+	}
+	function getMatch(pattern, exp) {
+		const matches = pattern.match(exp);
+		return matches ? matches[1] : null;
+	}
+	function parseQuery(pattern, options = {}) {
+		return pattern.replace(/\\\|/g, ESCAPED_PIPE).split(OR_TOKEN).map((item) => {
+			const query = tokenize(item.replace(/\u0000/g, "|").trim()).filter((item) => item && !!item.trim());
+			const results = [];
+			for (let i = 0, len = query.length; i < len; i += 1) {
+				const queryItem = query[i];
+				let found = false;
+				let idx = -1;
+				while (!found && ++idx < matchersLen) {
+					const def = matchers[idx];
+					const token = getMatch(queryItem, def.multiRegex);
+					if (token) {
+						results.push(def.create(token, options));
+						found = true;
+					}
+				}
+				if (found) continue;
+				idx = -1;
+				while (++idx < matchersLen) {
+					const def = matchers[idx];
+					const token = getMatch(queryItem, def.singleRegex);
+					if (token) {
+						results.push(def.create(token, options));
+						break;
+					}
+				}
+			}
+			return results;
+		});
+	}
+	var ExtendedSearch = class {
+		constructor(pattern, { isCaseSensitive = Config.isCaseSensitive, ignoreDiacritics = Config.ignoreDiacritics, includeMatches = Config.includeMatches, minMatchCharLength = Config.minMatchCharLength, ignoreLocation = Config.ignoreLocation, findAllMatches = Config.findAllMatches, location = Config.location, threshold = Config.threshold, distance = Config.distance } = {}) {
+			this.query = null;
+			this.options = {
+				isCaseSensitive,
+				ignoreDiacritics,
+				includeMatches,
+				minMatchCharLength,
+				findAllMatches,
+				ignoreLocation,
+				location,
+				threshold,
+				distance
+			};
+			pattern = isCaseSensitive ? pattern : pattern.toLowerCase();
+			pattern = ignoreDiacritics ? stripDiacritics(pattern) : pattern;
+			this.pattern = pattern;
+			this.query = parseQuery(this.pattern, this.options);
+		}
+		static condition(_, options) {
+			return options.useExtendedSearch;
+		}
+		searchIn(text) {
+			const query = this.query;
+			if (!query) return {
+				isMatch: false,
+				score: 1
+			};
+			const { includeMatches, isCaseSensitive, ignoreDiacritics } = this.options;
+			text = isCaseSensitive ? text : text.toLowerCase();
+			text = ignoreDiacritics ? stripDiacritics(text) : text;
+			let numMatches = 0;
+			const allIndices = [];
+			let totalScore = 0;
+			let hasInverse = false;
+			for (let i = 0, qLen = query.length; i < qLen; i += 1) {
+				const searchers = query[i];
+				allIndices.length = 0;
+				numMatches = 0;
+				hasInverse = false;
+				for (let j = 0, pLen = searchers.length; j < pLen; j += 1) {
+					const matcher = searchers[j];
+					const { isMatch, indices, score } = matcher.search(text);
+					if (isMatch) {
+						numMatches += 1;
+						totalScore += score;
+						if (isInverse(matcher.type)) hasInverse = true;
+						if (includeMatches) if (MULTI_MATCH_TYPES.has(matcher.type)) allIndices.push(...indices);
+						else allIndices.push(indices);
+					} else {
+						totalScore = 0;
+						numMatches = 0;
+						allIndices.length = 0;
+						hasInverse = false;
+						break;
+					}
+				}
+				if (numMatches) {
+					const result = {
+						isMatch: true,
+						score: totalScore / numMatches
+					};
+					if (hasInverse) result.hasInverse = true;
+					if (includeMatches) result.indices = mergeIndices(allIndices);
+					return result;
+				}
+			}
+			return {
+				isMatch: false,
+				score: 1
+			};
+		}
+	};
+	var registeredSearchers = [];
+	function register(...args) {
+		registeredSearchers.push(...args);
+	}
+	function createSearcher(pattern, options) {
+		for (let i = 0, len = registeredSearchers.length; i < len; i += 1) {
+			const searcherClass = registeredSearchers[i];
+			if (searcherClass.condition(pattern, options)) return new searcherClass(pattern, options);
+		}
+		return new BitapSearch(pattern, options);
+	}
+	var LogicalOperator = {
+		AND: "$and",
+		OR: "$or"
+	};
+	var KeyType = {
+		PATH: "$path",
+		PATTERN: "$val"
+	};
+	var isExpression = (query) => !!(query[LogicalOperator.AND] || query[LogicalOperator.OR]);
+	var isPath = (query) => !!query[KeyType.PATH];
+	var isLeaf = (query) => !isArray(query) && isObject(query) && !isExpression(query);
+	var convertToExplicit = (query) => ({ [LogicalOperator.AND]: Object.keys(query).map((key) => ({ [key]: query[key] })) });
+	function parse(query, options, { auto = true } = {}) {
+		const next = (query) => {
+			if (isString(query)) {
+				const obj = {
+					keyId: null,
+					pattern: query
+				};
+				if (auto) obj.searcher = createSearcher(query, options);
+				return obj;
+			}
+			const keys = Object.keys(query);
+			const isQueryPath = isPath(query);
+			if (!isQueryPath && keys.length > 1 && !isExpression(query)) return next(convertToExplicit(query));
+			if (isLeaf(query)) {
+				const key = isQueryPath ? query[KeyType.PATH] : keys[0];
+				const pattern = isQueryPath ? query[KeyType.PATTERN] : query[key];
+				if (!isString(pattern)) throw new Error(LOGICAL_SEARCH_INVALID_QUERY_FOR_KEY(key));
+				const obj = {
+					keyId: createKeyId(key),
+					pattern
+				};
+				if (auto) obj.searcher = createSearcher(pattern, options);
+				return obj;
+			}
+			const node = {
+				children: [],
+				operator: keys[0]
+			};
+			keys.forEach((key) => {
+				const value = query[key];
+				if (isArray(value)) value.forEach((item) => {
+					node.children.push(next(item));
+				});
+			});
+			return node;
+		};
+		if (!isExpression(query)) query = convertToExplicit(query);
+		return next(query);
+	}
+	function computeScoreSingle(matches, { ignoreFieldNorm = Config.ignoreFieldNorm }) {
+		let totalScore = 1;
+		matches.forEach(({ key, norm, score }) => {
+			const weight = key ? key.weight : null;
+			totalScore *= Math.pow(score === 0 && weight ? Number.EPSILON : score, (weight || 1) * (ignoreFieldNorm ? 1 : norm));
+		});
+		return totalScore;
+	}
+	function computeScore(results, { ignoreFieldNorm = Config.ignoreFieldNorm }) {
+		results.forEach((result) => {
+			result.score = computeScoreSingle(result.matches, { ignoreFieldNorm });
+		});
+	}
+	var MaxHeap = class {
+		constructor(limit, comparator) {
+			this.limit = limit;
+			this.heap = [];
+			this.comparator = comparator;
+		}
+		get size() {
+			return this.heap.length;
+		}
+		insert(item) {
+			if (this.size < this.limit) {
+				this.heap.push(item);
+				this._bubbleUp(this.size - 1);
+			} else if (this.comparator(item, this.heap[0]) < 0) {
+				this.heap[0] = item;
+				this._sinkDown(0);
+			}
+		}
+		extractSorted() {
+			return this.heap.sort(this.comparator);
+		}
+		_bubbleUp(i) {
+			const heap = this.heap;
+			while (i > 0) {
+				const parent = i - 1 >> 1;
+				if (this.comparator(heap[i], heap[parent]) <= 0) break;
+				const tmp = heap[i];
+				heap[i] = heap[parent];
+				heap[parent] = tmp;
+				i = parent;
+			}
+		}
+		_sinkDown(i) {
+			const heap = this.heap;
+			const len = heap.length;
+			let largest = i;
+			do {
+				i = largest;
+				const left = 2 * i + 1;
+				const right = 2 * i + 2;
+				if (left < len && this.comparator(heap[left], heap[largest]) > 0) largest = left;
+				if (right < len && this.comparator(heap[right], heap[largest]) > 0) largest = right;
+				if (largest !== i) {
+					const tmp = heap[i];
+					heap[i] = heap[largest];
+					heap[largest] = tmp;
+				}
+			} while (largest !== i);
+		}
+	};
+	function formatMatches(result) {
+		const matches = [];
+		result.matches.forEach((match) => {
+			if (!isDefined(match.indices) || !match.indices.length) return;
+			const obj = {
+				indices: match.indices,
+				value: match.value
+			};
+			if (match.key) obj.key = match.key.id;
+			if (match.idx > -1) obj.refIndex = match.idx;
+			matches.push(obj);
+		});
+		return matches;
+	}
+	function format(results, docs, { includeMatches = Config.includeMatches, includeScore = Config.includeScore } = {}) {
+		return results.map((result) => {
+			const { idx } = result;
+			const data = {
+				item: docs[idx],
+				refIndex: idx
+			};
+			if (includeMatches) data.matches = formatMatches(result);
+			if (includeScore) data.score = result.score;
+			return data;
+		});
+	}
+	var DEFAULT_TOKEN = /[\p{L}\p{M}\p{N}_]+/gu;
+	var warned = new WeakSet();
+	function warnNonGlobal(regex) {
+		if (!warned.has(regex)) {
+			warned.add(regex);
+			console.warn(`[Fuse] tokenize regex ${regex} lacks the global flag; only the first match per text will be returned. Add the 'g' flag.`);
+		}
+	}
+	function resolveTokenize(tokenize) {
+		if (typeof tokenize === "function") {
+			let validated = false;
+			return (text) => {
+				const result = tokenize(text);
+				if (!validated) {
+					validated = true;
+					if (!Array.isArray(result) || result.some((t) => typeof t !== "string")) throw new Error(`[Fuse] tokenize function must return string[]; received ${Array.isArray(result) ? "array containing non-strings" : typeof result}.`);
+				}
+				return result;
+			};
+		}
+		if (tokenize instanceof RegExp) {
+			if (!tokenize.global) warnNonGlobal(tokenize);
+			return (text) => text.match(tokenize) || [];
+		}
+		return (text) => text.match(DEFAULT_TOKEN) || [];
+	}
+	function createAnalyzer({ isCaseSensitive = false, ignoreDiacritics = false, tokenize } = {}) {
+		const tokenizeFn = resolveTokenize(tokenize);
+		return { tokenize(text) {
+			if (!isCaseSensitive) text = text.toLowerCase();
+			if (ignoreDiacritics) text = stripDiacritics(text);
+			return tokenizeFn(text);
+		} };
+	}
+	var TokenSearch = class {
+		static condition(_, options) {
+			return options.useTokenSearch;
+		}
+		constructor(pattern, options) {
+			this.options = options;
+			this.analyzer = createAnalyzer({
+				isCaseSensitive: options.isCaseSensitive,
+				ignoreDiacritics: options.ignoreDiacritics,
+				tokenize: options.tokenize
+			});
+			const queryTerms = this.analyzer.tokenize(pattern);
+			const { df, fieldCount } = options._invertedIndex;
+			this.termSearchers = [];
+			this.idfWeights = [];
+			for (const term of queryTerms) {
+				this.termSearchers.push(new BitapSearch(term, {
+					location: options.location,
+					threshold: options.threshold,
+					distance: options.distance,
+					includeMatches: options.includeMatches,
+					findAllMatches: options.findAllMatches,
+					minMatchCharLength: options.minMatchCharLength,
+					isCaseSensitive: options.isCaseSensitive,
+					ignoreDiacritics: options.ignoreDiacritics,
+					ignoreLocation: true
+				}));
+				const docFreq = df.get(term) || 0;
+				const idf = Math.log(1 + (fieldCount - docFreq + .5) / (docFreq + .5));
+				this.idfWeights.push(idf);
+			}
+			this.combineAll = options.tokenMatch === "all";
+			this.numTerms = this.termSearchers.length;
+			this.useMask = this.numTerms <= 31;
+		}
+		searchIn(text) {
+			if (!this.termSearchers.length) return {
+				isMatch: false,
+				score: 1
+			};
+			const allIndices = [];
+			let weightedScore = 0;
+			let maxPossibleScore = 0;
+			let matchedCount = 0;
+			let matchedMask = 0;
+			const matchedTerms = this.combineAll && !this.useMask ? new Set() : null;
+			for (let i = 0; i < this.termSearchers.length; i++) {
+				const result = this.termSearchers[i].searchIn(text);
+				const idf = this.idfWeights[i];
+				maxPossibleScore += idf;
+				if (result.isMatch) {
+					matchedCount++;
+					weightedScore += idf * (1 - result.score);
+					if (result.indices) allIndices.push(...result.indices);
+					if (this.combineAll) if (this.useMask) matchedMask |= 1 << i;
+					else matchedTerms.add(i);
+				}
+			}
+			if (matchedCount === 0) return {
+				isMatch: false,
+				score: 1
+			};
+			const normalized = maxPossibleScore > 0 ? 1 - weightedScore / maxPossibleScore : 0;
+			const searchResult = {
+				isMatch: true,
+				score: Math.max(.001, normalized)
+			};
+			if (this.options.includeMatches && allIndices.length) searchResult.indices = mergeIndices(allIndices);
+			if (this.combineAll) {
+				if (this.useMask) searchResult.matchedMask = matchedMask;
+				else searchResult.matchedTerms = matchedTerms;
+				searchResult.termCount = this.numTerms;
+			}
+			return searchResult;
+		}
+	};
+	function addField(index, text, docIdx, analyzer) {
+		const tokens = analyzer.tokenize(text);
+		if (!tokens.length) return;
+		index.fieldCount++;
+		index.docFieldCount.set(docIdx, (index.docFieldCount.get(docIdx) || 0) + 1);
+		const distinctTerms = new Set(tokens);
+		let perDocTerms = index.docTermFieldHits.get(docIdx);
+		if (!perDocTerms) {
+			perDocTerms = new Map();
+			index.docTermFieldHits.set(docIdx, perDocTerms);
+		}
+		for (const term of distinctTerms) {
+			perDocTerms.set(term, (perDocTerms.get(term) || 0) + 1);
+			index.df.set(term, (index.df.get(term) || 0) + 1);
+		}
+	}
+	function ingestRecord(index, record, keyCount, analyzer) {
+		const { i: docIdx, v, $: fields } = record;
+		if (v !== void 0) {
+			addField(index, v, docIdx, analyzer);
+			return;
+		}
+		if (!fields) return;
+		for (let keyIdx = 0; keyIdx < keyCount; keyIdx++) {
+			const value = fields[keyIdx];
+			if (!value) continue;
+			if (Array.isArray(value)) for (const sub of value) addField(index, sub.v, docIdx, analyzer);
+			else addField(index, value.v, docIdx, analyzer);
+		}
+	}
+	function buildInvertedIndex(records, keyCount, analyzer) {
+		const index = {
+			fieldCount: 0,
+			df: new Map(),
+			docFieldCount: new Map(),
+			docTermFieldHits: new Map()
+		};
+		for (const record of records) ingestRecord(index, record, keyCount, analyzer);
+		return index;
+	}
+	function addToInvertedIndex(index, record, keyCount, analyzer) {
+		ingestRecord(index, record, keyCount, analyzer);
+	}
+	function removeFromInvertedIndex(index, docIdx) {
+		const fieldCount = index.docFieldCount.get(docIdx);
+		if (fieldCount === void 0) return;
+		index.fieldCount -= fieldCount;
+		index.docFieldCount.delete(docIdx);
+		const perDocTerms = index.docTermFieldHits.get(docIdx);
+		if (!perDocTerms) return;
+		for (const [term, hits] of perDocTerms) {
+			const next = (index.df.get(term) || 0) - hits;
+			if (next <= 0) index.df.delete(term);
+			else index.df.set(term, next);
+		}
+		index.docTermFieldHits.delete(docIdx);
+	}
+	function removeAndShiftInvertedIndex(index, removedIndices) {
+		if (removedIndices.length === 0) return;
+		const sorted = Array.from(new Set(removedIndices)).sort((a, b) => a - b);
+		for (const idx of sorted) removeFromInvertedIndex(index, idx);
+		const shift = (oldIdx) => {
+			let lo = 0;
+			let hi = sorted.length;
+			while (lo < hi) {
+				const mid = lo + hi >>> 1;
+				if (sorted[mid] < oldIdx) lo = mid + 1;
+				else hi = mid;
+			}
+			return oldIdx - lo;
+		};
+		const firstRemoved = sorted[0];
+		const shiftedDocFieldCount = new Map();
+		for (const [oldKey, count] of index.docFieldCount) shiftedDocFieldCount.set(oldKey > firstRemoved ? shift(oldKey) : oldKey, count);
+		index.docFieldCount = shiftedDocFieldCount;
+		const shiftedDocTermFieldHits = new Map();
+		for (const [oldKey, terms] of index.docTermFieldHits) shiftedDocTermFieldHits.set(oldKey > firstRemoved ? shift(oldKey) : oldKey, terms);
+		index.docTermFieldHits = shiftedDocTermFieldHits;
+	}
+	var Fuse = class {
+		constructor(docs, options, index) {
+			this.options = {
+				...Config,
+				...options
+			};
+			if (this.options.useExtendedSearch && false);
+			if (this.options.useTokenSearch && false);
+			this._keyStore = new KeyStore(this.options.keys);
+			this._docs = docs;
+			this._myIndex = null;
+			this._invertedIndex = null;
+			this.setCollection(docs, index);
+			this._lastQuery = null;
+			this._lastSearcher = null;
+		}
+		_getSearcher(query) {
+			if (this._lastQuery === query) return this._lastSearcher;
+			const searcher = createSearcher(query, this._invertedIndex ? {
+				...this.options,
+				_invertedIndex: this._invertedIndex
+			} : this.options);
+			this._lastQuery = query;
+			this._lastSearcher = searcher;
+			return searcher;
+		}
+		setCollection(docs, index) {
+			this._docs = docs;
+			if (index && !(index instanceof FuseIndex)) throw new Error(INCORRECT_INDEX_TYPE);
+			this._myIndex = index || createIndex(this.options.keys, this._docs, {
+				getFn: this.options.getFn,
+				fieldNormWeight: this.options.fieldNormWeight
+			});
+			if (this.options.useTokenSearch) {
+				const analyzer = createAnalyzer({
+					isCaseSensitive: this.options.isCaseSensitive,
+					ignoreDiacritics: this.options.ignoreDiacritics,
+					tokenize: this.options.tokenize
+				});
+				this._invertedIndex = buildInvertedIndex(this._myIndex.records, this._myIndex.keys.length, analyzer);
+			}
+			this._invalidateSearcherCache();
+		}
+		add(doc) {
+			if (!isDefined(doc)) return;
+			this._docs.push(doc);
+			const record = this._myIndex.add(doc, this._docs.length - 1);
+			if (this._invertedIndex && record) {
+				const analyzer = createAnalyzer({
+					isCaseSensitive: this.options.isCaseSensitive,
+					ignoreDiacritics: this.options.ignoreDiacritics,
+					tokenize: this.options.tokenize
+				});
+				addToInvertedIndex(this._invertedIndex, record, this._myIndex.keys.length, analyzer);
+			}
+			this._invalidateSearcherCache();
+		}
+		remove(predicate = () => false) {
+			const results = [];
+			const indicesToRemove = [];
+			for (let i = 0, len = this._docs.length; i < len; i += 1) if (predicate(this._docs[i], i)) {
+				results.push(this._docs[i]);
+				indicesToRemove.push(i);
+			}
+			if (indicesToRemove.length) {
+				if (this._invertedIndex) removeAndShiftInvertedIndex(this._invertedIndex, indicesToRemove);
+				const toRemove = new Set(indicesToRemove);
+				this._docs = this._docs.filter((_, i) => !toRemove.has(i));
+				this._myIndex.removeAll(indicesToRemove);
+				this._invalidateSearcherCache();
+			}
+			return results;
+		}
+		removeAt(idx) {
+			if (!Number.isInteger(idx) || idx < 0 || idx >= this._docs.length) throw new Error(INVALID_DOC_INDEX);
+			if (this._invertedIndex) removeAndShiftInvertedIndex(this._invertedIndex, [idx]);
+			const doc = this._docs.splice(idx, 1)[0];
+			this._myIndex.removeAt(idx);
+			this._invalidateSearcherCache();
+			return doc;
+		}
+		_invalidateSearcherCache() {
+			this._lastQuery = null;
+			this._lastSearcher = null;
+		}
+		getIndex() {
+			return this._myIndex;
+		}
+		_normalizedKeys() {
+			return this._myIndex.keys.map((key) => this._keyStore.get(key.id) || key);
+		}
+		search(query, options) {
+			const { limit = -1 } = options || {};
+			const { includeMatches, includeScore, shouldSort, sortFn, ignoreFieldNorm } = this.options;
+			if (isString(query) && !query.trim()) {
+				let docs = this._docs.map((item, idx) => ({
+					item,
+					refIndex: idx
+				}));
+				if (isNumber(limit) && limit > -1) docs = docs.slice(0, limit);
+				return docs;
+			}
+			const useHeap = shouldSort && isNumber(limit) && limit > 0 && isString(query);
+			const comparator = sortFn;
+			const stable = (a, b) => comparator(a, b) || a.idx - b.idx;
+			let results;
+			if (useHeap) {
+				const heap = new MaxHeap(limit, stable);
+				if (isString(this._docs[0])) this._searchStringList(query, {
+					heap,
+					ignoreFieldNorm
+				});
+				else this._searchObjectList(query, {
+					heap,
+					ignoreFieldNorm
+				});
+				results = heap.extractSorted();
+			} else {
+				results = isString(query) ? isString(this._docs[0]) ? this._searchStringList(query) : this._searchObjectList(query) : this._searchLogical(query);
+				computeScore(results, { ignoreFieldNorm });
+				if (shouldSort) results.sort(isString(query) ? stable : comparator);
+				if (isNumber(limit) && limit > -1) results = results.slice(0, limit);
+			}
+			return format(results, this._docs, {
+				includeMatches,
+				includeScore
+			});
+		}
+		_searchStringList(query, { heap, ignoreFieldNorm } = {}) {
+			const searcher = this._getSearcher(query);
+			const requireAllTokens = this.options.useTokenSearch && this.options.tokenMatch === "all";
+			const { records } = this._myIndex;
+			const results = heap ? null : [];
+			records.forEach(({ v: text, i: idx, n: norm }) => {
+				if (!isDefined(text)) return;
+				const searchResult = searcher.searchIn(text);
+				if (searchResult.isMatch) {
+					const match = {
+						score: searchResult.score,
+						value: text,
+						norm,
+						indices: searchResult.indices
+					};
+					if (requireAllTokens) {
+						match.matchedMask = searchResult.matchedMask;
+						match.matchedTerms = searchResult.matchedTerms;
+						match.termCount = searchResult.termCount;
+					}
+					const matches = [match];
+					if (!requireAllTokens || this._coversAllTokens(matches)) {
+						const result = {
+							item: text,
+							idx,
+							matches
+						};
+						if (heap) {
+							result.score = computeScoreSingle(result.matches, { ignoreFieldNorm });
+							heap.insert(result);
+						} else results.push(result);
+					}
+				}
+			});
+			return results;
+		}
+		_searchLogical(query) {
+			const expression = parse(query, this.options);
+			const keys = this._normalizedKeys();
+			const evaluate = (node, item, idx) => {
+				if (!("children" in node)) {
+					const { keyId, searcher } = node;
+					let matches;
+					if (keyId === null) {
+						matches = [];
+						keys.forEach((key, keyIndex) => {
+							matches.push(...this._findMatches({
+								key,
+								value: item[keyIndex],
+								searcher
+							}));
+						});
+					} else matches = this._findMatches({
+						key: this._keyStore.get(keyId),
+						value: this._myIndex.getValueForItemAtKeyId(item, keyId),
+						searcher
+					});
+					if (matches && matches.length) return [{
+						idx,
+						item,
+						matches
+					}];
+					return [];
+				}
+				const { children, operator } = node;
+				const res = [];
+				for (let i = 0, len = children.length; i < len; i += 1) {
+					const child = children[i];
+					const result = evaluate(child, item, idx);
+					if (result.length) res.push(...result);
+					else if (operator === LogicalOperator.AND) return [];
+				}
+				return res;
+			};
+			const records = this._myIndex.records;
+			const resultMap = new Map();
+			const results = [];
+			records.forEach(({ $: item, i: idx }) => {
+				if (isDefined(item)) {
+					const expResults = evaluate(expression, item, idx);
+					if (expResults.length) {
+						if (!resultMap.has(idx)) {
+							resultMap.set(idx, {
+								idx,
+								item,
+								matches: []
+							});
+							results.push(resultMap.get(idx));
+						}
+						expResults.forEach(({ matches }) => {
+							resultMap.get(idx).matches.push(...matches);
+						});
+					}
+				}
+			});
+			return results;
+		}
+		_searchObjectList(query, { heap, ignoreFieldNorm } = {}) {
+			const searcher = this._getSearcher(query);
+			const requireAllTokens = this.options.useTokenSearch && this.options.tokenMatch === "all";
+			const { records } = this._myIndex;
+			const keys = this._normalizedKeys();
+			const results = heap ? null : [];
+			records.forEach(({ $: item, i: idx }) => {
+				if (!isDefined(item)) return;
+				const matches = [];
+				let anyKeyFailed = false;
+				let hasInverse = false;
+				keys.forEach((key, keyIndex) => {
+					const keyMatches = this._findMatches({
+						key,
+						value: item[keyIndex],
+						searcher
+					});
+					if (keyMatches.length) {
+						matches.push(...keyMatches);
+						if (keyMatches[0].hasInverse) hasInverse = true;
+					} else anyKeyFailed = true;
+				});
+				if (hasInverse && anyKeyFailed) return;
+				if (matches.length && (!requireAllTokens || this._coversAllTokens(matches))) {
+					const result = {
+						idx,
+						item,
+						matches
+					};
+					if (heap) {
+						result.score = computeScoreSingle(result.matches, { ignoreFieldNorm });
+						heap.insert(result);
+					} else results.push(result);
+				}
+			});
+			return results;
+		}
+		_findMatches({ key, value, searcher }) {
+			if (!isDefined(value)) return [];
+			const matches = [];
+			if (isArray(value)) value.forEach(({ v: text, i: idx, n: norm }) => {
+				if (!isDefined(text)) return;
+				const searchResult = searcher.searchIn(text);
+				if (searchResult.isMatch) {
+					const match = {
+						score: searchResult.score,
+						key,
+						value: text,
+						idx,
+						norm,
+						indices: searchResult.indices,
+						hasInverse: searchResult.hasInverse
+					};
+					if (searchResult.termCount !== void 0) {
+						match.matchedMask = searchResult.matchedMask;
+						match.matchedTerms = searchResult.matchedTerms;
+						match.termCount = searchResult.termCount;
+					}
+					matches.push(match);
+				}
+			});
+			else {
+				const { v: text, n: norm } = value;
+				const searchResult = searcher.searchIn(text);
+				if (searchResult.isMatch) {
+					const match = {
+						score: searchResult.score,
+						key,
+						value: text,
+						norm,
+						indices: searchResult.indices,
+						hasInverse: searchResult.hasInverse
+					};
+					if (searchResult.termCount !== void 0) {
+						match.matchedMask = searchResult.matchedMask;
+						match.matchedTerms = searchResult.matchedTerms;
+						match.termCount = searchResult.termCount;
+					}
+					matches.push(match);
+				}
+			}
+			return matches;
+		}
+		_coversAllTokens(matches) {
+			const termCount = matches.length ? matches[0].termCount : void 0;
+			if (termCount === void 0) return true;
+			if (termCount <= 31) {
+				let coverage = 0;
+				for (let i = 0; i < matches.length; i++) coverage |= matches[i].matchedMask || 0;
+				return coverage === 2 ** termCount - 1;
+			}
+			const coverage = new Set();
+			for (let i = 0; i < matches.length; i++) {
+				const terms = matches[i].matchedTerms;
+				if (terms) for (const t of terms) coverage.add(t);
+			}
+			return coverage.size === termCount;
+		}
+	};
+	Fuse.version = "7.5.0";
+	Fuse.createIndex = createIndex;
+	Fuse.parseIndex = parseIndex;
+	Fuse.config = Config;
+	Fuse.match = function(pattern, text, options) {
+		if (options && options.useTokenSearch) throw new Error(FUSE_MATCH_TOKEN_SEARCH_UNSUPPORTED);
+		return createSearcher(pattern, {
+			...Config,
+			...options
+		}).searchIn(text);
+	};
+	Fuse.parseQuery = parse;
+	register(ExtendedSearch);
+	register(TokenSearch);
+	Fuse.use = function(...plugins) {
+		plugins.forEach((plugin) => register(plugin));
+	};
+	var entry_default = Fuse;
+	var normalizeLanguageSearch = (value) => String(value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+	var languageAliasCache = new Map();
+	var languageDisplayNames;
+	function getLanguageAliases(code) {
+		if (languageAliasCache.has(code)) return languageAliasCache.get(code);
+		if (!Object.prototype.hasOwnProperty.call(googleTranslateLanguages, code)) return [];
+		if (!languageDisplayNames) {
+			languageDisplayNames = [];
+			if (typeof Intl.DisplayNames === "function") for (const locale of Object.keys(googleTranslateLanguages)) try {
+				if (Intl.DisplayNames.supportedLocalesOf([locale]).length) languageDisplayNames.push(new Intl.DisplayNames([locale], {
+					type: "language",
+					fallback: "none"
+				}));
+			} catch {}
+		}
+		const names = new Set([googleTranslateLanguages[code]]);
+		for (const displayNames of languageDisplayNames) try {
+			const name = displayNames.of(code);
+			if (name) names.add(name);
+		} catch {}
+		const aliases = [...names];
+		languageAliasCache.set(code, aliases);
+		return aliases;
+	}
+	function filterLanguageOptions(options, search) {
+		const query = String(search || "").trim();
+		if (!query) return options;
+		const normalizedQuery = normalizeLanguageSearch(query);
+		if (normalizedQuery.length <= 3) {
+			const matchingCode = options.filter((option) => normalizeLanguageSearch(option.code) === normalizedQuery);
+			if (matchingCode.length) return matchingCode;
+		}
+		const direct = [], aliasMatches = [], rest = [];
+		for (const option of options) if (normalizeLanguageSearch(option.name).includes(normalizedQuery) || normalizeLanguageSearch(option.code).includes(normalizedQuery)) direct.push(option);
+		else if (getLanguageAliases(option.code).some((name) => normalizeLanguageSearch(name).includes(normalizedQuery))) aliasMatches.push(option);
+		else rest.push(option);
+		if (normalizedQuery.length < 3) return [...direct, ...aliasMatches];
+		const fuzzy = new entry_default(rest.map((option) => ({
+			option,
+			names: [option.name, ...getLanguageAliases(option.code)]
+		})), {
+			keys: ["names"],
+			threshold: .3,
+			ignoreLocation: true,
+			ignoreDiacritics: true,
+			minMatchCharLength: 3
+		});
+		return [
+			...direct,
+			...aliasMatches,
+			...fuzzy.search(query).map((result) => result.item.option)
+		];
+	}
 	function createLanguagePanels({ windowRef, documentRef, root, fullscreenSourceLangSelect, fullscreenTargetLangSelect, fullscreenSourceLangCurrent, fullscreenTargetLangCurrent, fullscreenSourceLangSearch, fullscreenTargetLangSearch, fullscreenSourceLangGrid, fullscreenTargetLangGrid, fullscreenSourceLangPanel, fullscreenTargetLangPanel, fullscreenSourceLangTrigger, fullscreenTargetLangTrigger, getDefaultTargetLanguage, getLanguageLabel, getNavigatorPlaceholder, getPanelThemeStyles, applyLanguageGridSelection, updateLanguageGridCurrentLabel, onFullscreenLanguageSelection, eventPathContains, createChangeEvent }) {
 		const inlineLanguagePanels = [];
 		function applyLanguagePanelContainerTheme(panelEl, searchEl) {
@@ -2288,15 +5018,9 @@ SOFTWARE.
 				name: option.textContent || getLanguageLabel(option.value)
 			}));
 		}
-		function languageGridOptionMatchesQuery(option, query) {
-			if (!query) return true;
-			const name = String(option.name || "").toLowerCase();
-			const code = String(option.code || "").toLowerCase();
-			return name.includes(query) || code.includes(query);
-		}
 		function buildLanguageGridButton(option, current, style) {
 			const active = option.code === current;
-			return `<button data-code="${option.code}" style="
+			return `<button data-code="${escapeHtml(option.code)}" style="
                 padding:6px 8px;
                 text-align:left;
                 border-radius:8px;
@@ -2308,13 +5032,13 @@ SOFTWARE.
                 cursor:pointer;
                 font-size:12px;
                 transition:background 0.15s ease, border 0.15s ease;
-            ">${option.name}</button>`;
+            ">${escapeHtml(option.name)}</button>`;
 		}
 		function bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
 			gridEl.querySelectorAll("button").forEach((btn) => {
 				btn.addEventListener("click", () => {
 					const code = btn.getAttribute("data-code");
-					if (!code || !selectEl.querySelector(`option[value="${code}"]`)) return;
+					if (!code || !Array.from(selectEl.options).some((option) => option.value === code)) return;
 					applyLanguageGridSelection(code, selectEl);
 					updateLanguageGridCurrentLabel(currentLabelEl, code);
 					renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
@@ -2329,7 +5053,7 @@ SOFTWARE.
 			applyLanguagePanelContainerTheme(panelEl, searchEl);
 			const query = (searchEl && searchEl.value || "").toLowerCase();
 			const current = getLanguageGridCurrentValue(selectEl);
-			setStyledHtml(gridEl, getLanguageGridOptions(selectEl, customOptions).filter((option) => languageGridOptionMatchesQuery(option, query)).map((option) => buildLanguageGridButton(option, current, style)).join(""));
+			setStyledHtml(gridEl, filterLanguageOptions(getLanguageGridOptions(selectEl, customOptions), query).map((option) => buildLanguageGridButton(option, current, style)).join(""));
 			bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
 			updateLanguageGridCurrentLabel(currentLabelEl, current);
 		}
@@ -2447,7 +5171,7 @@ SOFTWARE.
             z-index: 2147483646;
         `);
 			setStyledHtml(panel, `
-            <input class="inlineLangSearch" placeholder="${placeholder}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
+            <input class="inlineLangSearch" placeholder="${escapeHtml(placeholder)}" style="width:100%; max-width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color:#fff; font-size:13px; outline:none;" />
             <div class="inlineLangGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; max-height:190px; overflow-y:auto; padding-top:8px;"></div>
         `);
 			panel.classList.add("utst-inline-lang-panel");
@@ -2581,7 +5305,7 @@ SOFTWARE.
 		}
 		function getThemeLabelMarkup(themeValue) {
 			const normalized = normalizePanelTheme(themeValue);
-			return `<span class="utst-theme-swatch" style="${getThemeSwatchStyle(normalized)}"></span><span>${getThemeDisplayLabel(normalized)}</span>`;
+			return `<span class="utst-theme-swatch" style="${getThemeSwatchStyle(normalized)}"></span><span>${escapeHtml(getThemeDisplayLabel(normalized))}</span>`;
 		}
 		function getIconDefaultStrokeColor() {
 			if (currentPanelTheme === "light") return "#4a5568";
@@ -2823,6 +5547,1055 @@ SOFTWARE.
 			setButtonIconStroke
 		};
 	}
+	function formatDictionaryHeading(title, language) {
+		return `${title}${language === "fr" ? " :" : ["zh", "ja"].includes(language) ? "：" : ":"}`;
+	}
+	var dictionarySideAlwaysLabels = {
+		en: "Always open the dictionary",
+		fr: "Toujours ouvrir le dictionnaire",
+		es: "Abrir siempre el diccionario",
+		de: "Wörterbuch immer öffnen",
+		it: "Apri sempre il dizionario",
+		pt: "Sempre abrir o dicionário",
+		ru: "Всегда открывать словарь",
+		zh: "始终打开词典",
+		ja: "辞書を常に開く",
+		ar: "فتح القاموس دائمًا",
+		hi: "शब्दकोश हमेशा खोलें",
+		ko: "사전을 항상 열기",
+		tr: "Sözlüğü her zaman aç",
+		nl: "Woordenboek altijd openen",
+		pl: "Zawsze otwieraj słownik",
+		id: "Selalu buka kamus",
+		vi: "Luôn mở từ điển",
+		uk: "Завжди відкривати словник",
+		he: "פתיחת המילון תמיד"
+	};
+	var dictionaryExtraMessages = {
+		ru: [
+			"Словарь",
+			"Поиск…",
+			"Для этого слова статья не найдена.",
+			"Словарь недоступен. Попробуйте ещё раз.",
+			"Синонимы",
+			"Антонимы",
+			"Прослушать произношение",
+			"Викисловарь"
+		],
+		ar: [
+			"القاموس",
+			"جارٍ البحث…",
+			"لم يُعثر على مدخل لهذه الكلمة.",
+			"القاموس غير متاح. حاول مرة أخرى.",
+			"المرادفات",
+			"الأضداد",
+			"استمع إلى النطق",
+			"ويكاموس"
+		],
+		hi: [
+			"शब्दकोश",
+			"खोज रहे हैं…",
+			"इस शब्द के लिए कोई प्रविष्टि नहीं मिली।",
+			"शब्दकोश उपलब्ध नहीं है। फिर से प्रयास करें।",
+			"पर्यायवाची",
+			"विलोम",
+			"उच्चारण सुनें",
+			"विक्षनरी"
+		],
+		ko: [
+			"사전",
+			"검색 중…",
+			"이 단어의 항목을 찾을 수 없습니다.",
+			"사전을 사용할 수 없습니다. 다시 시도하세요.",
+			"동의어",
+			"반의어",
+			"발음 듣기",
+			"위키낱말사전"
+		],
+		tr: [
+			"Sözlük",
+			"Aranıyor…",
+			"Bu kelime için madde bulunamadı.",
+			"Sözlük kullanılamıyor. Tekrar deneyin.",
+			"Eş anlamlılar",
+			"Zıt anlamlılar",
+			"Telaffuzu dinle",
+			"Vikisözlük"
+		],
+		pl: [
+			"Słownik",
+			"Wyszukiwanie…",
+			"Nie znaleziono hasła dla tego słowa.",
+			"Słownik jest niedostępny. Spróbuj ponownie.",
+			"Synonimy",
+			"Antonimy",
+			"Posłuchaj wymowy",
+			"Wikisłownik"
+		],
+		id: [
+			"Kamus",
+			"Mencari…",
+			"Entri untuk kata ini tidak ditemukan.",
+			"Kamus tidak tersedia. Coba lagi.",
+			"Sinonim",
+			"Antonim",
+			"Dengarkan pelafalan",
+			"Wikikamus"
+		],
+		vi: [
+			"Từ điển",
+			"Đang tìm…",
+			"Không tìm thấy mục cho từ này.",
+			"Từ điển không khả dụng. Vui lòng thử lại.",
+			"Từ đồng nghĩa",
+			"Từ trái nghĩa",
+			"Nghe phát âm",
+			"Wiktionary"
+		],
+		uk: [
+			"Словник",
+			"Пошук…",
+			"Статтю для цього слова не знайдено.",
+			"Словник недоступний. Спробуйте ще раз.",
+			"Синоніми",
+			"Антоніми",
+			"Прослухати вимову",
+			"Вікісловник"
+		],
+		he: [
+			"מילון",
+			"מחפש…",
+			"לא נמצאה רשומה למילה זו.",
+			"המילון אינו זמין. יש לנסות שוב.",
+			"מילים נרדפות",
+			"מילים מנוגדות",
+			"השמעת ההגייה",
+			"ויקימילון"
+		]
+	};
+	var dictionaryExtraControls = {
+		en: [
+			"Always expand the translation popup",
+			"Expand popup",
+			"Collapse popup",
+			"Open dictionary",
+			"Close dictionary",
+			"Machine translation"
+		],
+		fr: [
+			"Toujours agrandir la bulle de traduction",
+			"Agrandir la bulle",
+			"Réduire la bulle",
+			"Ouvrir le dictionnaire",
+			"Fermer le dictionnaire",
+			"Traduction automatique"
+		],
+		es: [
+			"Ampliar siempre la ventana de traducción",
+			"Ampliar ventana",
+			"Reducir ventana",
+			"Abrir diccionario",
+			"Cerrar diccionario",
+			"Traducción automática"
+		],
+		de: [
+			"Übersetzungsfenster immer vergrößern",
+			"Fenster vergrößern",
+			"Fenster verkleinern",
+			"Wörterbuch öffnen",
+			"Wörterbuch schließen",
+			"Maschinelle Übersetzung"
+		],
+		it: [
+			"Espandi sempre la finestra di traduzione",
+			"Espandi finestra",
+			"Riduci finestra",
+			"Apri dizionario",
+			"Chiudi dizionario",
+			"Traduzione automatica"
+		],
+		pt: [
+			"Sempre expandir a janela de tradução",
+			"Expandir janela",
+			"Reduzir janela",
+			"Abrir dicionário",
+			"Fechar dicionário",
+			"Tradução automática"
+		],
+		ru: [
+			"Всегда увеличивать окно перевода",
+			"Увеличить окно",
+			"Уменьшить окно",
+			"Открыть словарь",
+			"Закрыть словарь",
+			"Машинный перевод"
+		],
+		zh: [
+			"始终展开翻译弹窗",
+			"展开弹窗",
+			"收起弹窗",
+			"打开词典",
+			"关闭词典",
+			"机器翻译"
+		],
+		ja: [
+			"翻訳ポップアップを常に拡大",
+			"ポップアップを拡大",
+			"ポップアップを縮小",
+			"辞書を開く",
+			"辞書を閉じる",
+			"機械翻訳"
+		],
+		ar: [
+			"تكبير نافذة الترجمة دائمًا",
+			"تكبير النافذة",
+			"تصغير النافذة",
+			"فتح القاموس",
+			"إغلاق القاموس",
+			"ترجمة آلية"
+		],
+		hi: [
+			"अनुवाद पॉपअप हमेशा बड़ा करें",
+			"पॉपअप बड़ा करें",
+			"पॉपअप छोटा करें",
+			"शब्दकोश खोलें",
+			"शब्दकोश बंद करें",
+			"मशीनी अनुवाद"
+		],
+		ko: [
+			"번역 팝업 항상 확장",
+			"팝업 확장",
+			"팝업 축소",
+			"사전 열기",
+			"사전 닫기",
+			"기계 번역"
+		],
+		tr: [
+			"Çeviri penceresini her zaman genişlet",
+			"Pencereyi genişlet",
+			"Pencereyi daralt",
+			"Sözlüğü aç",
+			"Sözlüğü kapat",
+			"Makine çevirisi"
+		],
+		nl: [
+			"Vertaalvenster altijd vergroten",
+			"Venster vergroten",
+			"Venster verkleinen",
+			"Woordenboek openen",
+			"Woordenboek sluiten",
+			"Automatische vertaling"
+		],
+		pl: [
+			"Zawsze powiększaj okno tłumaczenia",
+			"Powiększ okno",
+			"Zmniejsz okno",
+			"Otwórz słownik",
+			"Zamknij słownik",
+			"Tłumaczenie maszynowe"
+		],
+		id: [
+			"Selalu perbesar jendela terjemahan",
+			"Perbesar jendela",
+			"Perkecil jendela",
+			"Buka kamus",
+			"Tutup kamus",
+			"Terjemahan mesin"
+		],
+		vi: [
+			"Luôn mở rộng cửa sổ dịch",
+			"Mở rộng cửa sổ",
+			"Thu nhỏ cửa sổ",
+			"Mở từ điển",
+			"Đóng từ điển",
+			"Bản dịch máy"
+		],
+		uk: [
+			"Завжди розгортати вікно перекладу",
+			"Розгорнути вікно",
+			"Згорнути вікно",
+			"Відкрити словник",
+			"Закрити словник",
+			"Машинний переклад"
+		],
+		he: [
+			"הרחב תמיד את חלונית התרגום",
+			"הרחב חלונית",
+			"כווץ חלונית",
+			"פתיחת המילון",
+			"סגירת המילון",
+			"תרגום מכונה"
+		]
+	};
+	var dictionaryMessages = {
+		en: [
+			"Dictionary",
+			"Searching…",
+			"No entry found for this word.",
+			"Dictionary unavailable. Try again.",
+			"Synonyms",
+			"Antonyms",
+			"Play pronunciation",
+			"Wiktionary"
+		],
+		fr: [
+			"Dictionnaire",
+			"Recherche…",
+			"Aucune entrée trouvée pour ce mot.",
+			"Dictionnaire indisponible. Réessayez.",
+			"Synonymes",
+			"Antonymes",
+			"Écouter la prononciation",
+			"Wiktionnaire"
+		],
+		es: [
+			"Diccionario",
+			"Buscando…",
+			"No se encontró ninguna entrada.",
+			"Diccionario no disponible. Inténtalo de nuevo.",
+			"Sinónimos",
+			"Antónimos",
+			"Escuchar pronunciación",
+			"Wikcionario"
+		],
+		de: [
+			"Wörterbuch",
+			"Suche…",
+			"Kein Eintrag gefunden.",
+			"Wörterbuch nicht verfügbar. Erneut versuchen.",
+			"Synonyme",
+			"Antonyme",
+			"Aussprache anhören",
+			"Wiktionary"
+		],
+		it: [
+			"Dizionario",
+			"Ricerca…",
+			"Nessuna voce trovata.",
+			"Dizionario non disponibile. Riprova.",
+			"Sinonimi",
+			"Contrari",
+			"Ascolta la pronuncia",
+			"Wikizionario"
+		],
+		pt: [
+			"Dicionário",
+			"Pesquisando…",
+			"Nenhuma entrada encontrada.",
+			"Dicionário indisponível. Tente novamente.",
+			"Sinônimos",
+			"Antônimos",
+			"Ouvir pronúncia",
+			"Wikcionário"
+		],
+		nl: [
+			"Woordenboek",
+			"Zoeken…",
+			"Geen woord gevonden.",
+			"Woordenboek niet beschikbaar. Probeer opnieuw.",
+			"Synoniemen",
+			"Antoniemen",
+			"Uitspraak beluisteren",
+			"WikiWoordenboek"
+		],
+		ja: [
+			"辞書",
+			"検索中…",
+			"項目が見つかりません。",
+			"辞書を利用できません。もう一度お試しください。",
+			"類義語",
+			"対義語",
+			"発音を聞く",
+			"ウィクショナリー"
+		],
+		zh: [
+			"词典",
+			"搜索中…",
+			"未找到词条。",
+			"词典不可用，请重试。",
+			"同义词",
+			"反义词",
+			"听发音",
+			"维基词典"
+		],
+		...dictionaryExtraMessages
+	};
+	var dictionaryVisibilityLabels = {
+		en: ["Show in translation popup", "Show in translation panel"],
+		fr: ["Afficher dans la bulle de traduction", "Afficher dans le panneau"],
+		es: ["Mostrar en la ventana de traducción", "Mostrar en el panel"],
+		de: ["Im Übersetzungsfenster anzeigen", "Im Seitenbereich anzeigen"],
+		it: ["Mostra nella finestra di traduzione", "Mostra nel pannello"],
+		pt: ["Mostrar na janela de tradução", "Mostrar no painel"],
+		nl: ["Tonen in het vertaalvenster", "Tonen in het paneel"],
+		ja: ["翻訳ポップアップに表示", "パネルに表示"],
+		zh: ["在翻译弹窗中显示", "在面板中显示"],
+		ru: ["Показывать во всплывающем окне", "Показывать в панели"],
+		ar: ["إظهار في نافذة الترجمة", "إظهار في اللوحة"],
+		hi: ["अनुवाद पॉपअप में दिखाएँ", "पैनल में दिखाएँ"],
+		ko: ["번역 팝업에 표시", "패널에 표시"],
+		tr: ["Çeviri penceresinde göster", "Panelde göster"],
+		pl: ["Pokaż w oknie tłumaczenia", "Pokaż w panelu"],
+		id: ["Tampilkan di jendela terjemahan", "Tampilkan di panel"],
+		vi: ["Hiện trong cửa sổ dịch", "Hiện trong bảng"],
+		uk: ["Показувати у вікні перекладу", "Показувати на панелі"],
+		he: ["הצגה בחלונית התרגום", "הצגה בלוח"]
+	};
+	var dictionarySideLabels = {
+		en: "Show dictionary to the right of the popup",
+		fr: "Afficher le dictionnaire à droite de la bulle",
+		es: "Mostrar el diccionario a la derecha",
+		de: "Wörterbuch rechts vom Fenster anzeigen",
+		it: "Mostra il dizionario a destra",
+		pt: "Mostrar o dicionário à direita",
+		nl: "Woordenboek rechts tonen",
+		ja: "辞書をポップアップの右側に表示",
+		zh: "在弹窗右侧显示词典",
+		ru: "Показывать словарь справа",
+		ar: "إظهار القاموس على يمين النافذة",
+		hi: "शब्दकोश पॉपअप के दाईं ओर दिखाएँ",
+		ko: "팝업 오른쪽에 사전 표시",
+		tr: "Sözlüğü pencerenin sağında göster",
+		pl: "Pokaż słownik po prawej stronie okna",
+		id: "Tampilkan kamus di kanan jendela",
+		vi: "Hiện từ điển bên phải cửa sổ",
+		uk: "Показувати словник праворуч від вікна",
+		he: "הצגת המילון מימין לחלונית"
+	};
+	function isDictionaryWord(text) {
+		return typeof text === "string" && text.length <= 80 && /^[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*$/u.test(text);
+	}
+	function lookupDictionary(word, request = userscriptApi.xmlHttpRequest) {
+		if (!isDictionaryWord(word)) return Promise.reject(new Error("Invalid word"));
+		return new Promise((resolve, reject) => {
+			try {
+				request({
+					method: "GET",
+					anonymous: true,
+					timeout: 1e4,
+					url: `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+					onload(response) {
+						if (response.status === 404) {
+							resolve([]);
+							return;
+						}
+						if (response.status < 200 || response.status >= 300) {
+							reject(new Error("Dictionary unavailable"));
+							return;
+						}
+						try {
+							const entries = JSON.parse(response.responseText);
+							if (!Array.isArray(entries)) throw new Error("Invalid response");
+							resolve(entries);
+						} catch (error) {
+							reject(error);
+						}
+					},
+					onerror: () => reject(new Error("Network error")),
+					ontimeout: () => reject(new Error("Timeout")),
+					onabort: () => reject(new Error("Cancelled"))
+				});
+			} catch (error) {
+				reject(error);
+			}
+		});
+	}
+	function extractInflectionLemma(html, word) {
+		if (typeof html !== "string" || !/class="[^"]*\bform-of-definition\b/.test(html)) return null;
+		const link = html.match(/class="[^"]*\bform-of-definition-link\b[^"]*"[\s\S]*?<a\b[^>]*\bhref="\/wiki\/([^"#?]+)(?:#[^"]*)?"/i);
+		if (!link) return null;
+		try {
+			const lemma = decodeURIComponent(link[1]).replace(/_/g, " ");
+			return isDictionaryWord(lemma) && lemma.toLocaleLowerCase() !== word.toLocaleLowerCase() ? lemma : null;
+		} catch {
+			return null;
+		}
+	}
+	function parseWiktionary(data, word, language, stripHtml) {
+		const base = (language || "").split("-")[0].toLowerCase();
+		const key = data[base] ? base : !base || base === "auto" ? data.en ? "en" : Object.keys(data).length === 1 ? Object.keys(data)[0] : "" : "";
+		if (!key || !Array.isArray(data[key])) return [];
+		return [{
+			word,
+			sourceLanguage: key,
+			source: "wiktionary",
+			meanings: data[key].slice(0, 4).map((meaning) => ({
+				partOfSpeech: meaning.partOfSpeech || "",
+				definitions: (meaning.definitions || []).slice(0, 3).map((item) => ({
+					lemma: extractInflectionLemma(item.definition, word),
+					definition: stripHtml(item.definition || ""),
+					example: stripHtml(item.parsedExamples?.[0]?.example || item.examples?.[0] || "")
+				}))
+			}))
+		}];
+	}
+	function lookupWiktionary(word, language, stripHtml, request = userscriptApi.xmlHttpRequest) {
+		if (!isDictionaryWord(word)) return Promise.reject(new Error("Invalid word"));
+		return new Promise((resolve, reject) => {
+			try {
+				request({
+					method: "GET",
+					anonymous: true,
+					timeout: 1e4,
+					url: `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`,
+					onload(response) {
+						if (response.status === 404) {
+							resolve([]);
+							return;
+						}
+						if (response.status < 200 || response.status >= 300) {
+							reject(new Error("Dictionary unavailable"));
+							return;
+						}
+						try {
+							resolve(parseWiktionary(JSON.parse(response.responseText), word, language, stripHtml));
+						} catch (error) {
+							reject(error);
+						}
+					},
+					onerror: () => reject(new Error("Network error")),
+					ontimeout: () => reject(new Error("Timeout")),
+					onabort: () => reject(new Error("Cancelled"))
+				});
+			} catch (error) {
+				reject(error);
+			}
+		});
+	}
+	var WIKTAPI_EDITIONS = new Set([
+		"cs",
+		"de",
+		"el",
+		"en",
+		"es",
+		"fr",
+		"id",
+		"it",
+		"ja",
+		"ko",
+		"ku",
+		"ms",
+		"nl",
+		"pl",
+		"pt",
+		"ru",
+		"th",
+		"tr",
+		"vi",
+		"zh"
+	]);
+	function parseWiktApi(data, word, source, edition) {
+		if (!Array.isArray(data?.definitions)) throw new Error("Invalid dictionary response");
+		const meanings = data.definitions.slice(0, 4).map((entry) => ({
+			partOfSpeech: entry.pos || "",
+			definitions: (entry.senses || []).slice(0, 3).map((sense) => ({
+				definition: (sense.glosses || []).filter((value) => typeof value === "string").join("; "),
+				example: sense.examples?.[0]?.text || "",
+				exampleOffsets: sense.examples?.[0]?.bold_text_offsets || [],
+				exampleReference: typeof sense.examples?.[0]?.ref === "string" ? sense.examples[0].ref : "",
+				isInflection: Array.isArray(sense.tags) && sense.tags.includes("form-of")
+			})).filter((item) => item.definition)
+		})).filter((meaning) => meaning.definitions.length);
+		return meanings.length ? [{
+			word,
+			sourceLanguage: source,
+			definitionLanguage: edition,
+			source: "wiktapi",
+			meanings
+		}] : [];
+	}
+	function wiktApiRequest(url, request) {
+		return new Promise((resolve, reject) => {
+			try {
+				request({
+					method: "GET",
+					anonymous: true,
+					timeout: 1e4,
+					url,
+					onload(response) {
+						if (response.status === 404) {
+							resolve(null);
+							return;
+						}
+						if (response.status < 200 || response.status >= 300) {
+							reject(new Error("Dictionary unavailable"));
+							return;
+						}
+						try {
+							resolve(JSON.parse(response.responseText));
+						} catch (error) {
+							reject(error);
+						}
+					},
+					onerror: () => reject(new Error("Network error")),
+					ontimeout: () => reject(new Error("Timeout")),
+					onabort: () => reject(new Error("Cancelled"))
+				});
+			} catch (error) {
+				reject(error);
+			}
+		});
+	}
+	async function lookupWiktApi(word, source, edition, request = userscriptApi.xmlHttpRequest) {
+		const lang = String(source || "").split("-")[0].toLowerCase();
+		const dictEdition = String(edition || "").split("-")[0].toLowerCase();
+		if (!isDictionaryWord(word) || !/^[a-z]{2,3}$/.test(lang) || !WIKTAPI_EDITIONS.has(dictEdition)) return [];
+		const base = `https://api.wiktapi.dev/v1/${dictEdition}/word/${encodeURIComponent(word)}`;
+		const data = await wiktApiRequest(`${base}/definitions?lang=${encodeURIComponent(lang)}`, request);
+		if (!data) return [];
+		const entries = parseWiktApi(data, word, lang, dictEdition);
+		if (entries.some((entry) => entry.meanings.some((meaning) => meaning.definitions.some((item) => item.isInflection)))) try {
+			const lemmas = ((await wiktApiRequest(`${base}?lang=${encodeURIComponent(lang)}`, request))?.entries || []).flatMap((entry) => entry.senses || []).filter((sense) => sense.tags?.includes("form-of") && (sense.glosses || []).some((gloss) => /^(?:plural|singular|inflection|inflected|form|pluriel|féminin|masculin|forme)\b/i.test(gloss))).flatMap((sense) => (sense.form_of || []).map((item) => item.word)).filter((lemma) => isDictionaryWord(lemma) && lemma.toLocaleLowerCase() !== word.toLocaleLowerCase());
+			if (lemmas.length) entries[0].meanings[0].definitions[0].lemma = lemmas[0];
+		} catch {}
+		return entries;
+	}
+	function exampleSegments(text, word, offsets = []) {
+		const chars = Array.from(text);
+		const ranges = Array.isArray(offsets) ? offsets.filter((range) => Array.isArray(range) && Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 0 && range[1] > range[0] && range[1] <= chars.length).sort((a, b) => a[0] - b[0]) : [];
+		if (!ranges.length && word) {
+			const pattern = new RegExp(`(^|[^\\p{L}\\p{M}])(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=$|[^\\p{L}\\p{M}])`, "giu");
+			for (const match of text.matchAll(pattern)) {
+				const start = Array.from(text.slice(0, match.index + match[1].length)).length;
+				ranges.push([start, start + Array.from(match[2]).length]);
+			}
+		}
+		const segments = [];
+		let cursor = 0;
+		for (const [start, end] of ranges) {
+			if (start < cursor) continue;
+			if (start > cursor) segments.push({
+				text: chars.slice(cursor, start).join(""),
+				bold: false
+			});
+			segments.push({
+				text: chars.slice(start, end).join(""),
+				bold: true
+			});
+			cursor = end;
+		}
+		if (cursor < chars.length) segments.push({
+			text: chars.slice(cursor).join(""),
+			bold: false
+		});
+		return segments;
+	}
+	function normalizeDictionaryWord(word, language = "auto") {
+		const code = String(language || "auto").toLowerCase().split("-")[0];
+		if (![
+			"fr",
+			"it",
+			"ca",
+			"auto"
+		].includes(code)) return word;
+		const prefixes = code === "it" ? /^(?:l|d|all|dall|dell|nell|sull|un)['’]/iu : code === "ca" ? /^(?:l|d|s|n|m|t)['’]/iu : /^(?:l|d|j|m|n|s|t|c|qu|lorsqu|puisqu|jusqu|quoiqu)['’]/iu;
+		return String(word).replace(prefixes, "");
+	}
+	async function lookupFreeDictionary(word, source, request = userscriptApi.xmlHttpRequest) {
+		const lang = String(source || "").split("-")[0].toLowerCase();
+		if (!isDictionaryWord(word) || !/^[a-z]{2,3}$/.test(lang)) return [];
+		const data = await wiktApiRequest(`https://freedictionaryapi.com/api/v1/entries/${encodeURIComponent(lang)}/${encodeURIComponent(word)}`, request);
+		if (!data) return [];
+		if (!Array.isArray(data.entries)) throw new Error("Invalid dictionary response");
+		return data.entries.slice(0, 3).map((entry) => ({
+			word,
+			sourceLanguage: lang,
+			definitionLanguage: "en",
+			source: "freedictionaryapi",
+			sourceUrl: data.source?.url,
+			license: data.source?.license,
+			phonetic: entry.pronunciations?.find((item) => item.type === "ipa")?.text,
+			meanings: [{
+				partOfSpeech: entry.partOfSpeech || "",
+				synonyms: entry.synonyms || [],
+				antonyms: entry.antonyms || [],
+				definitions: (entry.senses || []).slice(0, 3).map((sense) => ({
+					definition: sense.definition || "",
+					example: sense.examples?.[0] || "",
+					synonyms: sense.synonyms || [],
+					antonyms: sense.antonyms || []
+				})).filter((item) => item.definition)
+			}]
+		})).filter((entry) => entry.meanings[0].definitions.length);
+	}
+	function wordAtOffset(text, offset, language = "auto") {
+		if (typeof text !== "string" || !Number.isInteger(offset) || offset < 0 || offset > text.length) return "";
+		for (const match of text.matchAll(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)) {
+			if (offset >= match.index && offset < match.index + match[0].length) return normalizeDictionaryWord(match[0], language);
+			if (offset === text.length && offset === match.index + match[0].length) return normalizeDictionaryWord(match[0], language);
+		}
+		return "";
+	}
+	function dictionaryCandidates(word, source) {
+		let lower;
+		try {
+			lower = word.toLocaleLowerCase(source && source !== "auto" ? source : void 0);
+		} catch {
+			lower = word.toLowerCase();
+		}
+		return lower === word ? [word] : [word, lower];
+	}
+	function dictionaryChecks(candidate, source, target, stripHtml, providers) {
+		const checks = [];
+		const language = source.split("-")[0].toLowerCase();
+		if (source !== "auto" && language !== "en") checks.push(() => (providers.wiktApi || lookupWiktApi)(candidate, source, target));
+		if (language === "en") checks.push(() => (providers.dictionary || lookupDictionary)(candidate));
+		if (source !== "auto") checks.push(() => (providers.freeDictionary || lookupFreeDictionary)(candidate, source));
+		checks.push(() => (providers.wiktionary || lookupWiktionary)(candidate, source, stripHtml));
+		return checks;
+	}
+	async function lookupWithCaseFallback(word, source, target, stripHtml, providers = {}, isCurrent = () => true) {
+		let successful = false;
+		for (const candidate of dictionaryCandidates(word, source)) for (const check of dictionaryChecks(candidate, source, target, stripHtml, providers)) {
+			if (!isCurrent()) return [];
+			try {
+				const entries = await check();
+				successful = true;
+				if (!isCurrent()) return [];
+				if (entries.length) return entries;
+			} catch {}
+		}
+		if (!successful) throw new Error("Dictionary unavailable");
+		return [];
+	}
+	function createDictionaryPanel({ documentRef, container, getLanguage, getSourceLanguage = () => "auto", getTargetLanguage = () => "en", getWordTargetLanguage = getTargetLanguage, translateDictionary, speechApi, speakerId, isEnabled = () => true, onResultsChange = () => {} }) {
+		const area = documentRef.createElement("section");
+		area.className = "utst-dictionary";
+		const title = documentRef.createElement("h3");
+		title.className = "utst-dictionary-title";
+		const results = documentRef.createElement("div");
+		results.className = "utst-dictionary-results";
+		results.setAttribute("aria-live", "polite");
+		area.append(title, results);
+		container.appendChild(area);
+		let generation = 0;
+		let lastWord = "";
+		let lastSource = "";
+		let lastTarget = "";
+		let lastOptions = null;
+		let cancelTranslations = [];
+		function labels() {
+			const [titleText, loading, missing, error, synonyms, antonyms, audio, wiki] = dictionaryMessages[String(getLanguage() || "en").toLowerCase().split("-")[0]] || dictionaryMessages.en;
+			return {
+				title: titleText,
+				loading,
+				missing,
+				error,
+				synonyms,
+				antonyms,
+				audio,
+				wiki
+			};
+		}
+		function refresh() {
+			title.textContent = labels().title;
+			if (lastWord && lastTarget !== getTargetLanguage()) reload();
+		}
+		function clear() {
+			generation++;
+			cancelTranslations.forEach((cancel) => cancel());
+			cancelTranslations = [];
+			lastWord = "";
+			lastOptions = null;
+			const activeSpeaker = speechApi.getSpeechState()?.speakerId;
+			if (activeSpeaker === speakerId || activeSpeaker === `${speakerId}-translated`) speechApi.stopSpeaking();
+			results.replaceChildren();
+			area.classList.add("utst-dictionary-empty");
+			onResultsChange(false);
+		}
+		function line(parent, tag, value, className = "") {
+			const el = documentRef.createElement(tag);
+			el.textContent = value;
+			if (className) el.className = className;
+			parent.appendChild(el);
+			return el;
+		}
+		function addLink(parent, label, href) {
+			const link = line(parent, "a", label);
+			link.href = href;
+			link.target = "_blank";
+			link.rel = "noopener noreferrer";
+		}
+		function makeSpeakerButton(label, className = "") {
+			const button = documentRef.createElement("button");
+			button.type = "button";
+			button.className = `utst-dictionary-play ${className}`.trim();
+			button.setAttribute("aria-label", label);
+			button.title = label;
+			const icon = documentRef.createElementNS("http://www.w3.org/2000/svg", "svg");
+			icon.setAttribute("viewBox", "0 0 24 24");
+			icon.setAttribute("fill", "none");
+			icon.setAttribute("stroke", "currentColor");
+			icon.setAttribute("stroke-width", "1.8");
+			icon.setAttribute("stroke-linecap", "round");
+			icon.setAttribute("stroke-linejoin", "round");
+			icon.setAttribute("aria-hidden", "true");
+			const path = documentRef.createElementNS("http://www.w3.org/2000/svg", "path");
+			path.setAttribute("d", "M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12");
+			icon.appendChild(path);
+			button.appendChild(icon);
+			return button;
+		}
+		function stripHtml(value) {
+			const field = documentRef.createElement("textarea");
+			field.innerHTML = String(value).replace(/<[^>]*>/g, "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+			return field.value.trim();
+		}
+		function translateInto(element, text, source, target, keepOriginal, id, onTranslated = () => {}) {
+			if (!text || !translateDictionary || !target || source.toLowerCase() === target.toLowerCase()) return;
+			const cancel = translateDictionary(text, source, target, (translated, _target, error) => {
+				if (id !== generation || error || !translated?.trim()) return;
+				if (keepOriginal) line(element, "span", translated, "utst-dictionary-example-translation");
+				else element.textContent = translated;
+				onTranslated();
+			});
+			if (typeof cancel === "function") cancelTranslations.push(cancel);
+		}
+		function reload() {
+			if (lastWord) search(lastWord, lastOptions);
+		}
+		function refreshSource() {
+			if (lastWord && !lastOptions && lastSource !== getSourceLanguage()) search(lastWord);
+		}
+		async function lookupLemmaEntries(entries, source, target) {
+			const lemmas = [...new Set(entries.flatMap((entry) => (entry.meanings || []).flatMap((meaning) => (meaning.definitions || []).map((item) => item.lemma).filter(Boolean))))].slice(0, 2);
+			if (!lemmas.length) return entries;
+			const usable = (await Promise.all(lemmas.map(async (lemma) => {
+				const language = entries[0].sourceLanguage || source;
+				if (entries[0].source === "wiktapi") try {
+					const rich = await lookupWiktApi(lemma, language, target);
+					if (rich.length) return rich;
+				} catch {}
+				return lookupWiktionary(lemma, language, stripHtml).catch(() => []);
+			}))).flat().filter((entry) => entry.meanings?.some((meaning) => meaning.definitions?.some((item) => item.definition && !item.lemma)));
+			return [...entries, ...usable];
+		}
+		function trackTranslation(cancel) {
+			if (typeof cancel === "function") cancelTranslations.push(cancel);
+		}
+		function drawExample(element, text, highlight) {
+			element.replaceChildren();
+			for (const segment of exampleSegments(text, highlight)) if (segment.bold) line(element, "strong", segment.text);
+			else element.appendChild(documentRef.createTextNode(segment.text));
+		}
+		function needsTranslation(source, target) {
+			return !!translateDictionary && source !== "auto" && !!target && source.toLowerCase() !== target.toLowerCase();
+		}
+		function renderWordTranslation(header, entry, context) {
+			const wordTarget = context.options?.getWordTargetLanguage?.() || getWordTargetLanguage() || context.target;
+			const wordText = entry.word || context.word;
+			const wordLang = entry.sourceLanguage || context.source;
+			if (!needsTranslation(wordLang, wordTarget)) return;
+			const subtitle = line(header, "span", "", "utst-dictionary-word-translation");
+			trackTranslation(translateDictionary(wordText, wordLang, wordTarget, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				const value = translated.trim();
+				subtitle.appendChild(documentRef.createTextNode(value));
+				const translatedPlay = makeSpeakerButton(`${context.messages.audio}: ${value}`, "utst-dictionary-play-translated");
+				translatedPlay.addEventListener("click", () => speechApi.speak(value, wordTarget, `${speakerId}-translated`));
+				subtitle.appendChild(translatedPlay);
+			}));
+		}
+		function translateExampleWord(entry, context, exampleState) {
+			const wordLang = entry.sourceLanguage || context.source;
+			if (!needsTranslation(wordLang, context.target)) return;
+			trackTranslation(translateDictionary(entry.word || context.word, wordLang, context.target, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				exampleState.word = translated.trim();
+				exampleState.examples.forEach(({ element, text }) => drawExample(element, text, exampleState.word));
+			}));
+		}
+		function renderExample(group, definition, entry, context, exampleState) {
+			const example = line(group, "p", "", "utst-dictionary-example");
+			for (const segment of exampleSegments(definition.example, entry.word || context.word, definition.exampleOffsets)) if (segment.bold) line(example, "strong", segment.text);
+			else example.appendChild(documentRef.createTextNode(segment.text));
+			if (definition.exampleReference) line(group, "cite", definition.exampleReference, "utst-dictionary-example-reference");
+			const exampleLang = entry.sourceLanguage || "en";
+			if (!translateDictionary || !context.target || exampleLang.toLowerCase() === context.target.toLowerCase()) return;
+			trackTranslation(translateDictionary(definition.example, exampleLang, context.target, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				const translatedEl = line(example, "span", "", "utst-dictionary-example-translation");
+				exampleState.examples.push({
+					element: translatedEl,
+					text: translated
+				});
+				drawExample(translatedEl, translated, exampleState.word);
+				context.markTranslated();
+			}));
+		}
+		function renderRelatedWords(group, meaning, messages) {
+			for (const [key, label] of [["synonyms", messages.synonyms], ["antonyms", messages.antonyms]]) {
+				const words = [...new Set([...meaning[key] || [], ...(meaning.definitions || []).flatMap((item) => item[key] || [])])].slice(0, 8);
+				if (words.length) line(group, "p", `${label}: ${words.join(", ")}`, "utst-dictionary-related");
+			}
+		}
+		function renderMeaning(meaning, entry, context, exampleState) {
+			const group = documentRef.createElement("div");
+			group.className = "utst-dictionary-meaning";
+			results.appendChild(group);
+			if (meaning.partOfSpeech) translateInto(line(group, "span", meaning.partOfSpeech, "utst-dictionary-part"), meaning.partOfSpeech, "en", context.target, false, context.id, context.markTranslated);
+			for (const definition of (meaning.definitions || []).slice(0, 3)) {
+				if (definition.definition) translateInto(line(group, "p", definition.definition, "utst-dictionary-definition"), definition.definition, entry.definitionLanguage || "en", context.target, false, context.id, context.markTranslated);
+				if (definition.example) renderExample(group, definition, entry, context, exampleState);
+			}
+			renderRelatedWords(group, meaning, context.messages);
+		}
+		function renderEntry(entry, context) {
+			const header = documentRef.createElement("div");
+			header.className = "utst-dictionary-word";
+			results.appendChild(header);
+			line(header, "strong", entry.word || context.word);
+			if (entry.word && entry.word.toLocaleLowerCase() !== context.word.toLocaleLowerCase()) header.classList.add("utst-dictionary-lemma");
+			const phonetic = entry.phonetic || entry.phonetics?.find((p) => p.text)?.text;
+			if (phonetic) line(header, "span", phonetic, "utst-dictionary-phonetic");
+			renderWordTranslation(header, entry, context);
+			const exampleState = {
+				word: "",
+				examples: []
+			};
+			translateExampleWord(entry, context, exampleState);
+			const play = makeSpeakerButton(context.messages.audio);
+			header.appendChild(play);
+			play.addEventListener("click", () => speechApi.speak(entry.word || context.word, entry.sourceLanguage || (context.source === "auto" ? "en" : context.source), speakerId));
+			for (const meaning of (entry.meanings || []).slice(0, 4)) renderMeaning(meaning, entry, context, exampleState);
+		}
+		function sourceLink(entry, word) {
+			let sourceUrl = `https://${entry.source === "wiktapi" && WIKTAPI_EDITIONS.has(entry.definitionLanguage) ? entry.definitionLanguage : "en"}.wiktionary.org/wiki/${encodeURIComponent(entry.word || word)}`;
+			try {
+				const parsed = new URL(entry.sourceUrl || entry.sourceUrls?.[0]);
+				if (parsed.protocol === "https:" && /^[a-z-]+\.wiktionary\.org$/.test(parsed.hostname) && parsed.pathname.startsWith("/wiki/")) sourceUrl = parsed.href;
+			} catch {}
+			return sourceUrl;
+		}
+		function licenseLink(entry) {
+			let licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
+			try {
+				const parsed = new URL(entry.license?.url);
+				if (parsed.protocol === "https:" && parsed.hostname === "creativecommons.org" && /^\/licenses\/by-sa\/(?:3\.0|4\.0)\/?$/.test(parsed.pathname)) licenseUrl = parsed.href;
+			} catch {}
+			return licenseUrl;
+		}
+		function renderProviderLinks(footer, entries) {
+			if (entries.some((entry) => entry.source === "wiktapi")) addLink(footer, "WiktAPI", "https://wiktapi.dev/");
+			if (entries.some((entry) => entry.source === "freedictionaryapi")) addLink(footer, "FreeDictionaryAPI.com", "https://freedictionaryapi.com/");
+			if (entries.some((entry) => !entry.source)) addLink(footer, "Free Dictionary API", "https://dictionaryapi.dev/");
+		}
+		function renderFooter(entries, context) {
+			const footer = documentRef.createElement("div");
+			footer.className = "utst-dictionary-footer";
+			results.appendChild(footer);
+			renderProviderLinks(footer, entries);
+			const citedSources = new Set();
+			const citedLicenses = new Set();
+			for (const entry of entries) {
+				const sourceUrl = sourceLink(entry, context.word);
+				if (!citedSources.has(sourceUrl)) {
+					citedSources.add(sourceUrl);
+					addLink(footer, `${context.messages.wiki}: ${entry.word || context.word}`, sourceUrl);
+				}
+				const licenseUrl = licenseLink(entry);
+				if (!citedLicenses.has(licenseUrl)) {
+					citedLicenses.add(licenseUrl);
+					addLink(footer, licenseUrl.includes("/3.0") ? "CC BY-SA 3.0" : "CC BY-SA 4.0", licenseUrl);
+				}
+			}
+			if (!entries.length) addLink(footer, context.messages.wiki, `https://en.wiktionary.org/wiki/${encodeURIComponent(context.word)}`);
+			if (entries.length) {
+				context.translationNotice = line(footer, "span", (dictionaryExtraControls[context.target.toLowerCase().split("-")[0]] || dictionaryExtraControls.en)[5]);
+				context.translationNotice.hidden = !context.translatedContent;
+			}
+		}
+		function renderEntries(entries, context) {
+			results.replaceChildren();
+			if (!entries.length) line(results, "p", context.messages.missing, "utst-dictionary-hint");
+			for (const entry of entries.slice(0, 3)) renderEntry(entry, context);
+			renderFooter(entries, context);
+			onResultsChange(entries.some((entry) => (entry.meanings || []).some((meaning) => (meaning.definitions || []).some((item) => item.definition))));
+		}
+		function searchLanguage(options, method, fallback, defaultLanguage) {
+			return options?.[method]?.() || fallback() || defaultLanguage;
+		}
+		function createSearchContext(word, options) {
+			if (!isEnabled()) {
+				clear();
+				return;
+			}
+			const source = searchLanguage(options, "getSourceLanguage", getSourceLanguage, "auto");
+			word = normalizeDictionaryWord(word, source);
+			if (!isDictionaryWord(word)) return;
+			clear();
+			lastWord = word;
+			lastOptions = options;
+			const target = searchLanguage(options, "getTargetLanguage", getTargetLanguage, "en");
+			lastSource = source;
+			lastTarget = target;
+			const context = {
+				word,
+				source,
+				target,
+				options,
+				messages: labels(),
+				id: generation,
+				translatedContent: false,
+				translationNotice: null
+			};
+			context.markTranslated = () => {
+				context.translatedContent = true;
+				if (context.translationNotice) context.translationNotice.hidden = false;
+			};
+			area.classList.remove("utst-dictionary-empty");
+			results.textContent = context.messages.loading;
+			return context;
+		}
+		async function search(word, options = null) {
+			const context = createSearchContext(word, options);
+			if (!context) return;
+			try {
+				const entries = await lookupWithCaseFallback(context.word, context.source, context.target, stripHtml, {}, () => context.id === generation);
+				if (context.id !== generation) return;
+				const completeEntries = await lookupLemmaEntries(entries, context.source, context.target);
+				if (context.id !== generation) return;
+				renderEntries(completeEntries, context);
+			} catch {
+				if (context.id === generation) results.textContent = context.messages.error;
+			}
+		}
+		documentRef.addEventListener("utst-dictionary-visibility-change", () => {
+			area.hidden = !isEnabled();
+			if (area.hidden) clear();
+		});
+		refresh();
+		area.hidden = !isEnabled();
+		area.classList.add("utst-dictionary-empty");
+		return {
+			clear,
+			refresh,
+			search,
+			reload,
+			refreshSource
+		};
+	}
+	function showMobileDictationHelp(editor, language, reason = "unsupported") {
+		const container = editor.closest("#panelSourceSection, #translationTextWrap, .utst-fullscreen-column") || editor.parentElement;
+		if (!container) return;
+		let status = container.querySelector(".utst-mobile-dictation-help");
+		if (!status) {
+			status = editor.ownerDocument.createElement("div");
+			status.className = "utst-mobile-dictation-help";
+			status.setAttribute("role", "status");
+			container.append(status);
+		}
+		const keyboardHelp = keyboardDictationMessages[language] || keyboardDictationMessages.en;
+		const explanation = reason === "unsupported" ? fileMessage(language, "Voice dictation is not supported by this browser") : dictationErrorMessages[language] || dictationErrorMessages.en;
+		status.textContent = `${explanation}. ${keyboardHelp}.`;
+		status.hidden = false;
+		const hide = () => {
+			status.hidden = true;
+			editor.removeEventListener("input", hide);
+		};
+		editor.addEventListener("input", hide, { once: true });
+		editor.focus();
+	}
 	function createPanelController({ windowRef, documentRef, ui, languageApi, translationApi, speechApi, dictationApi, layoutApi, selectionApi, themeApi, runtimeState, setLoaderState, eventPathContains, writeClipboardText, closeOpenMenus = () => {} }) {
 		const { translationBox, sourceLangSelect, targetLangSelect, defaultTranslateLangSelect, translationText, panelSourceText, panelSourceLanguageLabel, panelTargetLanguageLabel, panelSourceCopy, panelSourceSpeak, panelSourceDictate, panelDictate, panelLoadingOverlay, panelLoadingTitle, speakButton, speakControl, speakTooltip, speakTranslated, speakOriginal, copyButton, settingsButton, backButton, closeButton, sourceAutoOption, translatorPanel, settingsPanel, settingsHeader, settingsHeaderTitle } = ui;
 		const { getBrowserLanguage, getErrors, getPanelTexts, getSettingsTitle, getLoaderTitleByMode, getSavedTargetLanguage, ensureSelectValue, resolveSourceSpeechLanguage, resolveSourceDictationLanguage, resolveTargetSpeechLanguage, getLanguageLabel } = languageApi;
@@ -2843,10 +6616,329 @@ SOFTWARE.
 		const savedCaretPositions = new WeakMap();
 		const retry = documentRef.createElement("button");
 		const panelSourceClear = translationBox.querySelector("#panelSourceClear");
+		let dictionaryHasEntries = false;
+		let autoExpandWanted = false;
+		let dictionarySideOpen = loadDictionarySideAlwaysOpen();
+		const dictionary = createDictionaryPanel({
+			documentRef,
+			container: translatorPanel,
+			getLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(),
+			speechApi,
+			speakerId: "panel-dictionary",
+			isEnabled: () => loadDictionaryVisible("popup"),
+			getSourceLanguage: () => sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value,
+			getTargetLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(),
+			getWordTargetLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()),
+			translateDictionary: translationApi.translateDictionary,
+			onResultsChange: handleDictionaryResults
+		});
+		const dictionaryButton = documentRef.createElement("button");
+		dictionaryButton.type = "button";
+		dictionaryButton.className = "utst-dictionary-toggle";
+		dictionaryButton.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z\"/><path d=\"M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6\"/></svg>";
+		panelDictate.before(dictionaryButton);
+		const expandButton = documentRef.createElement("button");
+		expandButton.type = "button";
+		expandButton.className = "utst-popup-expand";
+		expandButton.hidden = true;
+		expandButton.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 10 5 5 5-5\"/></svg>";
+		translationBox.querySelector(".utst-dictionary").appendChild(expandButton);
+		const expandedSetting = documentRef.createElement("label");
+		expandedSetting.className = "utst-toggle-row utst-popup-expanded-setting";
+		const expandedCheckbox = documentRef.createElement("input");
+		expandedCheckbox.type = "checkbox";
+		expandedCheckbox.checked = loadPopupExpanded();
+		const dictionarySettingTitle = documentRef.createElement("div");
+		dictionarySettingTitle.className = "utst-dictionary-setting-title";
+		const expandedLabel = documentRef.createElement("span");
+		expandedSetting.append(expandedCheckbox, expandedLabel);
+		const visibilitySettings = ["popup", "panel"].map((surface) => {
+			const row = documentRef.createElement("label");
+			row.className = "utst-toggle-row utst-dictionary-visibility";
+			const input = documentRef.createElement("input");
+			input.type = "checkbox";
+			input.checked = loadDictionaryVisible(surface);
+			const label = documentRef.createElement("span");
+			row.append(input, label);
+			input.addEventListener("change", () => {
+				saveDictionaryVisible(surface, input.checked);
+				documentRef.dispatchEvent(new windowRef.Event("utst-dictionary-visibility-change"));
+			});
+			return {
+				row,
+				input,
+				label
+			};
+		});
+		const sideSetting = documentRef.createElement("label");
+		sideSetting.className = "utst-toggle-row utst-dictionary-side-setting";
+		const sideCheckbox = documentRef.createElement("input");
+		sideCheckbox.type = "checkbox";
+		sideCheckbox.checked = loadDictionarySide();
+		const sideLabel = documentRef.createElement("span");
+		sideLabel.id = "utstDictionarySideLabel";
+		sideSetting.append(sideCheckbox, sideLabel);
+		const sideAlwaysSetting = documentRef.createElement("label");
+		sideAlwaysSetting.className = "utst-toggle-row utst-dictionary-side-always-setting";
+		const sideAlwaysCheckbox = documentRef.createElement("input");
+		sideAlwaysCheckbox.type = "checkbox";
+		sideAlwaysCheckbox.checked = loadDictionarySideAlwaysOpen();
+		const sideAlwaysLabel = documentRef.createElement("span");
+		sideAlwaysSetting.append(sideAlwaysCheckbox, sideAlwaysLabel);
+		const sideGroup = documentRef.createElement("div");
+		sideGroup.className = "utst-dictionary-side-group";
+		sideGroup.setAttribute("role", "group");
+		sideGroup.setAttribute("aria-labelledby", sideLabel.id);
+		sideGroup.append(sideSetting, sideAlwaysSetting);
+		function syncDictionarySide() {
+			const enabled = loadDictionarySide() && loadDictionaryVisible("popup");
+			sideAlwaysCheckbox.disabled = !enabled;
+			sideAlwaysSetting.classList.toggle("utst-dictionary-side-setting-disabled", !enabled);
+			translationBox.classList.toggle("utst-dictionary-side", enabled && dictionarySideOpen);
+			translationBox.classList.toggle("utst-dictionary-side-closed", enabled && !dictionarySideOpen);
+			translationBox.classList.toggle("utst-dictionary-below", !loadDictionarySide() && loadDictionaryVisible("popup"));
+			dictionaryButton.hidden = !enabled;
+			if (enabled && translationBox.classList.contains("utst-popup-expanded")) setPopupExpanded(false);
+			updateExpandLabels();
+			windowRef.requestAnimationFrame(updateExpandAvailability);
+		}
+		sideCheckbox.addEventListener("change", () => {
+			saveDictionarySide(sideCheckbox.checked);
+			dictionarySideOpen = loadDictionarySideAlwaysOpen();
+			syncDictionarySide();
+		});
+		sideAlwaysCheckbox.addEventListener("change", () => {
+			saveDictionarySideAlwaysOpen(sideAlwaysCheckbox.checked);
+			dictionarySideOpen = sideAlwaysCheckbox.checked;
+			syncDictionarySide();
+		});
+		documentRef.addEventListener("utst-dictionary-visibility-change", syncDictionarySide);
+		syncDictionarySide();
+		settingsPanel.querySelector("#panelTheme").after(dictionarySettingTitle, ...visibilitySettings.map((item) => item.row), sideGroup, expandedSetting);
+		const sectionPicker = documentRef.createElement("div");
+		sectionPicker.className = "utst-settings-section-picker";
+		const sectionTrigger = documentRef.createElement("button");
+		sectionTrigger.type = "button";
+		sectionTrigger.className = "utst-settings-section-trigger";
+		sectionTrigger.setAttribute("aria-haspopup", "menu");
+		sectionTrigger.setAttribute("aria-expanded", "false");
+		sectionTrigger.innerHTML = "<span class=\"utst-settings-section-icon\" aria-hidden=\"true\"></span><span class=\"utst-settings-section-current\"></span><svg class=\"utst-settings-section-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 10 5 5 5-5\"/></svg>";
+		const sectionMenu = documentRef.createElement("div");
+		sectionMenu.className = "utst-settings-section-menu";
+		sectionMenu.setAttribute("role", "menu");
+		sectionMenu.hidden = true;
+		sectionPicker.append(sectionTrigger, sectionMenu);
+		const sections = Array.from(settingsPanel.querySelectorAll(".utst-settings-card"));
+		const sectionHeadings = sections.map((section) => section.querySelector(".utst-settings-section-title"));
+		const sectionIcons = [
+			"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18\"/>",
+			"<path d=\"M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1.7A3.3 3.3 0 0 0 21 11.4 8.6 8.6 0 0 0 12 3Z\"/><circle cx=\"7.8\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14\" cy=\"7.5\" r=\".8\"/><circle cx=\"17\" cy=\"10.5\" r=\".8\"/>",
+			"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M7 9h1M11 9h1M15 9h1M7 12h1M11 12h1M15 12h1M8 15.5h8\"/>",
+			"<path d=\"M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z\"/><path d=\"M8 10h8M8 13h5\"/>",
+			"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>"
+		];
+		const iconMarkup = (index) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sectionIcons[index] || sectionIcons[4]}</svg>`;
+		const sectionItems = sections.map((section, index) => {
+			const item = documentRef.createElement("button");
+			item.type = "button";
+			item.className = "utst-settings-section-item";
+			item.setAttribute("role", "menuitemradio");
+			item.innerHTML = `<span class="utst-settings-section-item-icon">${iconMarkup(index)}</span><span class="utst-settings-section-item-label"></span><svg class="utst-settings-section-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>`;
+			item.addEventListener("click", () => {
+				closeOpenMenus();
+				setSectionMenuOpen(false);
+				settingsPanel.scrollTop += section.getBoundingClientRect().top - settingsPanel.getBoundingClientRect().top - 8;
+				syncSettingsSectionFromScroll();
+				sectionTrigger.focus({ preventScroll: true });
+			});
+			sectionMenu.appendChild(item);
+			return item;
+		});
+		settingsHeader.appendChild(sectionPicker);
+		let currentSection = 0;
+		function setSectionMenuOpen(open) {
+			sectionMenu.hidden = !open;
+			sectionTrigger.setAttribute("aria-expanded", String(open));
+		}
+		function updateCurrentSettingsSection(index) {
+			currentSection = index;
+			const title = sectionHeadings[index]?.textContent.trim() || "";
+			sectionTrigger.querySelector(".utst-settings-section-current").textContent = title;
+			sectionTrigger.querySelector(".utst-settings-section-icon").innerHTML = iconMarkup(index);
+			sectionTrigger.setAttribute("aria-label", `${settingsHeaderTitle.textContent.trim()} : ${title}`);
+			sectionItems.forEach((item, itemIndex) => item.setAttribute("aria-checked", String(itemIndex === index)));
+		}
+		function syncSettingsSectionLabels() {
+			sectionItems.forEach((item, index) => {
+				item.querySelector(".utst-settings-section-item-label").textContent = sectionHeadings[index]?.textContent.trim() || "";
+			});
+			sectionMenu.setAttribute("aria-label", settingsHeaderTitle.textContent.trim());
+			updateCurrentSettingsSection(currentSection);
+		}
+		function syncSettingsSectionFromScroll() {
+			if (settingsPanel.parentElement !== translationBox || settingsPanel.style.display === "none") return;
+			const panelTop = settingsPanel.getBoundingClientRect().top;
+			let current = 0;
+			sections.forEach((section, index) => {
+				if (section.getBoundingClientRect().top <= panelTop + 28) current = index;
+			});
+			if (settingsPanel.scrollTop > 0 && settingsPanel.scrollTop + settingsPanel.clientHeight >= settingsPanel.scrollHeight - 2) current = sections.length - 1;
+			updateCurrentSettingsSection(current);
+		}
+		sectionTrigger.addEventListener("click", () => {
+			if (sectionMenu.hidden) closeOpenMenus();
+			setSectionMenuOpen(sectionMenu.hidden);
+		});
+		sectionTrigger.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && !sectionMenu.hidden) {
+				event.preventDefault();
+				event.stopPropagation();
+				setSectionMenuOpen(false);
+				return;
+			}
+			if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+			event.preventDefault();
+			setSectionMenuOpen(true);
+			sectionItems[event.key === "ArrowDown" ? 0 : sectionItems.length - 1]?.focus();
+		});
+		sectionMenu.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				event.stopPropagation();
+				setSectionMenuOpen(false);
+				sectionTrigger.focus();
+				return;
+			}
+			if (![
+				"ArrowDown",
+				"ArrowUp",
+				"Home",
+				"End"
+			].includes(event.key)) return;
+			event.preventDefault();
+			const index = sectionItems.indexOf(sectionMenu.getRootNode().activeElement);
+			const next = event.key === "Home" ? 0 : event.key === "End" ? sectionItems.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + sectionItems.length) % sectionItems.length;
+			sectionItems[next]?.focus();
+		});
+		documentRef.addEventListener("click", (event) => {
+			if (!eventPathContains(event, sectionPicker)) setSectionMenuOpen(false);
+		});
+		settingsPanel.addEventListener("scroll", syncSettingsSectionFromScroll, { passive: true });
+		const sectionLabelObserver = new windowRef.MutationObserver(syncSettingsSectionLabels);
+		sectionHeadings.filter(Boolean).forEach((heading) => sectionLabelObserver.observe(heading, {
+			childList: true,
+			characterData: true,
+			subtree: true
+		}));
+		sectionLabelObserver.observe(settingsHeaderTitle, {
+			childList: true,
+			characterData: true,
+			subtree: true
+		});
+		syncSettingsSectionLabels();
+		function updateExpandLabels() {
+			const lang = String(languageApi.getUiLanguage?.() || getBrowserLanguage()).toLowerCase().split("-")[0];
+			const [setting, expand, collapse, openDictionary, closeDictionary] = dictionaryExtraControls[lang] || dictionaryExtraControls.en;
+			const expanded = translationBox.classList.contains("utst-popup-expanded");
+			dictionarySettingTitle.textContent = formatDictionaryHeading((dictionaryMessages[lang] || dictionaryMessages.en)[0], lang);
+			const sideMode = loadDictionarySide() && loadDictionaryVisible("popup");
+			const sideLabelText = dictionarySideOpen ? closeDictionary : openDictionary;
+			dictionaryButton.title = sideLabelText;
+			dictionaryButton.setAttribute("aria-label", sideLabelText);
+			dictionaryButton.setAttribute("aria-expanded", String(dictionarySideOpen));
+			visibilitySettings.forEach((item, index) => {
+				item.label.textContent = (dictionaryVisibilityLabels[lang] || dictionaryVisibilityLabels.en)[index];
+			});
+			sideLabel.textContent = dictionarySideLabels[lang] || dictionarySideLabels.en;
+			sideAlwaysLabel.textContent = dictionarySideAlwaysLabels[lang] || dictionarySideAlwaysLabels.en;
+			expandedLabel.textContent = setting;
+			expandButton.title = sideMode ? sideLabelText : expanded ? collapse : expand;
+			expandButton.setAttribute("aria-label", expandButton.title);
+			expandButton.setAttribute("aria-expanded", String(sideMode ? dictionarySideOpen : expanded));
+		}
+		let pendingExpandedSetting = null;
+		function handleDictionaryResults(hasEntries) {
+			dictionaryHasEntries = hasEntries;
+			windowRef.requestAnimationFrame(updateExpandAvailability);
+		}
+		function updateExpandAvailability() {
+			const expanded = translationBox.classList.contains("utst-popup-expanded");
+			if (loadDictionarySide() && loadDictionaryVisible("popup")) {
+				expandButton.hidden = !dictionarySideOpen || translationBox.style.display !== "block";
+				return;
+			}
+			if (translationBox.style.display !== "block") {
+				expandButton.hidden = true;
+				return;
+			}
+			if (!dictionaryHasEntries) {
+				expandButton.hidden = !expanded;
+				return;
+			}
+			const extra = translatorPanel.scrollHeight - translatorPanel.clientHeight;
+			expandButton.hidden = !expanded && extra <= 8;
+			if (!expanded && !expandButton.hidden && autoExpandWanted) {
+				autoExpandWanted = false;
+				setPopupExpanded(true);
+			}
+		}
+		new windowRef.MutationObserver(() => windowRef.requestAnimationFrame(updateExpandAvailability)).observe(translationBox.querySelector(".utst-dictionary-results"), {
+			childList: true,
+			subtree: true,
+			characterData: true
+		});
+		function setPopupExpanded(expanded, reposition = true) {
+			if (loadDictionarySide() && loadDictionaryVisible("popup")) expanded = false;
+			const rect = translationBox.getBoundingClientRect();
+			const wasExpanded = translationBox.classList.contains("utst-popup-expanded");
+			if (expanded && !wasExpanded && translationBox.style.display === "block") {
+				const extra = Math.max(0, translatorPanel.scrollHeight - translatorPanel.clientHeight);
+				if (!dictionaryHasEntries || extra <= 8) {
+					updateExpandAvailability();
+					return;
+				}
+				translationBox.style.setProperty("--utst-expanded-popup-height", `${Math.ceil(rect.height + Math.min(extra, 220))}px`);
+				const targetWrap = translationBox.querySelector("#translationTextWrap");
+				const sourceSection = translationBox.querySelector("#panelSourceSection");
+				translationBox.style.setProperty("--utst-collapsed-target-height", `${targetWrap.getBoundingClientRect().height}px`);
+				translationBox.style.setProperty("--utst-collapsed-source-height", `${sourceSection.getBoundingClientRect().height}px`);
+			}
+			translationBox.classList.toggle("utst-popup-expanded", expanded);
+			updateExpandLabels();
+			windowRef.requestAnimationFrame(updateExpandAvailability);
+			if (!reposition || translationBox.style.display !== "block") return;
+			const view = getViewport(windowRef);
+			const position = clampPosition(rect.left + windowRef.scrollX, rect.top + windowRef.scrollY, translationBox.offsetWidth, translationBox.offsetHeight, view, 10);
+			translationBox.style.left = `${position.left}px`;
+			translationBox.style.top = `${position.top}px`;
+		}
+		function toggleDictionarySide() {
+			const rect = translationBox.getBoundingClientRect();
+			dictionarySideOpen = !dictionarySideOpen;
+			syncDictionarySide();
+			if (translationBox.style.display !== "block") return;
+			const position = clampPosition(rect.left + windowRef.scrollX, rect.top + windowRef.scrollY, translationBox.offsetWidth, translationBox.offsetHeight, getViewport(windowRef), 10);
+			translationBox.style.left = `${position.left}px`;
+			translationBox.style.top = `${position.top}px`;
+		}
+		dictionaryButton.addEventListener("click", toggleDictionarySide);
+		expandButton.addEventListener("click", () => {
+			if (loadDictionarySide() && loadDictionaryVisible("popup")) {
+				toggleDictionarySide();
+				return;
+			}
+			autoExpandWanted = false;
+			setPopupExpanded(!translationBox.classList.contains("utst-popup-expanded"));
+		});
+		expandedCheckbox.addEventListener("change", () => {
+			savePopupExpanded(expandedCheckbox.checked);
+			pendingExpandedSetting = expandedCheckbox.checked;
+		});
+		updateExpandLabels();
 		retry.type = "button";
 		retry.className = "utst-panel-retry";
 		retry.textContent = "↻";
-		retry.title = "Retry / Réessayer";
+		retry.title = fileMessage(languageApi.getUiLanguage?.() || getBrowserLanguage(), "Retry");
 		retry.setAttribute("aria-label", retry.title);
 		retry.hidden = true;
 		translationText.after(retry);
@@ -2933,14 +7025,21 @@ SOFTWARE.
 			};
 		}
 		function togglePanelDictation(element, targetId, language, buttonEl) {
-			if (!element || !isDictationSupported() || buttonEl?.disabled) return;
+			if (!element || buttonEl?.disabled) return;
+			if (!isDictationSupported()) {
+				if (isMobileEditor()) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage());
+				return;
+			}
 			const writeTranscript = captureContenteditableInsertion(element);
 			const mobile = isMobileEditor();
 			toggleDictation({
 				targetId,
 				language,
 				onTranscript: writeTranscript,
-				finalResultsOnly: mobile,
+				continuous: !mobile,
+				onError: () => {
+					if (mobile) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage(), "error");
+				},
 				restartOnEnd: !mobile
 			});
 		}
@@ -2986,11 +7085,12 @@ SOFTWARE.
 					retry.hidden = false;
 					return;
 				}
+				dictionary.refreshSource();
 				callback(translation, pos, resolvedTargetLang);
 			}, position);
 		}
 		function isMobileEditor() {
-			return windowRef.matchMedia?.("(pointer: coarse) and (hover: none)").matches === true;
+			return windowRef.matchMedia?.("(pointer: coarse), (max-width: 640px)").matches === true;
 		}
 		function cancelMobileTranslationWhileEditing() {
 			if (!isMobileEditor()) return;
@@ -3000,10 +7100,12 @@ SOFTWARE.
 			retry.hidden = true;
 		}
 		function updateTranslatorTexts() {
+			dictionary.refresh();
+			updateExpandLabels();
 			const { autoLabel, dragHandleLabel, listenTranslated, listenOriginal } = getPanelTexts();
 			if (sourceAutoOption) sourceAutoOption.textContent = autoLabel;
-			if (speakTranslated) speakTranslated.textContent = listenTranslated;
-			if (speakOriginal) speakOriginal.textContent = listenOriginal;
+			if (speakTranslated) speakTranslated.querySelector("span").textContent = listenTranslated;
+			if (speakOriginal) speakOriginal.querySelector("span").textContent = listenOriginal;
 			const dragLabelEl = translationBox.querySelector("#dragHandle [data-utst-drag-label]");
 			if (dragLabelEl) dragLabelEl.textContent = dragHandleLabel;
 			syncCompactLanguageLabels();
@@ -3012,6 +7114,11 @@ SOFTWARE.
 			if (translationText && previousErrors && readEditorText(translationText) === previousErrors.noText) writeEditorText(translationText, getErrors().noText);
 		}
 		function openTranslationPanelForText(selectedText, selectionPosition) {
+			dictionarySideOpen = loadDictionarySideAlwaysOpen();
+			syncDictionarySide();
+			setPopupExpanded(false, false);
+			dictionary.clear();
+			autoExpandWanted = loadPopupExpanded();
 			restorePopupOverflow();
 			stopSpeaking();
 			stopDictation();
@@ -3052,6 +7159,7 @@ SOFTWARE.
 			const targetLangForSession = ensureSelectValue(targetLangSelect, savedTargetLang);
 			ensureSelectValue(defaultTranslateLangSelect, savedTargetLang);
 			syncCompactLanguageLabels();
+			dictionary.search(text);
 			const fallbackPosition = selectionPosition && Number.isFinite(selectionPosition.x) && Number.isFinite(selectionPosition.y) ? selectionPosition : {
 				x: 0,
 				y: 0
@@ -3100,10 +7208,12 @@ SOFTWARE.
 			});
 			sourceLangSelect.addEventListener("change", () => {
 				promoteManualTranslationToSource(sourceLangSelect.value);
+				dictionary.reload();
 				handleLanguageChange();
 			});
 			targetLangSelect.addEventListener("change", () => {
 				ensureSelectValue(targetLangSelect, targetLangSelect.value);
+				dictionary.reload();
 				promoteManualTranslationToSource();
 				handleLanguageChange();
 			});
@@ -3125,6 +7235,7 @@ SOFTWARE.
 				});
 			});
 			function handleSourceTextInput() {
+				dictionary.clear();
 				cancelMobileTranslationWhileEditing();
 				const editedText = readEditorText(panelSourceText).trim();
 				setCurrentSelectedText(editedText);
@@ -3143,6 +7254,7 @@ SOFTWARE.
 				sourceEditTimer = windowRef.setTimeout(() => handleLanguageChange(isMobileEditor()), 360);
 			}
 			function handleTranslationTextInput() {
+				dictionary.clear();
 				cancelMobileTranslationWhileEditing();
 				if (isMobileEditor()) windowRef.clearTimeout(sourceEditTimer);
 				setCurrentTranslatedText(readEditorText(translationText).trim());
@@ -3152,6 +7264,37 @@ SOFTWARE.
 				element.addEventListener("beforeinput", (event) => {
 					cancelMobileTranslationWhileEditing();
 					if (isMobileEditor() && event.isTrusted) stopDictation();
+				});
+			});
+			function lookupWordInEditor(element, translated = false) {
+				const text = readEditorText(element);
+				let offset;
+				if (element.tagName === "TEXTAREA") offset = element.selectionStart;
+				else {
+					const selection = element.getRootNode().getSelection?.() || windowRef.getSelection();
+					const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+					offset = range ? getRangeOffsets(element, range)?.start : null;
+				}
+				const wordLanguage = translated ? resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()) : sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value;
+				const word = wordAtOffset(text, offset, wordLanguage);
+				if (!word) return;
+				if (!translated) {
+					dictionary.search(word);
+					return;
+				}
+				dictionary.search(word, {
+					getSourceLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()),
+					getWordTargetLanguage: () => {
+						const source = sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value;
+						return source && source !== "auto" ? source : languageApi.getUiLanguage?.() || getBrowserLanguage();
+					}
+				});
+			}
+			[panelSourceText, translationText].filter(Boolean).forEach((element) => {
+				const lookup = () => lookupWordInEditor(element, element === translationText);
+				element.addEventListener("click", lookup);
+				element.addEventListener("keyup", (event) => {
+					if (event.key === "Enter") lookup();
 				});
 			});
 			if (panelSourceText) {
@@ -3305,6 +7448,12 @@ SOFTWARE.
 				if (settingsHeader) settingsHeader.style.display = "none";
 				settingsButton.setAttribute("aria-expanded", "false");
 				translationBox.classList.remove("utst-settings-open");
+				if (pendingExpandedSetting !== null) {
+					autoExpandWanted = pendingExpandedSetting;
+					if (!pendingExpandedSetting) setPopupExpanded(false);
+					else updateExpandAvailability();
+					pendingExpandedSetting = null;
+				} else setPopupExpanded(translationBox.classList.contains("utst-popup-expanded"));
 			};
 			closeButton.addEventListener("click", () => {
 				cancelTranslation();
@@ -4956,772 +9105,6 @@ SOFTWARE.
 		const namespace = odt ? "urn:oasis:names:tc:opendocument:xmlns:text:1.0" : "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 		return [...doc.getElementsByTagNameNS(namespace, "p")].map((p) => p.textContent).join("\n").trim();
 	}
-	var keys = [
-		"Show recognized text",
-		"Remove",
-		"File removed; edited text was kept.",
-		"The source text changed; the file was not inserted.",
-		"The file is empty or the text exceeds 50,000 characters.",
-		"Choose an image smaller than 15 MB.",
-		"Preparing image recognition…",
-		"Reading image",
-		"No text found in this image.",
-		"Image recognition failed. Check your connection or try another site.",
-		"Import a file",
-		"Close preview",
-		"Text files must be smaller than 1 MB.",
-		"Could not read this file.",
-		"Unsupported file type.",
-		"Languages",
-		"Appearance",
-		"Shortcut",
-		"Selection bubble",
-		"Retry",
-		"Translation panel",
-		"Open translation panel",
-		"Settings",
-		"Close",
-		"Back",
-		"Swap languages",
-		"Clear source text",
-		"Copy source",
-		"Copy translation",
-		"Start dictation",
-		"Listen",
-		"Source actions",
-		"Imported files",
-		"Resize translation panel",
-		"Stop dictation",
-		"Voice dictation is not supported by this browser"
-	];
-	var translations = {
-		"en": [
-			"Show recognized text",
-			"Remove",
-			"File removed; edited text was kept.",
-			"The source text changed; the file was not inserted.",
-			"The file is empty or the text exceeds 50,000 characters.",
-			"Choose an image smaller than 15 MB.",
-			"Preparing image recognition…",
-			"Reading image",
-			"No text found in this image.",
-			"Image recognition failed. Check your connection or try another site.",
-			"Import a file",
-			"Close preview",
-			"Text files must be smaller than 1 MB.",
-			"Could not read this file.",
-			"Unsupported file type.",
-			"Languages",
-			"Appearance",
-			"Shortcut",
-			"Selection bubble",
-			"Retry",
-			"Translation panel",
-			"Open translation panel",
-			"Settings",
-			"Close",
-			"Back",
-			"Swap languages",
-			"Clear source text",
-			"Copy source",
-			"Copy translation",
-			"Start dictation",
-			"Listen",
-			"Source actions",
-			"Imported files",
-			"Resize translation panel",
-			"Stop dictation",
-			"Voice dictation is not supported by this browser"
-		],
-		"fr": [
-			"Afficher le texte reconnu",
-			"Retirer",
-			"Fichier retiré ; le texte modifié a été conservé.",
-			"Le texte source a changé ; le fichier n’a pas été inséré.",
-			"Le fichier est vide ou le texte dépasse 50 000 caractères.",
-			"Choisis une image de moins de 15 Mo.",
-			"Préparation de la reconnaissance…",
-			"Lecture de l’image",
-			"Aucun texte détecté dans cette image.",
-			"La reconnaissance a échoué. Vérifie ta connexion ou essaie sur un autre site.",
-			"Importer un fichier",
-			"Fermer l’aperçu",
-			"Le fichier texte doit faire moins de 1 Mo.",
-			"Impossible de lire ce fichier.",
-			"Ce type de fichier n’est pas pris en charge.",
-			"Langues",
-			"Apparence",
-			"Raccourci",
-			"Bulle de sélection",
-			"Réessayer",
-			"Volet de traduction",
-			"Ouvrir le volet de traduction",
-			"Paramètres",
-			"Fermer",
-			"Retour",
-			"Inverser les langues",
-			"Effacer le texte source",
-			"Copier le texte source",
-			"Copier la traduction",
-			"Démarrer la dictée",
-			"Écouter",
-			"Actions du texte source",
-			"Fichiers importés",
-			"Redimensionner le volet de traduction",
-			"Arrêter la dictée",
-			"La dictée vocale n’est pas prise en charge par ce navigateur"
-		],
-		"es": [
-			"Mostrar texto reconocido",
-			"Quitar",
-			"Archivo eliminado; Se mantuvo el texto editado.",
-			"El texto fuente cambió; el archivo no fue insertado.",
-			"El archivo está vacío o el texto supera los 50.000 caracteres.",
-			"Elija una imagen de menos de 15 MB.",
-			"Preparando el reconocimiento de imágenes…",
-			"Imagen de lectura",
-			"No se encontró texto en esta imagen.",
-			"Error en el reconocimiento de imágenes. Verifique su conexión o pruebe con otro sitio.",
-			"Importar un archivo",
-			"Cerrar vista previa",
-			"Los archivos de texto deben tener un tamaño inferior a 1 MB.",
-			"No se pudo leer este archivo.",
-			"Tipo de archivo no compatible.",
-			"Idiomas",
-			"Apariencia",
-			"Atajo",
-			"Burbuja de selección",
-			"Reintentar",
-			"Panel de traducción",
-			"Abrir panel de traducción",
-			"Configuración",
-			"Cerrar",
-			"Atrás",
-			"Intercambiar idiomas",
-			"Borrar texto fuente",
-			"Copiar fuente",
-			"Copiar traducción",
-			"Iniciar dictado",
-			"Escuchar",
-			"Acciones fuente",
-			"Archivos importados",
-			"Cambiar el tamaño del panel de traducción",
-			"detener el dictado",
-			"Este navegador no admite el dictado de voz"
-		],
-		"de": [
-			"Erkannten Text anzeigen",
-			"Entfernen",
-			"Datei entfernt; Der bearbeitete Text wurde beibehalten.",
-			"Der Quelltext wurde geändert; Die Datei wurde nicht eingefügt.",
-			"Die Datei ist leer oder der Text umfasst mehr als 50.000 Zeichen.",
-			"Wählen Sie ein Bild, das kleiner als 15 MB ist.",
-			"Bilderkennung wird vorbereitet…",
-			"Bild lesen",
-			"In diesem Bild wurde kein Text gefunden.",
-			"Die Bilderkennung ist fehlgeschlagen. Überprüfen Sie Ihre Verbindung oder versuchen Sie es mit einer anderen Website.",
-			"Importieren Sie eine Datei",
-			"Vorschau schließen",
-			"Textdateien müssen kleiner als 1 MB sein.",
-			"Diese Datei konnte nicht gelesen werden.",
-			"Nicht unterstützter Dateityp.",
-			"Sprachen",
-			"Aussehen",
-			"Abkürzung",
-			"Auswahlblase",
-			"Versuchen Sie es noch einmal",
-			"Übersetzungsfenster",
-			"Übersetzungsfenster öffnen",
-			"Einstellungen",
-			"Schließen",
-			"Zurück",
-			"Sprachen tauschen",
-			"Klarer Quelltext",
-			"Quelle kopieren",
-			"Übersetzung kopieren",
-			"Diktat starten",
-			"Hören Sie",
-			"Quellaktionen",
-			"Importierte Dateien",
-			"Größe des Übersetzungsbereichs ändern",
-			"Stoppen Sie das Diktat",
-			"Sprachdiktate werden von diesem Browser nicht unterstützt"
-		],
-		"it": [
-			"Mostra testo riconosciuto",
-			"Rimuovi",
-			"File rimosso; il testo modificato è stato mantenuto.",
-			"Il testo originale è cambiato; il file non è stato inserito.",
-			"Il file è vuoto o il testo supera i 50.000 caratteri.",
-			"Scegli un'immagine più piccola di 15 MB.",
-			"Preparazione del riconoscimento delle immagini…",
-			"Lettura dell'immagine",
-			"Nessun testo trovato in questa immagine.",
-			"Il riconoscimento dell'immagine non è riuscito. Controlla la connessione o prova un altro sito.",
-			"Importa un file",
-			"Chiudi l'anteprima",
-			"I file di testo devono essere inferiori a 1 MB.",
-			"Impossibile leggere questo file.",
-			"Tipo di file non supportato.",
-			"Lingue",
-			"Aspetto",
-			"Scorciatoia",
-			"Bolla di selezione",
-			"Riprova",
-			"Pannello di traduzione",
-			"Apri il pannello di traduzione",
-			"Impostazioni",
-			"Chiudi",
-			"Indietro",
-			"Scambiare le lingue",
-			"Cancella il testo di partenza",
-			"Copia fonte",
-			"Copia traduzione",
-			"Inizia la dettatura",
-			"Ascolta",
-			"Azioni di origine",
-			"File importati",
-			"Ridimensiona il pannello di traduzione",
-			"Interrompi la dettatura",
-			"La dettatura vocale non è supportata da questo browser"
-		],
-		"pt": [
-			"Mostrar texto reconhecido",
-			"Remover",
-			"Arquivo removido; o texto editado foi mantido.",
-			"O texto fonte mudou; o arquivo não foi inserido.",
-			"O arquivo está vazio ou o texto excede 50.000 caracteres.",
-			"Escolha uma imagem menor que 15 MB.",
-			"Preparando reconhecimento de imagem…",
-			"Lendo imagem",
-			"Nenhum texto encontrado nesta imagem.",
-			"Falha no reconhecimento de imagem. Verifique sua conexão ou tente outro site.",
-			"Importar um arquivo",
-			"Fechar visualização",
-			"Os arquivos de texto devem ter menos de 1 MB.",
-			"Não foi possível ler este arquivo.",
-			"Tipo de arquivo não suportado.",
-			"Idiomas",
-			"Aparência",
-			"Atalho",
-			"Bolha de seleção",
-			"Tentar novamente",
-			"Painel de tradução",
-			"Abrir painel de tradução",
-			"Configurações",
-			"Fechar",
-			"Voltar",
-			"Trocar idiomas",
-			"Limpar texto fonte",
-			"Fonte de cópia",
-			"Copiar tradução",
-			"Iniciar ditado",
-			"Ouça",
-			"Ações de origem",
-			"Arquivos importados",
-			"Redimensionar painel de tradução",
-			"Pare o ditado",
-			"O ditado de voz não é compatível com este navegador"
-		],
-		"ru": [
-			"Показать распознанный текст",
-			"Удалить",
-			"Файл удален; отредактированный текст сохранен.",
-			"Исходный текст изменился; файл не вставился.",
-			"Файл пуст или текст превышает 50 000 символов.",
-			"Выберите изображение размером менее 15 МБ.",
-			"Подготовка распознавания изображений…",
-			"Чтение изображения",
-			"На этом изображении текст не найден.",
-			"Распознавание изображения не удалось. Проверьте подключение или попробуйте другой сайт.",
-			"Импортировать файл",
-			"Закрыть предварительный просмотр",
-			"Текстовые файлы должны быть меньше 1 МБ.",
-			"Не удалось прочитать этот файл.",
-			"Неподдерживаемый тип файла.",
-			"Языки",
-			"Внешний вид",
-			"Ярлык",
-			"Пузырь выбора",
-			"Повторить попытку",
-			"Панель перевода",
-			"Открыть панель перевода",
-			"Настройки",
-			"Закрыть",
-			"Назад",
-			"Поменять языки",
-			"Очистить исходный текст",
-			"Копировать источник",
-			"Копировать перевод",
-			"Начать диктовку",
-			"Слушай",
-			"Исходные действия",
-			"Импортированные файлы",
-			"Изменение размера панели перевода",
-			"Остановить диктовку",
-			"Голосовой диктовку не поддерживает этот браузер"
-		],
-		"zh-CN": [
-			"显示识别的文本",
-			"删除",
-			"文件已删除；编辑后的文本被保留。",
-			"源文本已更改；文件未插入。",
-			"文件为空或文本超过 50,000 个字符。",
-			"选择小于 15 MB 的图像。",
-			"准备图像识别...",
-			"读图",
-			"在此图像中未找到任何文字。",
-			"图像识别失败。检查您的连接或尝试其他站点。",
-			"导入文件",
-			"关闭预览",
-			"文本文件必须小于 1 MB。",
-			"无法读取该文件。",
-			"不支持的文件类型。",
-			"语言",
-			"外观",
-			"快捷方式",
-			"选择气泡",
-			"重试",
-			"翻译面板",
-			"打开翻译面板",
-			"设置",
-			"关闭",
-			"返回",
-			"交换语言",
-			"清除源文本",
-			"复制来源",
-			"复制翻译",
-			"开始听写",
-			"听",
-			"来源行动",
-			"导入的文件",
-			"调整翻译面板的大小",
-			"停止听写",
-			"该浏览器不支持语音听写"
-		],
-		"ja": [
-			"認識されたテキストを表示する",
-			"削除",
-			"ファイルが削除されました。編集したテキストは保存されていました。",
-			"ソーステキストが変更されました。ファイルが挿入されていませんでした。",
-			"ファイルが空であるか、テキストが 50,000 文字を超えています。",
-			"15 MB より小さい画像を選択してください。",
-			"画像認識を準備しています…",
-			"読書イメージ",
-			"この画像にはテキストが見つかりません。",
-			"画像認識に失敗しました。接続を確認するか、別のサイトを試してください。",
-			"ファイルをインポートする",
-			"プレビューを閉じる",
-			"テキスト ファイルは 1 MB 未満である必要があります。",
-			"このファイルを読み取れませんでした。",
-			"サポートされていないファイル形式です。",
-			"言語",
-			"外観",
-			"ショートカット",
-			"選択バブル",
-			"再試行",
-			"翻訳パネル",
-			"翻訳パネルを開く",
-			"設定",
-			"閉じる",
-			"戻る",
-			"言語を交換する",
-			"ソーステキストを明確にする",
-			"ソースをコピーする",
-			"翻訳をコピーする",
-			"ディクテーションを開始する",
-			"聞いてください",
-			"ソースアクション",
-			"インポートされたファイル",
-			"翻訳パネルのサイズ変更",
-			"ディクテーションを停止する",
-			"このブラウザでは音声ディクテーションがサポートされていません"
-		],
-		"ar": [
-			"إظهار النص الذي تم التعرف عليه",
-			"إزالة",
-			"تمت إزالة الملف؛ تم الاحتفاظ بالنص المحرر.",
-			"تم تغيير النص المصدر؛ لم يتم إدراج الملف.",
-			"الملف فارغ أو النص يتجاوز 50000 حرف.",
-			"اختر صورة أصغر من 15 ميغابايت.",
-			"جارٍ تحضير التعرف على الصور…",
-			"صورة القراءة",
-			"لم يتم العثور على نص في هذه الصورة.",
-			"فشل التعرف على الصورة. تحقق من اتصالك أو جرب موقعًا آخر.",
-			"استيراد ملف",
-			"إغلاق المعاينة",
-			"يجب أن يكون حجم الملفات النصية أقل من 1 ميغابايت.",
-			"لا يمكن قراءة هذا الملف.",
-			"نوع الملف غير معتمد.",
-			"اللغات",
-			"المظهر",
-			"الاختصار",
-			"فقاعة الاختيار",
-			"أعد المحاولة",
-			"لوحة الترجمة",
-			"افتح لوحة الترجمة",
-			"الإعدادات",
-			"إغلاق",
-			"العودة",
-			"تبادل اللغات",
-			"مسح النص المصدر",
-			"نسخ المصدر",
-			"نسخ الترجمة",
-			"بدء الإملاء",
-			"استمع",
-			"إجراءات المصدر",
-			"الملفات المستوردة",
-			"تغيير حجم لوحة الترجمة",
-			"توقف عن الإملاء",
-			"الإملاء الصوتي غير مدعوم في هذا المتصفح"
-		],
-		"hi": [
-			"मान्यता प्राप्त पाठ दिखाएँ",
-			"हटाओ",
-			"फ़ाइल हटा दी गई; संपादित पाठ रखा गया था.",
-			"स्रोत पाठ बदल गया; फ़ाइल सम्मिलित नहीं की गई थी.",
-			"फ़ाइल खाली है या पाठ 50,000 वर्णों से अधिक है.",
-			"15 एमबी से छोटी छवि चुनें.",
-			"छवि पहचान तैयार की जा रही है...",
-			"छवि पढ़ना",
-			"इस छवि में कोई पाठ नहीं मिला.",
-			"छवि पहचान विफल रही. अपना कनेक्शन जाँचें या कोई अन्य साइट आज़माएँ।",
-			"एक फ़ाइल आयात करें",
-			"पूर्वावलोकन बंद करें",
-			"टेक्स्ट फ़ाइलें 1 एमबी से छोटी होनी चाहिए.",
-			"इस फ़ाइल को पढ़ा नहीं जा सका.",
-			"असमर्थित फ़ाइल प्रकार।",
-			"भाषाएँ",
-			"दिखावट",
-			"शॉर्टकट",
-			"चयन बुलबुला",
-			"पुनः प्रयास करें",
-			"अनुवाद पैनल",
-			"अनुवाद पैनल खोलें",
-			"सेटिंग्स",
-			"बंद करें",
-			"वापस",
-			"भाषाओं की अदला-बदली करें",
-			"स्रोत पाठ साफ़ करें",
-			"स्रोत कॉपी करें",
-			"अनुवाद कॉपी करें",
-			"श्रुतलेख प्रारंभ करें",
-			"सुनो",
-			"स्रोत क्रियाएं",
-			"आयातित फ़ाइलें",
-			"अनुवाद पैनल का आकार बदलें",
-			"श्रुतलेख बंद करो",
-			"ध्वनि श्रुतलेख इस ब्राउज़र द्वारा समर्थित नहीं है"
-		],
-		"ko": [
-			"인식된 텍스트 표시",
-			"제거",
-			"파일이 제거되었습니다. 편집된 텍스트는 그대로 유지되었습니다.",
-			"원본 텍스트가 변경되었습니다. 파일이 삽입되지 않았습니다.",
-			"파일이 비어 있거나 텍스트가 50,000자를 초과합니다.",
-			"15MB보다 작은 이미지를 선택하세요.",
-			"이미지 인식 준비 중…",
-			"이미지 읽기",
-			"이 이미지에는 텍스트가 없습니다.",
-			"이미지 인식에 실패했습니다. 연결을 확인하거나 다른 사이트를 시도해 보세요.",
-			"파일 가져오기",
-			"미리보기 닫기",
-			"텍스트 파일은 1MB보다 작아야 합니다.",
-			"이 파일을 읽을 수 없습니다.",
-			"지원되지 않는 파일 형식입니다.",
-			"언어",
-			"외관",
-			"바로가기",
-			"선택 풍선",
-			"재시도",
-			"번역 패널",
-			"번역 패널 열기",
-			"설정",
-			"닫기",
-			"뒤로",
-			"언어 교환",
-			"원본 텍스트 지우기",
-			"소스 복사",
-			"번역 복사",
-			"받아쓰기 시작",
-			"들어봐",
-			"소스 작업",
-			"가져온 파일",
-			"번역 패널 크기 조정",
-			"받아쓰기 중지",
-			"이 브라우저에서는 음성 받아쓰기가 지원되지 않습니다."
-		],
-		"tr": [
-			"Tanınan metni göster",
-			"Kaldır",
-			"Dosya kaldırıldı; düzenlenen metin tutuldu.",
-			"Kaynak metin değişti; dosya eklenmedi.",
-			"Dosya boş veya metin 50.000 karakteri aşıyor.",
-			"15 MB'tan küçük bir resim seçin.",
-			"Görüntü tanıma hazırlanıyor…",
-			"Resim okunuyor",
-			"Bu resimde metin bulunamadı.",
-			"Görüntü tanıma başarısız oldu. Bağlantınızı kontrol edin veya başka bir siteyi deneyin.",
-			"Bir dosyayı içe aktar",
-			"Önizlemeyi kapat",
-			"Metin dosyaları 1 MB'tan küçük olmalıdır.",
-			"Bu dosya okunamadı.",
-			"Desteklenmeyen dosya türü.",
-			"Diller",
-			"Görünüm",
-			"Kısayol",
-			"Seçim balonu",
-			"Yeniden dene",
-			"Çeviri paneli",
-			"Çeviri panelini aç",
-			"Ayarlar",
-			"Kapat",
-			"Geri",
-			"Dilleri değiştir",
-			"Kaynak metni temizle",
-			"Kaynağı kopyala",
-			"Çeviriyi kopyala",
-			"Dikteyi başlat",
-			"Dinle",
-			"Kaynak eylemleri",
-			"İçe aktarılan dosyalar",
-			"Çeviri panelini yeniden boyutlandır",
-			"Dikteyi durdur",
-			"Sesli dikte bu tarayıcı tarafından desteklenmiyor"
-		],
-		"nl": [
-			"Toon herkende tekst",
-			"Verwijderen",
-			"Bestand verwijderd; de bewerkte tekst werd bewaard.",
-			"De brontekst is gewijzigd; het bestand is niet ingevoegd.",
-			"Het bestand is leeg of de tekst bevat meer dan 50.000 tekens.",
-			"Kies een afbeelding kleiner dan 15 MB.",
-			"Beeldherkenning voorbereiden…",
-			"Afbeelding lezen",
-			"Geen tekst gevonden in deze afbeelding.",
-			"Beeldherkenning mislukt. Controleer uw verbinding of probeer een andere site.",
-			"Importeer een bestand",
-			"Voorbeeld sluiten",
-			"Tekstbestanden moeten kleiner zijn dan 1 MB.",
-			"Kan dit bestand niet lezen.",
-			"Niet-ondersteund bestandstype.",
-			"Talen",
-			"Uiterlijk",
-			"Snelkoppeling",
-			"Selectie-bubbel",
-			"Opnieuw proberen",
-			"Vertaalpaneel",
-			"Open het vertaalpaneel",
-			"Instellingen",
-			"Sluiten",
-			"Terug",
-			"Wissel talen",
-			"Duidelijke brontekst",
-			"Bron kopiëren",
-			"Kopieer vertaling",
-			"Begin met dicteren",
-			"Luister",
-			"Bronacties",
-			"Geïmporteerde bestanden",
-			"Formaat van vertaalpaneel wijzigen",
-			"Stop met dicteren",
-			"Spraakdictatie wordt niet ondersteund door deze browser"
-		],
-		"pl": [
-			"Pokaż rozpoznany tekst",
-			"Usuń",
-			"Plik został usunięty; zmieniony tekst został zachowany.",
-			"Tekst źródłowy został zmieniony; plik nie został wstawiony.",
-			"Plik jest pusty lub tekst przekracza 50 000 znaków.",
-			"Wybierz obraz mniejszy niż 15 MB.",
-			"Przygotowuję rozpoznawanie obrazu…",
-			"Czytanie obrazu",
-			"Na tym obrazie nie znaleziono tekstu.",
-			"Rozpoznanie obrazu nie powiodło się. Sprawdź połączenie lub wypróbuj inną witrynę.",
-			"Zaimportuj plik",
-			"Zamknij podgląd",
-			"Pliki tekstowe muszą być mniejsze niż 1 MB.",
-			"Nie można odczytać tego pliku.",
-			"Nieobsługiwany typ pliku.",
-			"Języki",
-			"Wygląd",
-			"Skrót",
-			"Bańka wyboru",
-			"Spróbuj ponownie",
-			"Panel tłumaczeń",
-			"Otwórz panel tłumaczeń",
-			"Ustawienia",
-			"Zamknij",
-			"Powrót",
-			"Zamień języki",
-			"Wyczyść tekst źródłowy",
-			"Skopiuj źródło",
-			"Kopiuj tłumaczenie",
-			"Rozpocznij dyktowanie",
-			"Słuchaj",
-			"Działania źródłowe",
-			"Zaimportowane pliki",
-			"Zmień rozmiar panelu tłumaczenia",
-			"Przestań dyktować",
-			"Ta przeglądarka nie obsługuje dyktowania głosowego"
-		],
-		"id": [
-			"Tampilkan teks yang dikenali",
-			"Hapus",
-			"Berkas dihapus; teks yang diedit disimpan.",
-			"Teks sumber berubah; filenya tidak dimasukkan.",
-			"File kosong atau teks melebihi 50.000 karakter.",
-			"Pilih gambar yang lebih kecil dari 15 MB.",
-			"Mempersiapkan pengenalan gambar…",
-			"Membaca gambar",
-			"Tidak ada teks yang ditemukan pada gambar ini.",
-			"Pengenalan gambar gagal. Periksa koneksi Anda atau coba situs lain.",
-			"Impor file",
-			"Tutup pratinjau",
-			"File teks harus lebih kecil dari 1 MB.",
-			"Tidak dapat membaca file ini.",
-			"Jenis file tidak didukung.",
-			"Bahasa",
-			"Penampilan",
-			"Jalan pintas",
-			"Gelembung seleksi",
-			"Coba lagi",
-			"Panel terjemahan",
-			"Buka panel terjemahan",
-			"Pengaturan",
-			"Tutup",
-			"Kembali",
-			"Tukar bahasa",
-			"Hapus teks sumber",
-			"Salin sumber",
-			"Salin terjemahan",
-			"Mulai dikte",
-			"Dengar",
-			"Tindakan sumber",
-			"File yang diimpor",
-			"Ubah ukuran panel terjemahan",
-			"Hentikan dikte",
-			"Dikte suara tidak didukung oleh browser ini"
-		],
-		"vi": [
-			"Hiển thị văn bản được nhận dạng",
-			"Xóa",
-			"Đã xóa tệp; văn bản đã chỉnh sửa được giữ lại.",
-			"Văn bản nguồn đã thay đổi; tập tin không được chèn vào.",
-			"Tệp trống hoặc văn bản vượt quá 50.000 ký tự.",
-			"Chọn một hình ảnh nhỏ hơn 15 MB.",
-			"Đang chuẩn bị nhận dạng hình ảnh…",
-			"Đọc hình ảnh",
-			"Không tìm thấy văn bản trong hình ảnh này.",
-			"Nhận dạng hình ảnh không thành công. Hãy kiểm tra kết nối của bạn hoặc thử một trang web khác.",
-			"Nhập tệp",
-			"Đóng bản xem trước",
-			"Tệp văn bản phải nhỏ hơn 1 MB.",
-			"Không thể đọc tập tin này.",
-			"Loại tệp không được hỗ trợ.",
-			"Ngôn ngữ",
-			"Ngoại hình",
-			"Phím tắt",
-			"Bong bóng lựa chọn",
-			"Thử lại",
-			"Bảng dịch",
-			"Mở bảng dịch",
-			"Cài đặt",
-			"Đóng",
-			"Quay lại",
-			"Trao đổi ngôn ngữ",
-			"Xóa văn bản nguồn",
-			"Sao chép nguồn",
-			"Sao chép bản dịch",
-			"Bắt đầu đọc chính tả",
-			"Nghe",
-			"Hành động nguồn",
-			"Tệp đã nhập",
-			"Thay đổi kích thước bảng dịch",
-			"Dừng đọc chính tả",
-			"Đọc chính tả bằng giọng nói không được trình duyệt này hỗ trợ"
-		],
-		"uk": [
-			"Показати розпізнаний текст",
-			"видалити",
-			"Файл видалено; редагований текст збережено.",
-			"Вихідний текст змінено; файл не був вставлений.",
-			"Файл порожній або текст перевищує 50 000 символів.",
-			"Виберіть зображення розміром менше 15 Мб.",
-			"Підготовка до розпізнавання зображення…",
-			"Читання зображення",
-			"На цьому зображенні не знайдено тексту.",
-			"Не вдалося розпізнати зображення. Перевірте підключення або спробуйте інший сайт.",
-			"Імпортувати файл",
-			"Закрити попередній перегляд",
-			"Текстові файли мають бути менше 1 МБ.",
-			"Не вдалося прочитати цей файл.",
-			"Непідтримуваний тип файлу.",
-			"Мови",
-			"Зовнішній вигляд",
-			"Ярлик",
-			"Міхур виділення",
-			"Повторіть спробу",
-			"Панель перекладу",
-			"Відкрити панель перекладу",
-			"Налаштування",
-			"Закрити",
-			"Назад",
-			"Поміняти мови",
-			"Очистити вихідний текст",
-			"Джерело копії",
-			"Копіювати переклад",
-			"Почати диктант",
-			"Слухай",
-			"Вихідні дії",
-			"Імпортовані файли",
-			"Змінити розмір панелі перекладу",
-			"Припинити диктування",
-			"Цей браузер не підтримує голосовий диктування"
-		],
-		"he": [
-			"הצג טקסט מוכר",
-			"הסר",
-			"הקובץ הוסר; הטקסט הערוך נשמר.",
-			"טקסט המקור השתנה; הקובץ לא הוכנס.",
-			"הקובץ ריק או שהטקסט עולה על 50,000 תווים.",
-			"בחר תמונה קטנה מ-15 MB.",
-			"מכין זיהוי תמונה...",
-			"תמונת קריאה",
-			"לא נמצא טקסט בתמונה זו.",
-			"זיהוי תמונה נכשל. בדוק את החיבור שלך או נסה אתר אחר.",
-			"ייבא קובץ",
-			"סגור תצוגה מקדימה",
-			"קובצי טקסט חייבים להיות קטנים מ-1 MB.",
-			"לא ניתן היה לקרוא את הקובץ הזה.",
-			"סוג קובץ לא נתמך.",
-			"שפות",
-			"מראה",
-			"קיצור דרך",
-			"בועת בחירה",
-			"נסה שוב",
-			"פאנל תרגום",
-			"פתח את לוח התרגום",
-			"הגדרות",
-			"סגור",
-			"חזרה",
-			"החלפת שפות",
-			"טקסט מקור נקה",
-			"העתק מקור",
-			"העתק תרגום",
-			"התחל הכתבה",
-			"תקשיב",
-			"פעולות מקור",
-			"קבצים מיובאים",
-			"שנה את גודל לוח התרגום",
-			"תפסיק להכתיב",
-			"הכתבה קולית אינה נתמכת על ידי דפדפן זה"
-		]
-	};
-	function fileMessage(language, message) {
-		const index = keys.indexOf(message);
-		return index < 0 ? message : (translations[language] || translations.en)[index];
-	}
 	var OCR_LANGUAGES = Object.freeze({
 		en: "eng",
 		fr: "fra",
@@ -5769,7 +9152,7 @@ SOFTWARE.
 		const retry = fullscreenSource.ownerDocument.createElement("button");
 		retry.type = "button";
 		retry.textContent = "↻";
-		retry.title = "Retry / Réessayer";
+		retry.title = fileMessage(getUiLanguage(), "Retry");
 		retry.setAttribute("aria-label", retry.title);
 		retry.hidden = true;
 		const errorStatus = fullscreenSource.ownerDocument.createElement("div");
@@ -5790,6 +9173,97 @@ SOFTWARE.
 		let actionControlsBound = false;
 		const documentRef = fullscreenOverlay.ownerDocument;
 		const windowRef = documentRef.defaultView;
+		const isMobileFullscreen = () => windowRef.matchMedia("(max-width: 640px), (pointer: coarse) and (max-height: 500px)").matches;
+		const dictionary = createDictionaryPanel({
+			documentRef,
+			container: fullscreenOverlay.querySelector("#fullscreenPanel"),
+			getLanguage: getUiLanguage,
+			speechApi,
+			speakerId: "fullscreen-dictionary",
+			isEnabled: () => loadDictionaryVisible("panel"),
+			getSourceLanguage: () => fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value,
+			getTargetLanguage: getUiLanguage,
+			getWordTargetLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()),
+			translateDictionary: translationApi.translateDictionary
+		});
+		const mobileDictionaryToggle = documentRef.createElement("button");
+		mobileDictionaryToggle.type = "button";
+		mobileDictionaryToggle.className = "utst-mobile-dictionary-toggle";
+		mobileDictionaryToggle.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z\"/><path d=\"M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6\"/></svg>";
+		fullscreenSettings.before(mobileDictionaryToggle);
+		let mobileDictionaryHasWord = false;
+		const mobileDictionaryArea = fullscreenOverlay.querySelector("#fullscreenPanel > .utst-dictionary");
+		const mobileDictionaryTitle = mobileDictionaryArea.querySelector(".utst-dictionary-title");
+		const mobileDictionaryHandle = documentRef.createElement("button");
+		mobileDictionaryHandle.type = "button";
+		mobileDictionaryHandle.className = "utst-mobile-dictionary-handle";
+		mobileDictionaryHandle.innerHTML = "<span aria-hidden=\"true\"></span>";
+		mobileDictionaryArea.prepend(mobileDictionaryHandle);
+		mobileDictionaryArea.id = "utst-fullscreen-dictionary";
+		mobileDictionaryHandle.setAttribute("aria-controls", mobileDictionaryArea.id);
+		mobileDictionaryToggle.setAttribute("aria-controls", mobileDictionaryArea.id);
+		function syncMobileDictionary(open) {
+			const available = mobileDictionaryHasWord && loadDictionaryVisible("panel");
+			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-available", available);
+			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-open", !!open);
+			mobileDictionaryToggle.hidden = !available;
+			const code = String(getUiLanguage() || "en").toLowerCase().split("-")[0];
+			const title = (dictionaryMessages[code] || dictionaryMessages.en)[0];
+			const action = (dictionaryExtraControls[code] || dictionaryExtraControls.en)[open ? 4 : 3];
+			mobileDictionaryToggle.title = title;
+			mobileDictionaryToggle.setAttribute("aria-label", title);
+			mobileDictionaryToggle.setAttribute("aria-expanded", String(!!open));
+			mobileDictionaryHandle.title = action;
+			mobileDictionaryHandle.setAttribute("aria-label", action);
+			mobileDictionaryHandle.setAttribute("aria-expanded", String(!!open));
+		}
+		mobileDictionaryToggle.addEventListener("click", () => syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open")));
+		let dictionaryDrag = null;
+		let suppressHandleClick = false;
+		mobileDictionaryHandle.addEventListener("pointerdown", (event) => {
+			if (!isMobileFullscreen() || event.button !== 0) return;
+			suppressHandleClick = false;
+			const open = fullscreenOverlay.classList.contains("utst-mobile-dictionary-open");
+			const max = Math.min(windowRef.innerHeight * .3, 220);
+			dictionaryDrag = {
+				y: event.clientY,
+				height: mobileDictionaryArea.getBoundingClientRect().height,
+				open,
+				max
+			};
+			mobileDictionaryArea.classList.add("utst-dictionary-dragging");
+			mobileDictionaryHandle.setPointerCapture(event.pointerId);
+		});
+		mobileDictionaryHandle.addEventListener("pointermove", (event) => {
+			if (!dictionaryDrag) return;
+			const height = Math.max(50, Math.min(dictionaryDrag.max, dictionaryDrag.height + dictionaryDrag.y - event.clientY));
+			mobileDictionaryArea.style.setProperty("--utst-mobile-dictionary-height", `${height}px`);
+		});
+		function finishDictionaryDrag(event, cancelled = false) {
+			if (!dictionaryDrag) return;
+			const delta = event.clientY - dictionaryDrag.y;
+			const moved = Math.abs(delta) > 8;
+			const open = !cancelled && Math.abs(delta) > 30 ? delta < 0 : dictionaryDrag.open;
+			dictionaryDrag = null;
+			suppressHandleClick = moved;
+			mobileDictionaryArea.classList.remove("utst-dictionary-dragging");
+			mobileDictionaryArea.style.removeProperty("--utst-mobile-dictionary-height");
+			syncMobileDictionary(open);
+		}
+		mobileDictionaryHandle.addEventListener("pointerup", (event) => finishDictionaryDrag(event));
+		mobileDictionaryHandle.addEventListener("pointercancel", (event) => finishDictionaryDrag(event, true));
+		mobileDictionaryHandle.addEventListener("click", () => {
+			if (suppressHandleClick) {
+				suppressHandleClick = false;
+				return;
+			}
+			syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open"));
+		});
+		mobileDictionaryTitle.addEventListener("click", () => {
+			if (isMobileFullscreen()) syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open"));
+		});
+		documentRef.addEventListener("utst-dictionary-visibility-change", () => syncMobileDictionary(false));
+		syncMobileDictionary(false);
 		const imageButton = fullscreenOverlay.querySelector("#fullscreenImageImport");
 		const imageInput = fullscreenOverlay.querySelector("#fullscreenImageFile");
 		const imageStatus = fullscreenOverlay.querySelector("#fullscreenImageStatus");
@@ -6131,6 +9605,11 @@ SOFTWARE.
 			]) {
 				const element = translationBox.querySelector(selector) || fullscreenOverlay.querySelector(selector);
 				if (!element) continue;
+				if (isMobileFullscreen() && !isDictationSupported()) {
+					element.title = keyboardDictationMessages[getUiLanguage()] || keyboardDictationMessages.en;
+					element.setAttribute("aria-label", element.title);
+					continue;
+				}
 				element.title = imageMessage(element.disabled ? "Voice dictation is not supported by this browser" : element.getAttribute("aria-pressed") === "true" ? "Stop dictation" : "Start dictation");
 				element.setAttribute("aria-label", element.title);
 			}
@@ -6147,6 +9626,7 @@ SOFTWARE.
 			}
 		}
 		function updateFullscreenTexts() {
+			dictionary.refresh();
 			const overlayLabels = getOverlayLabels();
 			const langNames = getLanguageNames();
 			const sidePanelLabels = getSidePanelLabels(overlayLabels);
@@ -6161,7 +9641,10 @@ SOFTWARE.
 			if (fullscreenTitleEl) fullscreenTitleEl.textContent = isSidePanelViewport() ? "UTST" : overlayLabels.title;
 			if (fullscreenSourceLabel) fullscreenSourceLabel.textContent = overlayLabels.source;
 			if (fullscreenTargetLabel) fullscreenTargetLabel.textContent = overlayLabels.target;
-			if (fullscreenToggle) fullscreenToggle.title = isSidePanelViewport() ? sidePanelLabels.open : overlayLabels.open;
+			if (fullscreenToggle) {
+				fullscreenToggle.title = isSidePanelViewport() ? sidePanelLabels.open : overlayLabels.open;
+				fullscreenToggle.setAttribute("aria-label", fullscreenToggle.title);
+			}
 			if (fullscreenSettings) {
 				fullscreenSettings.title = settingsTitle;
 				fullscreenSettings.setAttribute("aria-label", settingsTitle);
@@ -6189,7 +9672,7 @@ SOFTWARE.
 			popupSnapshot = null;
 		}
 		function showDrawerSettings() {
-			if (!isSidePanelViewport() || !settingsPanel || !translationBox) return;
+			if (!isSidePanelViewport() && !isMobileFullscreen() || !settingsPanel || !translationBox) return;
 			if (fullscreenOverlay.classList.contains("utst-drawer-settings-open")) {
 				hideDrawerSettings();
 				return;
@@ -6253,7 +9736,7 @@ SOFTWARE.
 				const prev = fullscreenSourceLangSelect.value || "auto";
 				const sourceLanguageOptionsHtml = buildSourceLanguageOptionsHtml();
 				fullscreenSourceLangSelect.innerHTML = sourceLanguageOptionsHtml;
-				fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${prev}"]`) ? prev : "auto";
+				fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some((option) => option.value === prev) ? prev : "auto";
 			}
 			if (fullscreenTargetLangSelect) {
 				const prev = fullscreenTargetLangSelect.value || defaultTargetLang;
@@ -6265,6 +9748,12 @@ SOFTWARE.
 			updateFullscreenTargetCurrentLabel();
 		}
 		function openFullscreenOverlay() {
+			mobileDictionaryHasWord = false;
+			syncMobileDictionary(false);
+			if (fullscreenSourceDictate && !isDictationSupported()) {
+				fullscreenSourceDictate.disabled = !isMobileFullscreen();
+				fullscreenSourceDictate.setAttribute("aria-disabled", String(fullscreenSourceDictate.disabled));
+			}
 			const defaultTargetLang = getDefaultTargetLanguage();
 			const sidePanel = isSidePanelViewport();
 			stopDictation();
@@ -6283,12 +9772,14 @@ SOFTWARE.
 			fullscreenOverlay.style.display = "flex";
 			fullscreenClose.focus({ preventScroll: true });
 			fullscreenSource.value = getCurrentSelectedText() || "";
+			dictionary.clear();
 			fullscreenTarget.value = getCurrentTranslatedText() || "";
 			if (fullscreenSourceLangSelect) {
 				const srcVal = sourceLangSelect ? sourceLangSelect.value : "auto";
-				fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${srcVal}"]`) ? srcVal : "auto";
+				fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some((option) => option.value === srcVal) ? srcVal : "auto";
 			}
 			if (fullscreenTargetLangSelect) ensureFullscreenTargetLanguageValid(targetLangSelect ? targetLangSelect.value : defaultTargetLang);
+			dictionary.search(fullscreenSource.value.trim());
 			updateFullscreenSourceCurrentLabel();
 			updateFullscreenTargetCurrentLabel();
 			hideLanguagePanels();
@@ -6299,6 +9790,7 @@ SOFTWARE.
 			if (!fullscreenTarget.value && fullscreenSource.value.trim()) scheduleFullscreenTranslate(350, "translate");
 		}
 		function closeFullscreenOverlay() {
+			dictionary.clear();
 			imageRequestId++;
 			fileBatchId++;
 			imageWorker?.terminate().catch(() => {});
@@ -6342,6 +9834,7 @@ SOFTWARE.
 			cancelTranslation = translateText(text, srcLang, target, (translation, pos, resolvedTargetLang, error, _detectedLanguage) => {
 				if (requestId !== fullscreenTranslateRequestId) return;
 				setFullscreenLoading(false, reason === "language" ? "language" : "translate");
+				if (!error) dictionary.refreshSource();
 				fullscreenTarget.value = error ? "" : translation;
 				errorStatus.textContent = error?.message || "";
 				retry.hidden = !error;
@@ -6440,6 +9933,10 @@ SOFTWARE.
 				}
 			});
 			if (fullscreenSourceDictate) fullscreenSourceDictate.addEventListener("click", () => {
+				if (!isDictationSupported() && isMobileFullscreen()) {
+					showMobileDictationHelp(fullscreenSource, getUiLanguage());
+					return;
+				}
 				if (!isDictationSupported() || fullscreenSourceDictate.disabled) return;
 				const selectedSource = fullscreenSourceLangSelect ? fullscreenSourceLangSelect.value : "auto";
 				const detectedSource = getDetectedSourceLanguage();
@@ -6449,7 +9946,10 @@ SOFTWARE.
 					targetId: "fullscreen-source",
 					language: recognitionLanguage,
 					onTranscript: captureTextareaInsertion(fullscreenSource),
-					finalResultsOnly: mobile,
+					continuous: !mobile,
+					onError: () => {
+						if (isMobileFullscreen()) showMobileDictationHelp(fullscreenSource, getUiLanguage(), "error");
+					},
 					restartOnEnd: !mobile
 				});
 			});
@@ -6501,9 +10001,41 @@ SOFTWARE.
 			bindFullscreenLanguageSearchControls();
 		}
 		function bindFullscreenInputControls() {
+			const selectedWord = (textarea, language) => {
+				if (!isMobileFullscreen()) return wordAtOffset(textarea.value, textarea.selectionStart, language);
+				const word = normalizeDictionaryWord(textarea.value.slice(textarea.selectionStart, textarea.selectionEnd), language);
+				return isDictionaryWord(word) ? word : "";
+			};
+			const showMobileDictionary = (word) => {
+				if (!isMobileFullscreen() || !word || !loadDictionaryVisible("panel")) return;
+				mobileDictionaryHasWord = true;
+				syncMobileDictionary(true);
+			};
+			const clearMobileDictionary = () => {
+				dictionary.clear();
+				if (isMobileFullscreen()) {
+					mobileDictionaryHasWord = false;
+					syncMobileDictionary(false);
+				}
+			};
 			if (fullscreenSource) fullscreenSource.addEventListener("pointerdown", markFullscreenResizeStart);
 			if (fullscreenTarget) fullscreenTarget.addEventListener("pointerdown", markFullscreenResizeStart);
 			if (fullscreenSource) {
+				const lookupSourceWord = () => {
+					const language = fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
+					const word = selectedWord(fullscreenSource, language);
+					if (!word) return;
+					showMobileDictionary(word);
+					dictionary.search(word);
+				};
+				fullscreenSource.addEventListener("click", lookupSourceWord);
+				fullscreenSource.addEventListener("select", () => {
+					if (isMobileFullscreen() && fullscreenSource.getRootNode().activeElement === fullscreenSource) lookupSourceWord();
+				});
+				fullscreenSource.addEventListener("keyup", (event) => {
+					if (event.key === "Enter") lookupSourceWord();
+				});
+				fullscreenSource.addEventListener("input", clearMobileDictionary);
 				fullscreenSource.addEventListener("compositionstart", () => {
 					composing = true;
 					cancelTranslation();
@@ -6523,6 +10055,28 @@ SOFTWARE.
 					if (!composing) scheduleFullscreenTranslate(350);
 				});
 			}
+			if (fullscreenTarget) {
+				const lookupTargetWord = () => {
+					const word = selectedWord(fullscreenTarget, resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()));
+					if (!word) return;
+					showMobileDictionary(word);
+					dictionary.search(word, {
+						getSourceLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()),
+						getWordTargetLanguage: () => {
+							const source = fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
+							return source && source !== "auto" ? source : getUiLanguage();
+						}
+					});
+				};
+				fullscreenTarget.addEventListener("click", lookupTargetWord);
+				fullscreenTarget.addEventListener("select", () => {
+					if (isMobileFullscreen() && fullscreenTarget.getRootNode().activeElement === fullscreenTarget) lookupTargetWord();
+				});
+				fullscreenTarget.addEventListener("keyup", (event) => {
+					if (event.key === "Enter") lookupTargetWord();
+				});
+				fullscreenTarget.addEventListener("input", clearMobileDictionary);
+			}
 			fullscreenOverlay.addEventListener("keydown", (event) => {
 				if (event.key === "Escape") {
 					event.stopPropagation();
@@ -6530,12 +10084,14 @@ SOFTWARE.
 				}
 			});
 			if (fullscreenSourceLangSelect) fullscreenSourceLangSelect.addEventListener("change", () => {
+				dictionary.reload();
 				stopDictation("fullscreen-source");
 				if (fullscreenSourceLangSelect.value !== "auto") setDetectedSourceLanguage(fullscreenSourceLangSelect.value);
 				updateFullscreenSourceCurrentLabel();
 				scheduleFullscreenTranslate(0, "language");
 			});
 			if (fullscreenTargetLangSelect) fullscreenTargetLangSelect.addEventListener("change", () => {
+				dictionary.reload();
 				const defaultTargetLang = getDefaultTargetLanguage();
 				const validTarget = ensureFullscreenTargetLanguageValid(fullscreenTargetLangSelect.value);
 				setCurrentResolvedTargetLanguage(resolveTargetLanguageValue(validTarget, getCurrentResolvedTargetLanguage() || defaultTargetLang));
@@ -6547,12 +10103,13 @@ SOFTWARE.
 			if (!fullscreenSource || !fullscreenTarget || !fullscreenSourceLangSelect || !fullscreenTargetLangSelect) return;
 			const defaultTargetLang = getDefaultTargetLanguage();
 			stopSpeaking();
+			dictionary.clear();
 			const srcText = fullscreenSource.value;
 			fullscreenSource.value = fullscreenTarget.value;
 			fullscreenTarget.value = srcText;
 			const srcLang = fullscreenSourceLangSelect.value || "auto";
 			const tgtLang = fullscreenTargetLangSelect.value || defaultTargetLang;
-			fullscreenSourceLangSelect.value = fullscreenSourceLangSelect.querySelector(`option[value="${tgtLang}"]`) ? tgtLang : "auto";
+			fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some((option) => option.value === tgtLang) ? tgtLang : "auto";
 			let swappedTargetLang = srcLang;
 			if (swappedTargetLang === "auto") {
 				const detectedSourceLang = getDetectedSourceLanguage();
@@ -6594,9 +10151,165 @@ SOFTWARE.
 			updateLanguageGridCurrentLabel
 		};
 	}
+	var aboutTranslations = {
+		en: [
+			"About UTST",
+			"Open-source project · Apache-2.0",
+			"Tools and dependencies",
+			"Libraries",
+			"Services"
+		],
+		fr: [
+			"À propos d’UTST",
+			"Projet open source · Apache-2.0",
+			"Outils et dépendances",
+			"Bibliothèques",
+			"Services"
+		],
+		es: [
+			"Acerca de UTST",
+			"Proyecto de código abierto · Apache-2.0",
+			"Herramientas y dependencias",
+			"Bibliotecas",
+			"Servicios"
+		],
+		de: [
+			"Über UTST",
+			"Open-Source-Projekt · Apache-2.0",
+			"Werkzeuge und Abhängigkeiten",
+			"Bibliotheken",
+			"Dienste"
+		],
+		it: [
+			"Informazioni su UTST",
+			"Progetto open source · Apache-2.0",
+			"Strumenti e dipendenze",
+			"Librerie",
+			"Servizi"
+		],
+		pt: [
+			"Sobre o UTST",
+			"Projeto de código aberto · Apache-2.0",
+			"Ferramentas e dependências",
+			"Bibliotecas",
+			"Serviços"
+		],
+		ru: [
+			"Об UTST",
+			"Проект с открытым исходным кодом · Apache-2.0",
+			"Инструменты и зависимости",
+			"Библиотеки",
+			"Сервисы"
+		],
+		zh: [
+			"关于 UTST",
+			"开源项目 · Apache-2.0",
+			"工具和依赖项",
+			"库",
+			"服务"
+		],
+		ja: [
+			"UTST について",
+			"オープンソースプロジェクト · Apache-2.0",
+			"ツールと依存関係",
+			"ライブラリ",
+			"サービス"
+		],
+		ar: [
+			"حول UTST",
+			"مشروع مفتوح المصدر · Apache-2.0",
+			"الأدوات والتبعيات",
+			"المكتبات",
+			"الخدمات"
+		],
+		hi: [
+			"UTST के बारे में",
+			"ओपन सोर्स प्रोजेक्ट · Apache-2.0",
+			"टूल और निर्भरताएँ",
+			"लाइब्रेरी",
+			"सेवाएँ"
+		],
+		ko: [
+			"UTST 소개",
+			"오픈 소스 프로젝트 · Apache-2.0",
+			"도구 및 종속성",
+			"라이브러리",
+			"서비스"
+		],
+		tr: [
+			"UTST hakkında",
+			"Açık kaynaklı proje · Apache-2.0",
+			"Araçlar ve bağımlılıklar",
+			"Kütüphaneler",
+			"Hizmetler"
+		],
+		nl: [
+			"Over UTST",
+			"Open-sourceproject · Apache-2.0",
+			"Tools en afhankelijkheden",
+			"Bibliotheken",
+			"Diensten"
+		],
+		pl: [
+			"O UTST",
+			"Projekt open source · Apache-2.0",
+			"Narzędzia i zależności",
+			"Biblioteki",
+			"Usługi"
+		],
+		id: [
+			"Tentang UTST",
+			"Proyek sumber terbuka · Apache-2.0",
+			"Alat dan dependensi",
+			"Pustaka",
+			"Layanan"
+		],
+		vi: [
+			"Giới thiệu UTST",
+			"Dự án mã nguồn mở · Apache-2.0",
+			"Công cụ và thư viện phụ thuộc",
+			"Thư viện",
+			"Dịch vụ"
+		],
+		uk: [
+			"Про UTST",
+			"Проєкт із відкритим кодом · Apache-2.0",
+			"Інструменти та залежності",
+			"Бібліотеки",
+			"Сервіси"
+		],
+		he: [
+			"על UTST",
+			"פרויקט קוד פתוח · Apache-2.0",
+			"כלים ותלויות",
+			"ספריות",
+			"שירותים"
+		]
+	};
+	var communityTranslations = {
+		en: ["Contribute", "Issues and suggestions"],
+		fr: ["Contribuer", "Problèmes et suggestions"],
+		es: ["Contribuir", "Problemas y sugerencias"],
+		de: ["Mitwirken", "Probleme und Vorschläge"],
+		it: ["Contribuisci", "Problemi e suggerimenti"],
+		pt: ["Contribuir", "Problemas e sugestões"],
+		nl: ["Bijdragen", "Problemen en suggesties"],
+		ja: ["貢献する", "問題と提案"],
+		zh: ["参与贡献", "问题与建议"],
+		ru: ["Внести вклад", "Проблемы и предложения"],
+		ar: ["المساهمة", "المشكلات والاقتراحات"],
+		hi: ["योगदान दें", "समस्याएँ और सुझाव"],
+		ko: ["기여하기", "문제 및 제안"],
+		tr: ["Katkıda bulun", "Sorunlar ve öneriler"],
+		pl: ["Współtwórz", "Problemy i sugestie"],
+		id: ["Berkontribusi", "Masalah dan saran"],
+		vi: ["Đóng góp", "Vấn đề và đề xuất"],
+		uk: ["Зробити внесок", "Проблеми та пропозиції"],
+		he: ["לתרום", "בעיות והצעות"]
+	};
 	function createSettingsController({ ui, languageApi, runtimeState, speechApi, panelApi, fullscreenApi, themeApi, shortcutApi, languagePanelsApi, selectionApi }) {
-		const { defaultTranslateLangSelect, toolLanguageSelect, targetLangSelect, defaultTranslateLangLabel, toolLanguageLabel, panelThemeLabel, bubbleToggleLabel, bubbleBlacklistLabel, bubbleBlacklistAddButton, settingsButton, settingsHeaderTitle } = ui;
-		const { getBrowserLanguage, getDefaultTargetLanguage, getLanguageNames, getEnglishLanguageNames, getErrors, getLocalizedRuntimeState, getSupportedUiLanguages, getSavedTargetLanguage, persistDefaultTargetLanguage, getSettingsTextState, buildToolLanguageOptionsHtml, buildTargetLanguageOptions, ensureSelectValue } = languageApi;
+		const { defaultTranslateLangSelect, toolLanguageSelect, sourceLangSelect, targetLangSelect, defaultTranslateLangLabel, toolLanguageLabel, panelThemeLabel, bubbleBlacklistLabel, bubbleBlacklistAddButton, settingsButton, settingsHeaderTitle, settingsPanel } = ui;
+		const { getBrowserLanguage, getUiLanguage, getDefaultTargetLanguage, getLanguageNames, getEnglishLanguageNames, getErrors, getLocalizedRuntimeState, getSupportedUiLanguages, getSavedTargetLanguage, persistDefaultTargetLanguage, getSettingsTextState, buildToolLanguageOptionsHtml, buildSourceLanguageOptionsHtml, buildTargetLanguageOptions, ensureSelectValue } = languageApi;
 		const { getToolLanguagePreference, setToolLanguagePreference, setLocalizedRuntimeStateValues, setCurrentResolvedTargetLanguage } = runtimeState;
 		const { stopSpeaking } = speechApi;
 		const { handleLanguageChange, updateTranslatorTexts, updateNoTextErrorMessage } = panelApi;
@@ -6615,19 +10328,33 @@ SOFTWARE.
 			const englishLanguageNames = getEnglishLanguageNames();
 			return {
 				theme: langNames.settingsThemeLabel || englishLanguageNames.settingsThemeLabel || "Theme:",
-				bubble: langNames.settingsBubbleLabel || englishLanguageNames.settingsBubbleLabel || "Selection Bubble",
 				blacklist: langNames.settingsBlacklistLabel || englishLanguageNames.settingsBlacklistLabel || "Blacklist",
 				blacklistAdd: langNames.settingsBlacklistAdd || englishLanguageNames.settingsBlacklistAdd || "Add"
 			};
 		}
 		function updateSettingsTexts() {
+			const lang = String(getUiLanguage() || "en").toLowerCase().split("-")[0];
+			const about = aboutTranslations[lang] || aboutTranslations.en;
+			["utstAboutContribute", "utstAboutFeedback"].forEach((id, index) => {
+				const element = settingsPanel?.querySelector(`#${id}`);
+				if (element) element.textContent = (communityTranslations[lang] || communityTranslations.en)[index];
+			});
+			[
+				"utstAboutTitle",
+				"utstAboutOpenSource",
+				"utstAboutTools",
+				"utstAboutLibraries",
+				"utstAboutServices"
+			].forEach((id, index) => {
+				const element = settingsPanel?.querySelector(`#${id}`);
+				if (element) element.textContent = about[index];
+			});
 			const labels = getCurrentSettingsLabels();
 			const { settingsTitle, settingsDefaultLabel, settingsToolLabel } = getSettingsTextState();
 			if (settingsHeaderTitle) settingsHeaderTitle.textContent = settingsTitle;
 			if (defaultTranslateLangLabel) defaultTranslateLangLabel.textContent = settingsDefaultLabel;
 			if (toolLanguageLabel) toolLanguageLabel.textContent = settingsToolLabel;
 			if (panelThemeLabel) panelThemeLabel.textContent = labels.theme;
-			if (bubbleToggleLabel) bubbleToggleLabel.textContent = labels.bubble;
 			if (bubbleBlacklistLabel) bubbleBlacklistLabel.textContent = labels.blacklist;
 			if (bubbleBlacklistAddButton) bubbleBlacklistAddButton.textContent = labels.blacklistAdd;
 			if (settingsButton) settingsButton.title = settingsTitle;
@@ -6649,12 +10376,25 @@ SOFTWARE.
 			defaultTranslateLangSelect.innerHTML = refreshedTargetOptions;
 			ensureSelectValue(defaultTranslateLangSelect, savedDefaultValue);
 		}
+		function refreshSourceLanguageSelect() {
+			if (!sourceLangSelect) return;
+			const selected = sourceLangSelect.value;
+			const autoOption = sourceLangSelect.querySelector("option[value=\"auto\"]");
+			sourceLangSelect.innerHTML = buildSourceLanguageOptionsHtml();
+			const newAutoOption = sourceLangSelect.querySelector("option[value=\"auto\"]");
+			if (autoOption && newAutoOption) {
+				autoOption.textContent = newAutoOption.textContent;
+				newAutoOption.replaceWith(autoOption);
+			}
+			ensureSelectValue(sourceLangSelect, selected);
+		}
 		function applyToolLanguage(preference, { persist = false } = {}) {
 			const normalizedSelection = normalizeToolLanguagePreference(preference, getSupportedUiLanguages());
 			if (persist) saveToolLanguagePreference(normalizedSelection);
 			const previousErrors = getErrors();
 			setLocalizedRuntimeState(normalizedSelection);
 			updateSettingsTexts();
+			refreshSourceLanguageSelect();
 			updateTranslatorTexts();
 			updateFullscreenTexts();
 			refreshFullscreenLanguageSelects();
@@ -7010,7 +10750,7 @@ SOFTWARE.
 				"settingsThemeLabel": "سمة:",
 				"settingsBubbleLabel": "فقاعة الاختيار",
 				"settingsBlacklistLabel": "القائمة السوداء",
-				"settingsBlacklistAdd": "يضيف",
+				"settingsBlacklistAdd": "إضافة",
 				"settingsBlacklistEmpty": "لا توجد مواقع محجوبة."
 			},
 			"hi": {
@@ -7071,8 +10811,8 @@ SOFTWARE.
 				"he": "हिब्रू",
 				"settingsThemeLabel": "विषय:",
 				"settingsBubbleLabel": "चयन बुलबुला",
-				"settingsBlacklistLabel": "काला सूची में डालना",
-				"settingsBlacklistAdd": "जोड़ना",
+				"settingsBlacklistLabel": "अवरुद्ध साइटें",
+				"settingsBlacklistAdd": "जोड़ें",
 				"settingsBlacklistEmpty": "कोई अवरुद्ध साइटें नहीं."
 			},
 			"ko": {
@@ -7134,7 +10874,7 @@ SOFTWARE.
 				"settingsThemeLabel": "주제:",
 				"settingsBubbleLabel": "선택 버블",
 				"settingsBlacklistLabel": "블랙리스트",
-				"settingsBlacklistAdd": "추가하다",
+				"settingsBlacklistAdd": "추가",
 				"settingsBlacklistEmpty": "차단된 사이트가 없습니다."
 			},
 			"tr": {
@@ -7196,7 +10936,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Tema:",
 				"settingsBubbleLabel": "Seçim Balonu",
 				"settingsBlacklistLabel": "Kara liste",
-				"settingsBlacklistAdd": "Eklemek",
+				"settingsBlacklistAdd": "Ekle",
 				"settingsBlacklistEmpty": "Engellenen site yok."
 			},
 			"nl": {
@@ -7320,7 +11060,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Temat:",
 				"settingsBubbleLabel": "Bańka wyboru",
 				"settingsBlacklistLabel": "Czarna lista",
-				"settingsBlacklistAdd": "Dodać",
+				"settingsBlacklistAdd": "Dodaj",
 				"settingsBlacklistEmpty": "Brak zablokowanych witryn."
 			},
 			"id": {
@@ -7382,7 +11122,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Tema:",
 				"settingsBubbleLabel": "Gelembung Seleksi",
 				"settingsBlacklistLabel": "Daftar Hitam",
-				"settingsBlacklistAdd": "Menambahkan",
+				"settingsBlacklistAdd": "Tambah",
 				"settingsBlacklistEmpty": "Tidak ada situs yang diblokir."
 			},
 			"vi": {
@@ -7506,7 +11246,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Тема:",
 				"settingsBubbleLabel": "Вибір бульбашка",
 				"settingsBlacklistLabel": "Чорний список",
-				"settingsBlacklistAdd": "додати",
+				"settingsBlacklistAdd": "Додати",
 				"settingsBlacklistEmpty": "Немає заблокованих сайтів."
 			},
 			"he": {
@@ -7568,7 +11308,7 @@ SOFTWARE.
 				"settingsThemeLabel": "נוֹשֵׂא:",
 				"settingsBubbleLabel": "בועת בחירה",
 				"settingsBlacklistLabel": "רשימה שחורה",
-				"settingsBlacklistAdd": "לְהוֹסִיף",
+				"settingsBlacklistAdd": "הוספה",
 				"settingsBlacklistEmpty": "אין אתרים חסומים."
 			},
 			"fr": {
@@ -7818,7 +11558,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Tema:",
 				"settingsBubbleLabel": "Bolla di selezione",
 				"settingsBlacklistLabel": "Lista nera",
-				"settingsBlacklistAdd": "Aggiungere",
+				"settingsBlacklistAdd": "Aggiungi",
 				"settingsBlacklistEmpty": "Nessun sito bloccato."
 			},
 			"pt": {
@@ -7942,7 +11682,7 @@ SOFTWARE.
 				"settingsThemeLabel": "Тема:",
 				"settingsBubbleLabel": "Пузырь выбора",
 				"settingsBlacklistLabel": "Черный список",
-				"settingsBlacklistAdd": "Добавлять",
+				"settingsBlacklistAdd": "Добавить",
 				"settingsBlacklistEmpty": "Никаких заблокированных сайтов."
 			},
 			"zh-CN": {
@@ -8728,6 +12468,34 @@ SOFTWARE.
                 text-transform: none !important;
             }
 
+            .utst-about { padding-bottom: 12px; }
+            .utst-about-intro { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+            .utst-about-mark { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: rgba(100,145,225,.19); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+            .utst-about-mark img { width: 28px; height: 28px; object-fit: contain; }
+            :host(.utst-theme-light) img[data-utst-logo-src] { filter: invert(1) hue-rotate(180deg) !important; }
+            .utst-about-intro strong, .utst-about-intro div > span { display: block; }
+            .utst-about-intro strong { font-size: 13px; line-height: 1.35; }
+            .utst-about-version { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px; background: rgba(100,145,225,.15); font-size: 10px; font-weight: 650; white-space: nowrap; }
+            .utst-about-intro div > span { margin-top: 3px; font-size: 12px; opacity: .7; }
+            .utst-about-links { display: flex; flex-wrap: wrap; gap: 8px; }
+            .utst-about-links a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid rgba(128,145,170,.28); border-radius: 8px; color: inherit; text-decoration: none; font-size: 12px; font-weight: 650; }
+            .utst-about-links a svg, .utst-about-community a svg, .utst-greasyfork-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+            .utst-greasyfork-icon { filter: invert(1); }
+            html.utst-theme-light .utst-greasyfork-icon { filter: none; }
+            .utst-about-community { display: grid; gap: 2px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(128,145,170,.24); }
+            .utst-about-community a { display: flex; align-items: center; gap: 9px; padding: 8px 3px; color: inherit; text-decoration: none; font-size: 12px; opacity: .8; }
+            .utst-about-community a > span:last-child { margin-left: auto; }
+            .utst-about-community a:hover { opacity: 1; color: #78adff; }
+            .utst-about-community a:focus-visible { outline: 2px solid #6b9fff; outline-offset: 3px; }
+            .utst-about-links a:hover { background: rgba(128,145,170,.14); }
+            .utst-about-details { margin-top: 14px; border-top: 1px solid rgba(128,145,170,.24); }
+            .utst-about-details summary { padding: 11px 0; cursor: pointer; font-size: 12px; font-weight: 650; }
+            .utst-about-details summary:focus-visible, .utst-about-links a:focus-visible, .utst-about-resources a:focus-visible { outline: 2px solid #6b9fff; outline-offset: 3px; border-radius: 3px; }
+            .utst-about-resources { display: grid; gap: 10px; padding: 0 0 5px; }
+            .utst-about-resources div > span { font-size: 11px; font-weight: 700; opacity: .7; }
+            .utst-about-resources p { margin: 4px 0 0; font-size: 12px; line-height: 1.65; }
+            .utst-about-resources a { color: inherit; text-underline-offset: 3px; }
+
             .utst-settings-section-title::after {
                 content: '' !important;
                 flex: 1 1 auto !important;
@@ -8770,7 +12538,7 @@ SOFTWARE.
                 color: #203150 !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(select, input, .utst-shortcut-capture, .utst-shortcut-reset, #panelThemeTrigger, #bubbleBlacklistList) {
+            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(select, input:not([type="checkbox"]), .utst-shortcut-capture, .utst-shortcut-reset, #panelThemeTrigger, #bubbleBlacklistList) {
                 background: #ffffff !important;
                 border-color: #cbd5e1 !important;
                 color: #203150 !important;
@@ -8994,13 +12762,16 @@ SOFTWARE.
             @media (hover: hover) and (pointer: fine) {
                 #panelSpeakControl:hover #speakTooltip { display: flex !important; }
             }
-            #speakTooltip { flex-direction: column; align-items: stretch; gap: 0; min-width: 196px; }
+            #speakTooltip { flex-direction: column; align-items: stretch; gap: 3px; min-width: 205px; padding: 6px !important; border-radius: 12px !important; margin-bottom: 0; }
+            #speakTooltip .utst-speak-option svg { width: 17px; height: 17px; flex: 0 0 auto; opacity: .75; }
+            #speakTooltip .utst-speak-option { gap: 10px; }
+            #speakTooltip .utst-speak-option:focus-visible { outline: 2px solid #78adff !important; outline-offset: -2px !important; }
             #speakTooltip .utst-speak-option {
                 display: flex; width: 100%; min-height: 32px; border: 0; border-radius: 6px; padding: 7px 10px;
                 align-items: center; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
                 transition: background .15s ease;
             }
-            #speakTooltip .utst-speak-option + .utst-speak-option { border-top: 1px solid rgba(255,255,255,.14); }
+            #speakTooltip .utst-speak-option + .utst-speak-option { border-top: 0; }
             #speakTooltip .utst-speak-option:hover { background: rgba(255,255,255,.12); }
 
             #panelThemeCurrent,
@@ -9881,23 +13652,45 @@ SOFTWARE.
                 z-index: 2147483644 !important;
                 width: min(420px, calc(var(--utst-vw, 100vw) - 20px)) !important;
                 max-width: calc(var(--utst-vw, 100vw) - 20px) !important;
-                height: 340px !important;
+                height: min(300px, calc(var(--utst-vh, 100vh) - 20px)) !important;
+                max-height: calc(var(--utst-vh, 100vh) - 20px) !important;
                 min-height: 0 !important;
                 overflow: hidden !important;
                 padding: 60px 14px 12px !important;
                 border-radius: var(--utst-radius) !important;
                 overscroll-behavior: contain;
             }
+            #utstTranslationBox.utst-popup-expanded:not(.utst-settings-open) { height: min(var(--utst-expanded-popup-height, 520px), calc(var(--utst-vh, 100vh) - 20px)) !important; }
+            #utstTranslationBox.utst-popup-expanded #translationTextWrap { flex: 0 0 var(--utst-collapsed-target-height, 104px) !important; }
+            #utstTranslationBox.utst-popup-expanded #panelSourceSection { flex: 0 0 var(--utst-collapsed-source-height, 0px) !important; }
+            #utstTranslationBox.utst-popup-expanded #translatorPanel > .utst-dictionary:not(.utst-dictionary-empty) { flex: 1 1 0 !important; }
+            #utstTranslationBox.utst-dictionary-side:not(.utst-settings-open) { width: min(760px, calc(var(--utst-vw, 100vw) - 20px)) !important; }
+            #utstTranslationBox.utst-dictionary-side-closed #translatorPanel > .utst-dictionary { display: none !important; }
+            .utst-dictionary-toggle { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; color: inherit; opacity: .55; cursor: pointer; transition: opacity .15s ease, color .15s ease; }
+            .utst-dictionary-toggle[hidden] { display: none !important; }
+            .utst-dictionary-toggle:hover, .utst-dictionary-toggle[aria-expanded="true"] { opacity: 1; color: #78adff; }
+            .utst-dictionary-toggle:focus-visible { outline: 2px solid #6b9fff; outline-offset: 2px; border-radius: 4px; }
+            .utst-dictionary-toggle svg { width: 18px; height: 18px; }
+            #utstTranslationBox.utst-dictionary-side:not(.utst-settings-open) #translatorPanel {
+                display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; align-items: stretch;
+            }
+            #utstTranslationBox.utst-dictionary-side #panelLanguageRow { grid-column: 1; grid-row: 1; }
+            #utstTranslationBox.utst-dictionary-side #translationTextWrap { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0 !important; }
+            #utstTranslationBox.utst-dictionary-side #translatorPanel > .utst-dictionary {
+                grid-column: 2; grid-row: 1 / span 2; min-width: 0; min-height: 0; margin: 0;
+                padding-left: 14px; border-left: 1px solid rgba(128,145,170,.24);
+            }
             #dragHandle { height: 48px !important; padding-right: 108px !important; touch-action: none; }
             #panelHeaderActions { height: 48px !important; gap: 4px !important; padding: 0 6px !important; }
-            #panelHeaderActions :is(#settingsButton, #closeButton) {
+            #panelHeaderActions :is(#fullscreenToggle, #settingsButton, #closeButton) {
                 width: 36px; height: 36px; display: grid !important; place-items: center;
                 border-radius: 9px; opacity: .82 !important; flex: 0 0 auto;
                 background: transparent !important;
                 transition: opacity .16s ease, transform .16s ease !important;
             }
-            #panelHeaderActions :is(#settingsButton, #closeButton):hover,
-            #panelHeaderActions :is(#settingsButton, #closeButton):active { opacity: 1 !important; transform: none !important; }
+            #panelHeaderActions :is(#fullscreenToggle, #settingsButton, #closeButton):hover,
+            #panelHeaderActions :is(#fullscreenToggle, #settingsButton, #closeButton):active { opacity: 1 !important; transform: none !important; }
             #settingsButton:hover svg { stroke: #65a9ff !important; }
             #panelHeaderActions svg { width: 19px; height: 19px; }
             #panelHeaderActions [role="button"]:hover, #panelTextActions [role="button"]:hover { background: rgba(128,128,160,.16); }
@@ -9908,6 +13701,49 @@ SOFTWARE.
             .utst-language-picker select { pointer-events: none; width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: 40px; }
             .utst-language-trigger { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 7px; padding: 0; background: transparent; color: inherit; cursor: pointer; touch-action: pan-y; }
             #panelSwap { flex: 0 0 36px; width: 36px; height: 40px; padding: 0 !important; }
+            .utst-dictionary { position: relative; display: flex; flex-direction: column; flex: 0 1 43%; min-height: 40px; min-width: 0; margin-top: 12px; font-size: 13px; }
+            .utst-dictionary[hidden] { display: none !important; }
+            .utst-dictionary.utst-dictionary-empty { flex: 0 0 auto !important; min-height: 0 !important; }
+            .utst-dictionary-empty .utst-dictionary-results { display: none; }
+            #fullscreenPanel > .utst-dictionary { flex: 0 0 auto; max-height: 230px; }
+            #fullscreenPanel > .utst-dictionary .utst-dictionary-results { max-height: 185px; }
+            #fullscreenOverlay.utst-side-panel #fullscreenPanel > .utst-dictionary { flex: 0 1 40%; min-height: 90px; margin-top: 6px; }
+            #fullscreenOverlay.utst-drawer-settings-open #fullscreenPanel > .utst-dictionary { display: none; }
+            .utst-mobile-dictionary-toggle, .utst-mobile-dictionary-handle { display: none; }
+            .utst-dictionary-title { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 9px; color: inherit; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+            #translatorPanel > .utst-dictionary .utst-dictionary-title { padding-right: 40px; }
+            .utst-popup-expand { position: absolute; top: -9px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 6px; border: 0; border-radius: 7px; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
+            .utst-popup-expand[hidden] { display: none !important; }
+            .utst-popup-expand:hover { opacity: 1; color: #78adff; }
+            .utst-popup-expand:focus-visible { outline: 2px solid #6b9fff !important; outline-offset: 1px !important; }
+            .utst-popup-expand svg { width: 18px; height: 18px; transition: transform .18s ease; }
+            .utst-popup-expanded .utst-popup-expand svg { transform: rotate(180deg); }
+            .utst-dictionary-side .utst-popup-expand svg { transform: rotate(-90deg); }
+            .utst-dictionary-setting-title { margin: 16px 0 6px; font-size: 13px; font-weight: 600; }
+            .utst-popup-expanded-setting { margin-top: 0; }
+            .utst-dictionary-title::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .13; }
+            .utst-dictionary-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 0 0; line-height: 1.55; }
+            .utst-dictionary-results p { margin: 6px 0; overflow-wrap: anywhere; }
+            .utst-dictionary-hint { opacity: .7; }
+            .utst-dictionary-word { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+            .utst-dictionary-word strong { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
+            .utst-dictionary-word-translation { order: 2; flex-basis: 100%; display: flex; align-items: center; gap: 4px; margin-top: -6px; font-size: 12px; opacity: .7; }
+            .utst-dictionary-word-translation:empty { display: none; }
+            .utst-dictionary-phonetic, .utst-dictionary-example, .utst-dictionary-related { opacity: .76; }
+            .utst-dictionary-example { display: block; padding-left: 10px; border-left: 2px solid rgba(100,145,225,.5); font-style: italic; }
+            .utst-dictionary-example-translation { display: block; margin-top: 3px; font-style: normal; opacity: .8; }
+            .utst-dictionary-example-reference { display: block; margin: 3px 0 8px; font-size: 11px; opacity: .7; overflow-wrap: anywhere; }
+            .utst-dictionary-meaning { padding: 8px 0; border-top: 1px solid rgba(128,145,170,.22); }
+            .utst-dictionary-part { display: inline-block; padding: 2px 7px; border-radius: 5px; background: rgba(100,145,225,.18); font-size: 11px; font-weight: 700; }
+            .utst-dictionary-play { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 7px; border: 0; background: transparent; color: inherit; opacity: .7; cursor: pointer; transition: opacity .15s, transform .15s; }
+            .utst-dictionary-play:hover { opacity: 1; }
+            .utst-dictionary-play:active { transform: scale(.93); }
+            .utst-dictionary-play svg { width: 17px; height: 17px; }
+            .utst-dictionary-play-translated { width: 24px; height: 24px; padding: 4px; }
+            .utst-dictionary-play-translated svg { width: 14px; height: 14px; }
+            .utst-dictionary-play:focus-visible { outline: 2px solid #6b9fff !important; outline-offset: 2px !important; }
+            .utst-dictionary-footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+            .utst-dictionary-results a { color: inherit; font-size: 11px; opacity: .75; text-decoration: underline; }
             #panelSourceSection { display: none; }
             #panelSourceActions { display: none; }
             .utst-mobile-section-head { display: none; }
@@ -9923,19 +13759,19 @@ SOFTWARE.
             .utst-copy-success { color: #65d89b !important; opacity: 1 !important; }
             .utst-copy-success svg,
             .utst-copy-success svg * { stroke: #65d89b !important; }
-            #translationTextWrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-            #translationText { flex: 1; min-height: 60px !important; height: auto !important; max-height: none !important; padding: 12px !important; white-space: pre-wrap !important; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start !important; }
-            #panelTextActions { position: static !important; flex-shrink: 0; padding-top: 8px; gap: 8px; }
+            #translationTextWrap { display: flex; flex-direction: column; flex: 1 1 124px; min-height: 124px !important; }
+            #translationText { flex: 1; min-height: 80px !important; height: auto !important; max-height: none !important; padding: 12px !important; white-space: pre-wrap !important; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start !important; }
+            #panelTextActions { position: static !important; flex-shrink: 0; justify-content: flex-end !important; padding-top: 8px; gap: 8px; }
             #panelTextActions > div:last-child { gap: 6px !important; }
-            #panelTextActions :is(#fullscreenToggle, #panelDictate, #speakButton, #copyButton) {
+            #panelTextActions :is(#panelDictate, #speakButton, #copyButton) {
                 width: 36px !important; height: 36px !important; justify-content: center; align-items: center;
                 display: grid !important; place-items: center; border: 0; padding: 0; border-radius: 9px; opacity: .9 !important;
             }
-            #panelTextActions :is(#fullscreenToggle, #panelDictate, #speakButton, #copyButton) {
+            #panelTextActions :is(#panelDictate, #speakButton, #copyButton) {
                 background: transparent !important; transition: opacity .16s ease, transform .16s ease !important;
             }
-            #panelTextActions :is(#fullscreenToggle, #panelDictate, #speakButton, #copyButton):hover { opacity: 1 !important; }
-            #panelTextActions :is(#fullscreenToggle, #panelDictate, #speakButton, #copyButton):active { transform: scale(.9); }
+            #panelTextActions :is(#panelDictate, #speakButton, #copyButton):hover { opacity: 1 !important; }
+            #panelTextActions :is(#panelDictate, #speakButton, #copyButton):active { transform: scale(.9); }
             #speakTooltip { bottom: 100% !important; right: 0 !important; max-width: 100%; white-space: normal !important; }
             #panelTextActions svg { width: 19px; height: 19px; }
             #utstTranslationBox #settingsHeader { top: 52px !important; left: 12px; right: 12px; height: 44px; padding: 0 6px; }
@@ -9955,6 +13791,8 @@ SOFTWARE.
             .utst-inline-lang-panel { z-index: 2147483646 !important; }
             #utstBubbleCloseMenu { max-width: calc(var(--utst-vw, 100vw) - 20px); }
             @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
+                #settingsPanel .utst-toggle-row input[type="checkbox"] { flex: 0 0 36px; }
+                #fullscreenPanel > .utst-dictionary .utst-dictionary-title { touch-action: pan-x; }
                 #fullscreenOverlay { padding: 0 !important; align-items: stretch !important; overflow: hidden !important; }
                 #fullscreenPanel {
                     width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: 100% !important;
@@ -9963,6 +13801,42 @@ SOFTWARE.
                 }
                 #fullscreenHeader { margin-bottom: 8px !important; }
                 #fullscreenTitle { font-size: clamp(14px, 4vw, 17px) !important; }
+                #fullscreenOverlay:not(.utst-side-panel) #fullscreenSettings { display: flex !important; }
+                #fullscreenOverlay .utst-mobile-dictionary-toggle:not([hidden]) {
+                    display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 9px;
+                    padding: 9px; color: inherit; background: transparent; cursor: pointer;
+                }
+                #fullscreenOverlay .utst-mobile-dictionary-toggle svg { width: 20px; height: 20px; }
+                #fullscreenOverlay .utst-mobile-dictionary-toggle[aria-expanded="true"] { color: #78adff; }
+                #fullscreenOverlay:not(.utst-mobile-dictionary-available) #fullscreenPanel > .utst-dictionary { display: none !important; }
+                #fullscreenOverlay.utst-mobile-dictionary-available #fullscreenPanel > .utst-dictionary {
+                    --utst-mobile-dictionary-target: 50px;
+                    flex: 0 0 var(--utst-mobile-dictionary-height, var(--utst-mobile-dictionary-target)) !important;
+                    min-height: 0 !important; max-height: none; overflow: hidden; margin-top: 6px;
+                    transition: flex-basis .25s cubic-bezier(.2, .8, .2, 1);
+                }
+                #fullscreenOverlay.utst-mobile-dictionary-open #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: min(30vh, 220px); }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary.utst-dictionary-dragging { transition: none; }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-title { cursor: pointer; margin-bottom: 6px; }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-results { flex: 1 1 auto; min-height: 0; }
+                #fullscreenOverlay .utst-mobile-dictionary-handle {
+                    display: grid; place-items: center; flex: 0 0 20px; width: 100%; min-width: 0 !important;
+                    height: 20px; min-height: 20px !important; padding: 0; border: 0; background: transparent;
+                    color: inherit; cursor: grab; touch-action: none;
+                }
+                #fullscreenOverlay .utst-mobile-dictionary-handle:active { cursor: grabbing; }
+                #fullscreenOverlay .utst-mobile-dictionary-handle span { width: 36px; height: 4px; border-radius: 4px; background: currentColor; opacity: .38; }
+                @media (prefers-reduced-motion: reduce) { #fullscreenOverlay #fullscreenPanel > .utst-dictionary { transition: none; } }
+                #fullscreenOverlay .utst-fullscreen-actions > :is(button, div) {
+                    width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+                    border: 0 !important; background: transparent !important; flex: 0 0 40px;
+                }
+                #fullscreenOverlay .utst-fullscreen-actions svg { width: 18px !important; height: 18px !important; }
+                #fullscreenOverlay #fullscreenFileBadge:not([hidden]) {
+                    display: flex; flex: 0 0 auto; align-self: stretch; min-width: 0; max-width: 100%;
+                    overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch;
+                }
+                #fullscreenOverlay #fullscreenFileBadge .utst-file-badge { flex: 0 0 auto; }
                 #fullscreenColumns { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) 44px minmax(220px, 1fr); gap: 8px !important; min-height: 0 !important; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
                 .utst-fullscreen-column { min-height: 0; gap: 8px !important; }
                 #fullscreenSwap { align-self: center; justify-self: center; width: 44px !important; height: 44px !important; margin: 0 !important; transform: rotate(calc(90deg + var(--utst-swap-rot, 0deg))) !important; }
@@ -9976,6 +13850,10 @@ SOFTWARE.
                 #fullscreenSwap { transform: rotate(var(--utst-swap-rot, 0deg)) !important; }
             }
             @media (pointer: coarse), (max-width: 640px) {
+                .utst-mobile-dictation-help:not([hidden]) {
+                    flex: 0 0 auto; padding: 6px 9px; margin: 4px 0; border-radius: 7px;
+                    background: rgba(96, 150, 232, .16); color: inherit; font-size: 12px; line-height: 1.35;
+                }
                 :is(button, [role="button"]) { min-height: var(--utst-touch) !important; min-width: var(--utst-touch) !important; }
                 input:not([type="checkbox"]), textarea, select { font-size: 16px !important; }
                 .utst-language-picker select { height: 44px; }
@@ -10010,7 +13888,14 @@ SOFTWARE.
                     overflow: hidden !important;
                 }
                 #utstTranslationBox.utst-settings-open { height: min(530px, calc(var(--utst-vh, 100dvh) - 20px)) !important; }
+                #utstTranslationBox.utst-dictionary-side:not(.utst-settings-open) #translatorPanel { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+                #utstTranslationBox.utst-dictionary-side #panelLanguageRow { grid-column: 1 / -1; }
+                #utstTranslationBox.utst-dictionary-side #panelSourceSection { grid-column: 1; grid-row: 2; }
+                #utstTranslationBox.utst-dictionary-side #translationTextWrap { grid-row: 3; min-height: 0 !important; }
+                #utstTranslationBox.utst-dictionary-side #translatorPanel > .utst-dictionary { grid-row: 2 / span 2; padding-left: 10px; }
                 #panelLanguageRow { margin-bottom: 8px !important; }
+                .utst-dictionary { flex: 0 1 35%; min-height: 76px; margin-top: 5px; }
+                .utst-dictionary-results { padding: 0 4px 0 0; }
                 #panelSourceSection {
                     display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; max-height: none;
                     overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 8px; margin-bottom: 8px;
@@ -10033,14 +13918,14 @@ SOFTWARE.
                     overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
                 }
                 #translationTextWrap {
-                    display: flex !important; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0;
+                    display: flex !important; flex: 1 1 95px; flex-direction: column; min-width: 0; min-height: 95px !important;
                     overflow: hidden;
                 }
                 #utstTranslationBox #translationText,
                 html.utst-theme-blue #utstTranslationBox #translationText,
                 html.utst-theme-light #utstTranslationBox #translationText {
                     display: block !important; flex: 1 1 0; min-width: 0; min-height: 0 !important; width: 100% !important;
-                    height: auto !important; max-height: none !important; overflow: auto !important; white-space: pre-wrap !important;
+                    height: auto !important; min-height: 48px !important; max-height: none !important; overflow: auto !important; white-space: pre-wrap !important;
                     overflow-wrap: anywhere; writing-mode: horizontal-tb; overscroll-behavior: contain;
                     -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 8px 2px 4px !important;
                     background: transparent !important; border: 0 !important; border-radius: 0 !important;
@@ -10232,6 +14117,9 @@ SOFTWARE.
 
             :host(.utst-theme-light) #settingsPanel .utst-language-picker select {
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475b7c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") !important;
+                background-position: right 13px center !important;
+                background-repeat: no-repeat !important;
+                background-size: 16px !important;
             }
 
             :host(.utst-theme-light) #settingsPanel :is(.utst-language-picker select, #panelThemeTrigger):hover {
@@ -10279,6 +14167,217 @@ SOFTWARE.
                 max-width: calc(100% - 6px) !important;
             }
 
+            /* Modern settings cards */
+            #settingsPanel {
+                --utst-settings-card-radius: 12px;
+                --utst-settings-card-border: rgba(255, 255, 255, .11);
+                --utst-settings-card-bg: rgba(255, 255, 255, .045);
+            }
+
+            #settingsPanel .utst-settings-card {
+                box-sizing: border-box;
+                width: 100%;
+                margin: 0 0 10px;
+                padding: 12px;
+                border: 1px solid var(--utst-settings-card-border) !important;
+                border-radius: var(--utst-settings-card-radius) !important;
+                background: var(--utst-settings-card-bg) !important;
+                box-shadow: 0 6px 18px rgba(3, 8, 20, .08);
+            }
+
+            #settingsPanel .utst-settings-card > .utst-settings-section-title {
+                margin: 0 0 10px !important;
+                font-size: 12px !important;
+                line-height: 1.2;
+                font-weight: 750 !important;
+                letter-spacing: .06em !important;
+                text-transform: uppercase;
+                opacity: .78;
+            }
+
+            #settingsPanel .utst-settings-card > .utst-settings-section-title::after {
+                display: none !important;
+            }
+
+            #settingsPanel .utst-settings-card > label {
+                width: 100%;
+                max-width: none;
+                margin: 10px 0 5px !important;
+                color: rgba(244, 247, 255, .82) !important;
+                font-size: 12px !important;
+                font-weight: 620;
+            }
+
+            #settingsPanel .utst-settings-card > label:first-of-type {
+                margin-top: 0 !important;
+            }
+
+            #settingsPanel .utst-settings-card :is(.utst-language-picker, #panelThemePicker) {
+                width: 100% !important;
+                max-width: none !important;
+                margin-inline: 0 !important;
+            }
+
+            #settingsPanel .utst-settings-card :is(.utst-shortcut-control, .utst-shortcut-help) {
+                width: 100% !important;
+                max-width: none !important;
+                margin-inline: 0 !important;
+            }
+
+            #settingsPanel .utst-shortcut-capture,
+            #settingsPanel .utst-shortcut-reset,
+            #settingsPanel .utst-blacklist-input,
+            #settingsPanel .utst-blacklist-add {
+                min-height: 40px !important;
+                border-radius: 9px !important;
+            }
+
+            #settingsPanel .utst-shortcut-capture,
+            #settingsPanel .utst-shortcut-reset {
+                border: 1px solid var(--utst-settings-card-border) !important;
+                background: rgba(255, 255, 255, .065) !important;
+            }
+
+            #settingsPanel .utst-blacklist-controls {
+                width: 100%;
+            }
+
+            #settingsPanel .utst-blacklist-input {
+                background: rgba(255, 255, 255, .065) !important;
+                border: 1px solid var(--utst-settings-card-border) !important;
+            }
+
+            #settingsPanel .utst-blacklist-add {
+                background: #4f82d8 !important;
+            }
+
+            #settingsPanel .utst-blacklist-list {
+                border-color: var(--utst-settings-card-border) !important;
+                background: rgba(0, 0, 0, .10) !important;
+            }
+
+            #settingsPanel .utst-bubble-settings {
+                margin-top: 0 !important;
+                padding-top: 12px !important;
+                border-top: 1px solid var(--utst-settings-card-border) !important;
+            }
+
+            #settingsPanel .utst-bubble-settings > .utst-settings-section-title {
+                margin-top: 0 !important;
+            }
+
+            #settingsPanel .utst-toggle-row {
+                min-height: 40px;
+                box-sizing: border-box;
+                margin: 0 0 10px;
+                padding: 8px 10px;
+                border: 1px solid var(--utst-settings-card-border);
+                border-radius: 9px;
+                background: rgba(255, 255, 255, .035);
+            }
+
+            #settingsPanel .utst-settings-card.utst-about {
+                margin-bottom: 0;
+            }
+
+            html.utst-theme-light #settingsPanel {
+                --utst-settings-card-border: #dde4ef;
+                --utst-settings-card-bg: #ffffff;
+            }
+
+            html.utst-theme-light #settingsPanel .utst-settings-card {
+                box-shadow: 0 6px 18px rgba(30, 64, 175, .055);
+            }
+
+            html.utst-theme-light #settingsPanel .utst-settings-card > label,
+            html.utst-theme-light #settingsPanel .utst-toggle-row {
+                color: #4b5d75 !important;
+            }
+
+            #utstTranslationBox #settingsHeader { min-width: 0; }
+            #settingsHeaderTitle { flex: 0 0 auto; }
+            .utst-settings-section-picker { position: relative; min-width: 0; max-width: min(52%, 190px); margin-left: auto; }
+            #settingsHeader .utst-settings-section-trigger {
+                display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; padding: 6px 8px;
+                border: 0; border-radius: 9px;
+                background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+            }
+            #settingsHeader .utst-settings-section-trigger:hover { background: rgba(130, 165, 220, .16); }
+            .utst-settings-section-icon, .utst-settings-section-item-icon { display: grid; place-items: center; flex: 0 0 auto; color: #89b5fb; }
+            .utst-settings-section-icon svg, .utst-settings-section-item-icon svg { width: 16px; height: 16px; }
+            .utst-settings-section-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .utst-settings-section-chevron { flex: 0 0 auto; width: 14px; height: 14px; margin-left: auto; opacity: .65; transition: transform .16s ease; }
+            [aria-expanded="true"] > .utst-settings-section-chevron { transform: rotate(180deg); }
+            .utst-settings-section-menu {
+                position: absolute; top: calc(100% + 7px); right: 0; z-index: 20; width: max(100%, 220px);
+                max-width: min(260px, calc(var(--utst-vw, 100vw) - 48px)); max-height: min(218px, calc(var(--utst-vh, 100vh) - 130px));
+                overflow-y: auto; padding: 5px; box-sizing: border-box; border: 1px solid rgba(160, 184, 225, .2);
+                border-radius: 12px; background: #202b40; box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+            }
+            .utst-settings-section-menu[hidden] { display: none !important; }
+            #settingsHeader .utst-settings-section-item {
+                display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 9px; border: 0;
+                border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+            }
+            #settingsHeader .utst-settings-section-item:hover, #settingsHeader .utst-settings-section-item:focus-visible { background: rgba(130, 165, 220, .14); }
+            #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: rgba(110, 160, 240, .17); font-weight: 650; }
+            .utst-settings-section-item-label { flex: 1; min-width: 0; }
+            .utst-settings-section-check { width: 15px; height: 15px; opacity: 0; color: #89b5fb; }
+            [aria-checked="true"] > .utst-settings-section-check { opacity: 1; }
+            #settingsHeader :is(.utst-settings-section-trigger, .utst-settings-section-item):focus-visible { outline: 2px solid #78a8f4; outline-offset: -2px; }
+            :host(.utst-theme-dark) .utst-settings-section-menu { background: #242424; border-color: #484848; }
+            :host(.utst-theme-light) #settingsHeader .utst-settings-section-trigger:hover { background: #e4edf9; }
+            :host(.utst-theme-light) .utst-settings-section-menu { background: #fff; border-color: #d4dfed; box-shadow: 0 12px 30px rgba(34, 57, 91, .18); }
+            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: #eaf1fc; }
+            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:hover,
+            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:focus-visible { background: #f0f5fb; }
+            :host(.utst-theme-light) #settingsPanel :is(.utst-shortcut-capture, .utst-shortcut-reset, .utst-blacklist-input, .utst-blacklist-list, .utst-toggle-row) {
+                background: #f3f6fb !important; border-color: #d3deec !important;
+            }
+            :host(.utst-theme-light) #settingsPanel .utst-blacklist-add {
+                background: #315fae !important; color: #fff !important;
+            }
+            :host(.utst-theme-light) #settingsPanel .utst-blacklist-add:hover { background: #244b90 !important; }
+            #settingsPanel .utst-dictionary-side-group {
+                margin: 0 0 10px; border: 1px solid var(--utst-settings-card-border); border-radius: 9px;
+                background: rgba(255,255,255,.035); overflow: hidden;
+            }
+            #settingsPanel .utst-dictionary-side-group > .utst-toggle-row {
+                width: 100%; margin: 0; border: 0; border-radius: 0; background: transparent !important;
+            }
+            #settingsPanel .utst-dictionary-side-group > .utst-dictionary-side-always-setting {
+                width: calc(100% - 20px); margin-inline-start: 20px; border-top: 1px solid var(--utst-settings-card-border);
+            }
+            :host(.utst-theme-light) #settingsPanel .utst-dictionary-side-group { background: #f3f6fb; border-color: #d3deec; }
+            #settingsPanel .utst-dictionary-side-setting-disabled { opacity: .55; }
+            :host(.utst-theme-light) #utstTranslationBox .utst-dictionary-toggle[aria-expanded="true"] { color: #265cad !important; }
+            :host(.utst-theme-light) #utstTranslationBox :is(.utst-popup-expand, .utst-dictionary-toggle):hover { color: #265cad !important; }
+            :host(.utst-theme-light) #utstTranslationBox .utst-copy-success,
+            :host(.utst-theme-light) #utstTranslationBox .utst-copy-success svg,
+            :host(.utst-theme-light) #utstTranslationBox .utst-copy-success svg * { color: #147c48 !important; stroke: #147c48 !important; }
+
+            /* In the lower dictionary layout, the translation and dictionary share one scroll area. */
+            #utstTranslationBox.utst-dictionary-below:not(.utst-settings-open) #translatorPanel {
+                overflow-x: hidden !important; overflow-y: auto !important;
+                overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+            }
+            #utstTranslationBox.utst-dictionary-below #panelSourceSection,
+            #utstTranslationBox.utst-dictionary-below #translatorPanel > .utst-dictionary {
+                flex: 0 0 auto !important; max-height: none !important; overflow: visible !important;
+            }
+            #utstTranslationBox.utst-dictionary-below #translationTextWrap {
+                flex: 0 0 147px !important; height: 147px !important; overflow: visible !important;
+            }
+            #utstTranslationBox.utst-dictionary-below #translatorPanel > .utst-dictionary .utst-dictionary-results {
+                flex: 0 0 auto; overflow: visible; max-height: none;
+            }
+            #utstTranslationBox.utst-dictionary-below #panelSourceText {
+                flex: 0 0 auto !important; height: auto !important; max-height: none !important; overflow: visible !important;
+            }
+            #utstTranslationBox.utst-dictionary-below #translatorPanel #translationText {
+                flex: 1 1 0 !important; height: auto !important; min-height: 100px !important;
+                overflow-y: auto !important; overscroll-behavior: auto;
+            }
             @media (prefers-reduced-motion: reduce) {
                 *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
             }
@@ -10470,7 +14569,7 @@ SOFTWARE.
 					if (!text?.trim()) throw new Error(getErrorMessages().noText);
 					if (text.length > limits.maxText) throw new Error(`Maximum: ${limits.maxText.toLocaleString()} characters.`);
 					if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || "")) throw new Error(getErrorMessages().translation);
-					const results = await Promise.all(buildTranslationChunks(text).map((part) => chunk(part, source, target, controller.signal)));
+					const results = await Promise.all(buildUrlSafeTranslationChunks(text).map((part) => chunk(part, source, target, controller.signal)));
 					if (controller.signal.aborted) return;
 					const detected = results.find((result) => result.detected && isSupportedDetectedLanguage(result.detected))?.detected || null;
 					onDetectedLanguage(detected);
@@ -10488,7 +14587,8 @@ SOFTWARE.
 		}
 		return { translateText };
 	}
-	function createTranslationBoxView({ documentRef, root, logoUrl, settingsTitle, googleTranslateLanguages, targetLanguageOptionsHtml, overlayLabels, tooltips, settingsDefaultLabel, settingsToolLabel, toolLanguageOptionsHtml, langNames, shortcutLabel, shortcutResetLabel }) {
+	function createTranslationBoxView({ documentRef, root, uiLanguage, logoUrl, settingsTitle, sourceLanguageOptionsHtml, targetLanguageOptionsHtml, overlayLabels, tooltips, settingsDefaultLabel, settingsToolLabel, toolLanguageOptionsHtml, langNames, shortcutLabel, shortcutResetLabel }) {
+		const about = aboutTranslations[String(uiLanguage || "en").toLowerCase().split("-")[0]] || aboutTranslations.en;
 		const translationBox = documentRef.createElement("div");
 		translationBox.id = "utstTranslationBox";
 		applyDeclarations(translationBox, `
@@ -10525,13 +14625,16 @@ SOFTWARE.
             </div>
 
             <div id="panelHeaderActions" style="position:absolute; top:0; right:0; height:28px; display:flex; align-items:center; gap:10px; padding:0 8px; z-index:10;">
+                <button id="fullscreenToggle" type="button" title="${overlayLabels.open}" aria-label="${overlayLabels.open}" style="cursor:pointer; display:flex; align-items:center; justify-content:center; border:0; padding:0; background:transparent; color:inherit;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M14 4v16"></path></svg>
+                </button>
                 <div id="settingsButton" style="cursor:pointer; display:flex; align-items:center; opacity:0.85; transition:opacity 0.15s;" title="Settings">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
                         <path d="M19.4 15C19.2669 15.3016 19.2272 15.6362 19.286 15.9606C19.3448 16.285 19.4995 16.5843 19.73 16.82L19.79 16.88C19.976 17.0657 20.1235 17.2863 20.2241 17.5291C20.3248 17.7719 20.3766 18.0322 20.3766 18.295C20.3766 18.5578 20.3248 18.8181 20.2241 19.0609C20.1235 19.3037 19.976 19.5243 19.79 19.71C19.6043 19.896 19.3837 20.0435 19.1409 20.1441C18.8981 20.2448 18.6378 20.2966 18.375 20.2966C18.1122 20.2966 17.8519 20.2448 17.6091 20.1441C17.3663 20.0435 17.1457 19.896 16.96 19.71L16.9 19.65C16.6643 19.4195 16.365 19.2648 16.0406 19.206C15.7162 19.1472 15.3816 19.1869 15.08 19.32C14.7842 19.4468 14.532 19.6572 14.3543 19.9255C14.1766 20.1938 14.0813 20.5082 14.08 20.83V21C14.08 21.5304 13.8693 22.0391 13.4942 22.4142C13.1191 22.7893 12.6104 23 12.08 23C11.5496 23 11.0409 22.7893 10.6658 22.4142C10.2907 22.0391 10.08 21.5304 10.08 21V20.91C10.0723 20.579 9.96512 20.258 9.77251 19.9887C9.5799 19.7194 9.31074 19.5143 9 19.4C8.69838 19.2669 8.36381 19.2272 8.03941 19.286C7.71502 19.3448 7.41568 19.4995 7.18 19.73L7.12 19.79C6.93425 19.976 6.71368 20.1235 6.47088 20.2241C6.22808 20.3248 5.96783 20.3766 5.705 20.3766C5.44217 20.3766 5.18192 20.3248 4.93912 20.2241C4.69632 20.1235 4.47575 19.976 4.29 19.79C4.10405 19.6043 3.95653 19.3837 3.85588 19.1409C3.75523 18.8981 3.70343 18.6378 3.70343 18.375C3.70343 18.1122 3.75523 17.8519 3.85588 17.6091C3.95653 17.3663 4.10405 17.1457 4.29 16.96L4.35 16.9C4.58054 16.6643 4.73519 16.365 4.794 16.0406C4.85282 15.7162 4.81312 15.3816 4.68 15.08C4.55324 14.7842 4.34276 14.532 4.07447 14.3543C3.80618 14.1766 3.49179 14.0813 3.17 14.08H3C2.46957 14.08 1.96086 13.8693 1.58579 13.4942C1.21071 13.1191 1 12.6104 1 12.08C1 11.5496 1.21071 11.0409 1.58579 10.6658C1.96086 10.2907 2.46957 10.08 3 10.08H3.09C3.42099 10.0723 3.742 9.96512 4.0113 9.77251C4.28059 9.5799 4.48572 9.31074 4.6 9C4.73312 8.69838 4.77282 8.36381 4.714 8.03941C4.65519 7.71502 4.50054 7.41568 4.27 7.18L4.21 7.12C4.02405 6.93425 3.87653 6.71368 3.77588 6.47088C3.67523 6.22808 3.62343 5.96783 3.62343 5.705C3.62343 5.44217 3.67523 5.18192 3.77588 4.93912C3.87653 4.69632 4.02405 4.47575 4.21 4.29C4.39575 4.10405 4.61632 3.95653 4.85912 3.85588C5.10192 3.75523 5.36217 3.70343 5.625 3.70343C5.88783 3.70343 6.14808 3.75523 6.39088 3.85588C6.63368 3.95653 6.85425 4.10405 7.04 4.29L7.1 4.35C7.33568 4.58054 7.63502 4.73519 7.95941 4.794C8.28381 4.85282 8.61838 4.81312 8.92 4.68H9C9.29577 4.55324 9.54802 4.34276 9.72569 4.07447C9.90337 3.80618 9.99872 3.49179 10 3.17V3C10 2.46957 10.2107 1.96086 10.5858 1.58579C10.9609 1.21071 11.4696 1 12 1C12.5304 1 13.0391 1.21071 13.4142 1.58579C13.7893 1.96086 14 2.46957 14 3V3.09C14.0013 3.41179 14.0966 3.72618 14.2743 3.99447C14.452 4.26276 14.7042 4.47324 15 4.6C15.3016 4.73312 15.6362 4.77282 15.9606 4.714C16.285 4.65519 16.5843 4.50054 16.82 4.27L16.88 4.21C17.0657 4.02405 17.2863 3.87653 17.5291 3.77588C17.7719 3.67523 18.0322 3.62343 18.295 3.62343C18.5578 3.62343 18.8181 3.67523 19.0609 3.77588C19.3037 3.87653 19.5243 4.02405 19.71 4.21C19.896 4.39575 20.0435 4.61632 20.1441 4.85912C20.2448 5.10192 20.2966 5.36217 20.2966 5.625C20.2966 5.88783 20.2448 6.14808 20.1441 6.39088C20.0435 6.63368 19.896 6.85425 19.71 7.04L19.65 7.1C19.4195 7.33568 19.2648 7.63502 19.206 7.95941C19.1472 8.28381 19.1869 8.61838 19.32 8.92V9C19.4468 9.29577 19.6572 9.54802 19.9255 9.72569C20.1938 9.90337 20.5082 9.99872 20.83 10H21C21.5304 10 22.0391 10.2107 22.4142 10.5858C22.7893 10.9609 23 11.4696 23 12C23 12.5304 22.7893 13.0391 22.4142 13.4142C22.0391 13.7893 21.5304 14 21 14H20.91C20.5882 14.0013 20.2738 14.0966 20.0055 14.2743C19.7372 14.452 19.5268 14.7042 19.4 15Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
                     </svg>
                 </div>
-                <div id="closeButton" style="cursor:pointer; display:flex; align-items:center;" title="Fermer">
+                <div id="closeButton" style="cursor:pointer; display:flex; align-items:center;" title="${escapeHtml(fileMessage(uiLanguage, "Close"))}">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff5555" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -10550,8 +14653,7 @@ SOFTWARE.
         <div id="translatorPanel">
             <div id="panelLanguageRow" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;user-select: none;">
                 <select id="sourceLang" style="background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 6px; font-size: 13px; cursor: pointer; max-width: 40%;">
-                    <option value="auto">Detect language</option>
-            ${Object.entries(googleTranslateLanguages).map(([code, name]) => `<option value="${code}">${name}</option>`).join("")}
+            ${sourceLanguageOptionsHtml}
         </select>
                 <div id="panelSwap" title="Swap" style="color: #a0a0c0; padding: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: background 0.15s ease;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease; transform: rotate(var(--utst-panel-swap-rot, 0deg));">
@@ -10606,12 +14708,6 @@ SOFTWARE.
             </div>
 
             <div id="panelTextActions" style="position:absolute; bottom:6px; left:8px; right:8px; display:flex; justify-content:space-between; align-items:center;">
-                <div id="fullscreenToggle" style="cursor:pointer; display:flex; align-items:center; opacity:0.55; transition:opacity 0.15s ease;" title="${overlayLabels.open}">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                        <line x1="15" y1="4" x2="15" y2="20"></line>
-                    </svg>
-                </div>
                 <div style="display:flex; gap:14px; align-items:center;">
                     <button id="panelDictate" class="utst-dictate-button" type="button" title="Start dictation" aria-label="Start dictation" aria-pressed="false" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border:0; padding:0; background:transparent; color:inherit; opacity:0.55; transition:opacity 0.15s ease;">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -10630,8 +14726,8 @@ SOFTWARE.
                             </svg>
                         </button>
                         <div id="speakTooltip" role="menu" style="display:none; position:absolute; bottom:100%; right:0; background:rgba(12,12,26,0.97); color:#fff; padding:4px; border-radius:8px; font-size:12px; white-space:nowrap; z-index:10001; box-shadow:0 4px 18px rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12);">
-                            <button id="speakOriginal" class="utst-speak-option" type="button" role="menuitem">${tooltips.listenOriginal}</button>
-                            <button id="speakTranslated" class="utst-speak-option" type="button" role="menuitem">${tooltips.listenTranslated}</button>
+                            <button id="speakOriginal" class="utst-speak-option" type="button" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 15h6M9 18h4"/></svg><span>${tooltips.listenOriginal}</span></button>
+                            <button id="speakTranslated" class="utst-speak-option" type="button" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h10M5 15h14M5 20h10"/></svg><span>${tooltips.listenTranslated}</span></button>
                         </div>
                     </div>
                     <button id="copyButton" type="button" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border:0; padding:0; background:transparent; color:inherit; opacity:0.55; transition:opacity 0.15s ease;" title="Copy translation">
@@ -10658,7 +14754,8 @@ SOFTWARE.
 
         <div id="settingsPanel" style="display:none; padding:31px 20px 20px; min-height:176px; max-height:200px; min-width:370px; max-width:370px; overflow-y:auto; box-sizing:border-box;">
 
-        <div class="utst-settings-section-title" role="heading" aria-level="2">Langues</div>
+        <section class="utst-settings-card utst-settings-languages">
+        <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(fileMessage(uiLanguage, "Languages"))}</div>
         <label for="defaultTranslateLang" style="color:#fff; font-size:14px; display:block; margin-bottom:4px;">
         ${settingsDefaultLabel}
         </label>
@@ -10672,8 +14769,10 @@ SOFTWARE.
         <select id="toolLanguage" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:5px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:13px; cursor: pointer;">
         ${toolLanguageOptionsHtml}
         </select>
+        </section>
 
-        <div class="utst-settings-section-title" role="heading" aria-level="2">Apparence</div>
+        <section class="utst-settings-card utst-settings-appearance">
+        <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(fileMessage(uiLanguage, "Appearance"))}</div>
         <label for="panelTheme" style="color:#fff; font-size:14px; display:block; margin:12px 0 4px;">
         ${langNames.settingsThemeLabel}
         </label>
@@ -10691,8 +14790,10 @@ SOFTWARE.
         <option value="dark">${langNames.themes.dark}</option>
         <option value="light">${langNames.themes.light}</option>
         </select>
+        </section>
 
-        <div class="utst-settings-section-title" role="heading" aria-level="2">Raccourci</div>
+        <section class="utst-settings-card utst-settings-shortcut">
+        <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(fileMessage(uiLanguage, "Shortcut"))}</div>
         <label id="shortcutCaptureLabel" for="shortcutCaptureButton" style="color:#fff; font-size:14px; display:block; margin:12px 0 4px;">
         ${shortcutLabel}
         </label>
@@ -10701,9 +14802,10 @@ SOFTWARE.
             <button id="shortcutResetButton" class="utst-shortcut-reset" type="button" title="${shortcutResetLabel}">↺</button>
         </div>
         <div id="shortcutCaptureHelp" class="utst-shortcut-help"></div>
+        </section>
 
-        <div class="utst-bubble-settings">
-        <div class="utst-settings-section-title" role="heading" aria-level="2">Bulle de sélection</div>
+        <div class="utst-settings-card utst-bubble-settings">
+        <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(fileMessage(uiLanguage, "Selection bubble"))}</div>
         <label class="utst-toggle-row" for="selectionBubbleEnabled">
             <input id="selectionBubbleEnabled" type="checkbox" />
             <span>${langNames.settingsBubbleLabel}</span>
@@ -10718,6 +14820,29 @@ SOFTWARE.
         </div>
         <div id="bubbleBlacklistList" class="utst-blacklist-list utst-scroll"></div>
         </div>
+
+        <section class="utst-settings-card utst-about" aria-labelledby="utstAboutTitle">
+            <div id="utstAboutTitle" class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(about[0])}</div>
+            <div class="utst-about-intro">
+                <span class="utst-about-mark" aria-hidden="true"><img data-utst-logo-src="${logoUrl}" alt="" draggable="false"></span>
+                <div><strong>Ultimate Text Selection Translator <span class="utst-about-version">v1.6.0</span></strong><span id="utstAboutOpenSource">${escapeHtml(about[1])}</span></div>
+            </div>
+            <div class="utst-about-links">
+                <a href="https://github.com/DREwX-code/Ultimate-Text-Selection-Translator" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-1.89c-3.09.67-3.74-1.31-3.74-1.31-.51-1.29-1.24-1.64-1.24-1.64-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.49 0-1.21.43-2.2 1.14-2.98-.12-.28-.49-1.41.11-2.94 0 0 .93-.3 3.05 1.14A10.6 10.6 0 0 1 12 6.7c.94 0 1.89.13 2.77.37 2.11-1.44 3.04-1.14 3.04-1.14.6 1.53.23 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.59 5.2-5.07 5.48.4.35.75 1.02.75 2.06v2.6c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
+                <a href="https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text" target="_blank" rel="noopener noreferrer"><img class="utst-greasyfork-icon" src="https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/greasyfork.svg" alt="" loading="lazy">Greasy Fork <span aria-hidden="true">↗</span></a>
+            </div>
+            <details class="utst-about-details">
+                <summary id="utstAboutTools">${escapeHtml(about[2])}</summary>
+                <div class="utst-about-resources">
+                    <div><span id="utstAboutLibraries">${escapeHtml(about[3])}</span><p><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">Tesseract.js</a> · <a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener noreferrer">fflate</a> · <a href="https://www.fusejs.io/" target="_blank" rel="noopener noreferrer">Fuse.js</a></p></div>
+                    <div><span id="utstAboutServices">${escapeHtml(about[4])}</span><p><a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Google Translate</a> · <a href="https://wiktapi.dev/" target="_blank" rel="noopener noreferrer">WiktAPI</a> · <a href="https://www.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a> · <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a> · <a href="https://freedictionaryapi.com/" target="_blank" rel="noopener noreferrer">FreeDictionaryAPI.com</a></p></div>
+                </div>
+            </details>
+            <div class="utst-about-community">
+                <a href="https://github.com/DREwX-code/Ultimate-Text-Selection-Translator/contribute" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="20" r="2"/><path d="M6 6v12M18 6v2a4 4 0 0 1-4 4h-4a4 4 0 0 0-4 4"/></svg><span id="utstAboutContribute">Contribute</span><span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/DREwX-code/Ultimate-Text-Selection-Translator/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg><span id="utstAboutFeedback">Issues and suggestions</span><span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
 
         </div>
 
@@ -10980,7 +15105,6 @@ SOFTWARE.
 			shortcutCaptureButton: requireRef(translationBox, "#shortcutCaptureButton", "settings.shortcutCaptureButton"),
 			shortcutResetButton: requireRef(translationBox, "#shortcutResetButton", "settings.shortcutResetButton"),
 			shortcutCaptureHelp: requireRef(translationBox, "#shortcutCaptureHelp", "settings.shortcutCaptureHelp"),
-			bubbleToggleLabel: requireRef(translationBox, "label[for=\"selectionBubbleEnabled\"] span", "settings.bubbleToggleLabel"),
 			bubbleBlacklistLabel: requireRef(translationBox, "label[for=\"bubbleBlacklistInput\"]", "settings.bubbleBlacklistLabel")
 		};
 		const selection = {
@@ -11056,7 +15180,7 @@ SOFTWARE.
 			const utstUiRoot = utstUi.root;
 			const translationLibrary = getTranslationLibrary();
 			if (!translationLibrary || !translationLibrary.languageNames) {
-				console.error("[Ultimate Translator] Missing TraductionOutilTranslator language library.");
+				console.error("[UTST] Missing translation language library.");
 				return;
 			}
 			const browserLang = normalizeBrowserLanguage(navigator.language);
@@ -11075,7 +15199,7 @@ SOFTWARE.
 				return languageModel.buildTargetLanguageOptions(includeNavigator, langNames);
 			}
 			function buildToolLanguageOptionsHtml() {
-				return languageModel.buildToolLanguageOptionsHtml();
+				return languageModel.buildToolLanguageOptionsHtml(langNames);
 			}
 			function buildSourceLanguageOptionsHtml() {
 				return languageModel.buildSourceLanguageOptionsHtml(langNames);
@@ -11086,9 +15210,11 @@ SOFTWARE.
 			const translationBox = createTranslationBoxView({
 				documentRef: document,
 				root: utstUiRoot,
+				uiLanguage: resolveUiLang(toolLanguagePreference),
 				logoUrl: UTST_LOGO_URL,
 				settingsTitle,
 				googleTranslateLanguages,
+				sourceLanguageOptionsHtml,
 				targetLanguageOptionsHtml,
 				overlayLabels,
 				tooltips,
@@ -11124,7 +15250,7 @@ SOFTWARE.
 			});
 			const { closeButton: selectionBubbleClose, actionButton: selectionBubbleAction, closeMenu: bubbleCloseMenu, hideSiteButton: bubbleHideSiteButton, hideGlobalButton: bubbleHideGlobalButton } = uiRefs.selection;
 			const { sourceLangSelect, panelSwap, targetLangSelect, translationText, sourceText: panelSourceText, sourceLanguageLabel: panelSourceLanguageLabel, targetLanguageLabel: panelTargetLanguageLabel, sourceCopyButton: panelSourceCopy, sourceSpeakButton: panelSourceSpeak, sourceDictateButton: panelSourceDictate, dictateButton: panelDictate, loadingOverlay: panelLoadingOverlay, loadingTitle: panelLoadingTitle, speakButton, speakControl, speakTooltip, speakTranslated, speakOriginal, copyButton, settingsButton, backButton, closeButton, sourceAutoOption, translatorPanel, settingsPanel, settingsHeader, settingsHeaderTitle, fullscreenToggle, dragHandle } = uiRefs.panel;
-			const { defaultTargetSelect: defaultTranslateLangSelect, toolLanguageSelect, themeSelect: panelThemeSelect, themeTrigger: panelThemeTrigger, themeCurrent: panelThemeCurrent, themePanel: panelThemePanel, themeGrid: panelThemeGrid, selectionBubbleEnabledCheckbox, bubbleBlacklistInput, bubbleBlacklistAddButton, bubbleBlacklistList, defaultTargetLabel: defaultTranslateLangLabel, toolLanguageLabel, themeLabel: panelThemeLabel, shortcutCaptureLabel, shortcutCaptureButton, shortcutResetButton, shortcutCaptureHelp, bubbleToggleLabel, bubbleBlacklistLabel } = uiRefs.settings;
+			const { defaultTargetSelect: defaultTranslateLangSelect, toolLanguageSelect, themeSelect: panelThemeSelect, themeTrigger: panelThemeTrigger, themeCurrent: panelThemeCurrent, themePanel: panelThemePanel, themeGrid: panelThemeGrid, selectionBubbleEnabledCheckbox, bubbleBlacklistInput, bubbleBlacklistAddButton, bubbleBlacklistList, defaultTargetLabel: defaultTranslateLangLabel, toolLanguageLabel, themeLabel: panelThemeLabel, shortcutCaptureLabel, shortcutCaptureButton, shortcutResetButton, shortcutCaptureHelp, bubbleBlacklistLabel } = uiRefs.settings;
 			const { title: fullscreenTitleEl, closeButton: fullscreenClose, settingsButton: fullscreenSettings, resizeHandle: fullscreenResizeHandle, sourceLangSelect: fullscreenSourceLangSelect, targetLangSelect: fullscreenTargetLangSelect, sourceLangCurrent: fullscreenSourceLangCurrent, targetLangCurrent: fullscreenTargetLangCurrent, sourceLangSearch: fullscreenSourceLangSearch, targetLangSearch: fullscreenTargetLangSearch, sourceLangGrid: fullscreenSourceLangGrid, targetLangGrid: fullscreenTargetLangGrid, sourceLangPanel: fullscreenSourceLangPanel, targetLangPanel: fullscreenTargetLangPanel, sourceLangTrigger: fullscreenSourceLangTrigger, targetLangTrigger: fullscreenTargetLangTrigger, panel: fullscreenPanel, sourceLabel: fullscreenSourceLabel, targetLabel: fullscreenTargetLabel, swapButton: fullscreenSwap, sourceText: fullscreenSource, targetText: fullscreenTarget, sourceWrap: fullscreenSourceWrap, targetWrap: fullscreenTargetWrap, loadingOverlay: fullscreenLoadingOverlay, loadingTitle: fullscreenLoadingTitle, sourceCopyButton: fullscreenSourceCopy, sourceSpeakButton: fullscreenSourceSpeak, sourceDictateButton: fullscreenSourceDictate, targetCopyButton: fullscreenTargetCopy, targetSpeakButton: fullscreenTargetSpeak } = uiRefs.fullscreen;
 			if (panelThemePanel) {
 				panelThemePanel.classList.add("utst-inline-lang-panel");
@@ -11171,6 +15297,7 @@ SOFTWARE.
 				saveBubbleBlacklist,
 				getLanguageState: () => ({
 					langNames,
+					uiLanguage: resolveUiLang(toolLanguagePreference),
 					fallback: languageNames.en || {}
 				}),
 				onTranslateSelection: (text, position) => {
@@ -11248,24 +15375,41 @@ SOFTWARE.
 				let state = copyFeedbackStates.get(buttonEl);
 				if (!state) {
 					state = {
-						originalSvg: buttonEl.querySelector("svg")?.outerHTML || "",
+						originalSvg: buttonEl.querySelector("svg")?.cloneNode(true) || null,
 						timer: 0
 					};
 					copyFeedbackStates.set(buttonEl, state);
 				}
 				clearTimeout(state.timer);
 				const svg = buttonEl.querySelector("svg");
-				if (svg) svg.outerHTML = `<svg class="utst-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>`;
+				if (svg) {
+					const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+					check.classList.add("utst-copy-check");
+					for (const [name, value] of Object.entries({
+						viewBox: "0 0 24 24",
+						fill: "none",
+						stroke: "currentColor",
+						"stroke-width": "2.6",
+						"stroke-linecap": "round",
+						"stroke-linejoin": "round",
+						"aria-hidden": "true"
+					})) check.setAttribute(name, value);
+					const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+					path.setAttribute("d", "m5 12 4 4L19 6");
+					check.appendChild(path);
+					svg.replaceWith(check);
+				}
 				buttonEl.classList.add("utst-copy-success");
 				state.timer = setTimeout(() => {
 					const check = buttonEl.querySelector(".utst-copy-check");
-					if (check && state.originalSvg) check.outerHTML = state.originalSvg;
+					if (check && state.originalSvg) check.replaceWith(state.originalSvg);
 					buttonEl.classList.remove("utst-copy-success");
 					applyIconThemeColors();
 					copyFeedbackStates.delete(buttonEl);
 				}, 900);
 			}
 			const panelLanguageApi = {
+				getUiLanguage: () => resolveUiLang(toolLanguagePreference),
 				getBrowserLanguage: () => browserLang,
 				getErrors: () => errors,
 				getPanelTexts: () => ({
@@ -11283,8 +15427,13 @@ SOFTWARE.
 				resolveTargetSpeechLanguage,
 				getLanguageLabel
 			};
-			const translationApi = { translateText };
+			const translationApi = {
+				translateText,
+				translateDictionary: (...args) => dictionaryTranslationService.translateText(...args)
+			};
 			let dictationService = null;
+			let currentSpeakerId = null;
+			let speechPlaying = false;
 			const panelSpeechApi = {
 				stopSpeaking,
 				speak,
@@ -11438,7 +15587,7 @@ SOFTWARE.
 				if (titleEl) titleEl.textContent = getLoaderTitleByMode(loaderEl.dataset.mode);
 			}
 			function ensureSelectValue(selectEl, lang) {
-				if (selectEl.querySelector(`option[value="${lang}"]`)) {
+				if (Array.from(selectEl.options).some((option) => option.value === lang)) {
 					selectEl.value = lang;
 					return lang;
 				}
@@ -11446,27 +15595,29 @@ SOFTWARE.
 				return defaultTargetLang;
 			}
 			function getSavedTargetLanguage() {
-				return loadDefaultTargetLanguage(defaultTargetLang, (language) => !!targetLangSelect.querySelector(`option[value="${language}"]`));
+				return loadDefaultTargetLanguage(defaultTargetLang, (language) => Array.from(targetLangSelect.options).some((option) => option.value === language));
 			}
 			function persistDefaultTargetLanguage(lang) {
-				return saveDefaultTargetLanguage(lang, defaultTargetLang, (language) => !!defaultTranslateLangSelect.querySelector(`option[value="${language}"]`));
+				return saveDefaultTargetLanguage(lang, defaultTargetLang, (language) => Array.from(defaultTranslateLangSelect.options).some((option) => option.value === language));
 			}
 			const { initializeSettingsControls } = createSettingsController({
 				ui: {
 					defaultTranslateLangSelect,
 					toolLanguageSelect,
+					sourceLangSelect,
 					targetLangSelect,
 					defaultTranslateLangLabel,
 					toolLanguageLabel,
 					panelThemeLabel,
-					bubbleToggleLabel,
 					bubbleBlacklistLabel,
 					bubbleBlacklistAddButton,
 					settingsButton,
-					settingsHeaderTitle
+					settingsHeaderTitle,
+					settingsPanel
 				},
 				languageApi: {
 					getBrowserLanguage: () => browserLang,
+					getUiLanguage: () => resolveUiLang(toolLanguagePreference),
 					getDefaultTargetLanguage: () => defaultTargetLang,
 					getLanguageNames: () => langNames,
 					getEnglishLanguageNames: () => languageNames.en,
@@ -11481,6 +15632,7 @@ SOFTWARE.
 						settingsToolLabel
 					}),
 					buildToolLanguageOptionsHtml,
+					buildSourceLanguageOptionsHtml,
 					buildTargetLanguageOptions,
 					ensureSelectValue
 				},
@@ -11532,9 +15684,9 @@ SOFTWARE.
 			});
 			const translationService = createTranslationService({
 				getErrorMessages: () => errors,
-				isSupportedDetectedLanguage: (detected) => Boolean(googleTranslateLanguages[detected]),
+				isSupportedDetectedLanguage: (detected) => Object.prototype.hasOwnProperty.call(googleTranslateLanguages, detected),
 				onDetectedLanguage: (runDetectedLang) => {
-					if (runDetectedLang && sourceLangSelect.querySelector(`option[value="${runDetectedLang}"]`)) detectedSourceLang = runDetectedLang;
+					if (runDetectedLang && Array.from(sourceLangSelect.options).some((option) => option.value === runDetectedLang)) detectedSourceLang = runDetectedLang;
 					else {
 						sourceLangSelect.value = "auto";
 						detectedSourceLang = "auto";
@@ -11542,14 +15694,17 @@ SOFTWARE.
 					getFullscreenController().updateFullscreenSourceCurrentLabel();
 				}
 			});
+			const dictionaryTranslationService = createTranslationService({
+				getErrorMessages: () => errors,
+				isSupportedDetectedLanguage: () => false,
+				onDetectedLanguage: () => {}
+			});
 			function translateText(text, sourceLang, targetLang, callback, position) {
 				const target = resolveTargetLanguageValue(targetLang, getSavedTargetLanguage());
 				return translationService.translateText(text, sourceLang, target, (translation, resolved, error, detected) => {
 					callback(translation, position, resolved, error, detected);
 				});
 			}
-			let currentSpeakerId = null;
-			let speechPlaying = false;
 			const SPEECH_ACTIVE_STROKE = COPY_FEEDBACK_STROKE;
 			function setSpeakButtonVisualState(buttonEl, active) {
 				if (!buttonEl) return;
@@ -11598,6 +15753,11 @@ SOFTWARE.
 				fullscreenSourceDictate
 			].forEach((buttonEl) => {
 				if (!buttonEl) return;
+				if (window.matchMedia("(pointer: coarse), (max-width: 640px)").matches || buttonEl === fullscreenSourceDictate && window.matchMedia("(max-width: 640px), (pointer: coarse) and (max-height: 500px)").matches) {
+					buttonEl.title = keyboardDictationMessages[resolveUiLang(toolLanguagePreference)] || keyboardDictationMessages.en;
+					buttonEl.setAttribute("aria-label", buttonEl.title);
+					return;
+				}
 				buttonEl.disabled = true;
 				buttonEl.setAttribute("aria-disabled", "true");
 				buttonEl.title = fileMessage(resolveUiLang(toolLanguagePreference), "Voice dictation is not supported by this browser");
@@ -11762,9 +15922,9 @@ SOFTWARE.
 				if (context?.text) openTranslationPanelForText(context.text, context.position);
 				getFullscreenController().openFullscreenOverlay();
 			}
-			userscriptApi.registerMenuCommand("UTST — Ouvrir la traduction", openTranslationFromUserscriptMenu);
-			userscriptApi.registerMenuCommand("UTST — Ouvrir le volet de traduction", openSidePanelFromUserscriptMenu);
-			userscriptApi.registerMenuCommand("UTST — Désactiver la bulle sur ce site", () => {
+			userscriptApi.registerMenuCommand("UTST — Open translation", openTranslationFromUserscriptMenu);
+			userscriptApi.registerMenuCommand("UTST — Open translation panel", openSidePanelFromUserscriptMenu);
+			userscriptApi.registerMenuCommand("UTST — Disable selection bubble on this site", () => {
 				if (disableSelectionBubbleForCurrentSite()) scheduleSelectionBubbleUpdate(0);
 			});
 			[

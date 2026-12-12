@@ -1,6 +1,6 @@
 import { normalizeBrowserLanguage } from './utils.js';
 import { userscriptApi } from './userscript-api.js';
-import { buildTranslationChunks } from './text-segmentation.js';
+import { buildUrlSafeTranslationChunks } from './text-segmentation.js';
 
 export const TRANSLATION_LIMITS = Object.freeze({ maxText: 50000, concurrency: 3, timeout: 12000, cacheEntries: 80, cacheTTL: 300000 });
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
@@ -113,7 +113,7 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
                 if (!text?.trim()) throw new Error(getErrorMessages().noText);
                 if (text.length > limits.maxText) throw new Error(`Maximum: ${limits.maxText.toLocaleString()} characters.`);
                 if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || '')) throw new Error(getErrorMessages().translation);
-                const results = await Promise.all(buildTranslationChunks(text).map(part => chunk(part, source, target, controller.signal)));
+                const results = await Promise.all(buildUrlSafeTranslationChunks(text).map(part => chunk(part, source, target, controller.signal)));
                 if (controller.signal.aborted) return;
                 const detected = results.find(result => result.detected && isSupportedDetectedLanguage(result.detected))?.detected || null;
                 onDetectedLanguage(detected);

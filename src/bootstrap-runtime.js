@@ -1,4 +1,4 @@
-import { translationLibrary } from './library/translation.js';
+import { translationLibrary } from './locales/translation.js';
 import logoUrl from '../assets/icons/utst-icon-small.png?inline';
 
 export const UTST_LOGO_URL = logoUrl;

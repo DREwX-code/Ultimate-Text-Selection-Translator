@@ -1,5 +1,6 @@
 import { setStyledHtml } from './dom-styles.js';
 import { positionMenu } from './viewport.js';
+import { escapeHtml } from './utils.js';
 export function createThemeController({
     windowRef,
     host,
@@ -53,7 +54,7 @@ export function createThemeController({
 
     function getThemeLabelMarkup(themeValue) {
         const normalized = normalizePanelTheme(themeValue);
-        return `<span class="utst-theme-swatch" style="${getThemeSwatchStyle(normalized)}"></span><span>${getThemeDisplayLabel(normalized)}</span>`;
+        return `<span class="utst-theme-swatch" style="${getThemeSwatchStyle(normalized)}"></span><span>${escapeHtml(getThemeDisplayLabel(normalized))}</span>`;
     }
 
     function getIconDefaultStrokeColor() {

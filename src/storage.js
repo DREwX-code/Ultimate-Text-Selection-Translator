@@ -4,11 +4,15 @@ import { normalizeInitialToolLanguage } from './utils.js';
 export const TOOL_LANGUAGE_KEY = 'defaultToolLang';
 export const DEFAULT_TARGET_LANGUAGE_KEY = 'defaultTranslateLang';
 export const BUBBLE_ENABLED_KEY = 'selectionBubbleEnabled';
-export const BUBBLE_ENABLED_RECOVERY_KEY = 'selectionBubbleEnabledRecovery';
 export const BUBBLE_BLACKLIST_KEY = 'selectionBubbleBlacklist';
 export const PANEL_THEME_KEY = 'panelTheme';
 export const SHORTCUT_KEY = 'selectionShortcut';
 export const SIDE_PANEL_WIDTH_KEY = 'sidePanelWidth';
+export const POPUP_EXPANDED_KEY = 'popupExpandedByDefault';
+export const DICTIONARY_POPUP_KEY = 'dictionaryShowPopup';
+export const DICTIONARY_PANEL_KEY = 'dictionaryShowPanel';
+export const DICTIONARY_SIDE_KEY = 'dictionaryPopupSide';
+export const DICTIONARY_SIDE_ALWAYS_OPEN_KEY = 'dictionarySideAlwaysOpen';
 
 export const DEFAULT_TOOL_LANGUAGE = 'browser';
 export const DEFAULT_PANEL_THEME = 'blue';
@@ -16,8 +20,8 @@ export const DEFAULT_SELECTION_BUBBLE_ENABLED = true;
 export const DEFAULT_SIDE_PANEL_WIDTH = 440;
 export const DEFAULT_SHORTCUT = Object.freeze({
     ctrl: true,
-    alt: false,
-    shift: false,
+    alt: true,
+    shift: true,
     meta: false,
     key: 'l',
     code: 'KeyL',
@@ -42,19 +46,44 @@ export function saveToolLanguagePreference(preference) {
 }
 
 export function loadSelectionBubbleEnabled() {
-    // Earlier builds exposed a global "hide" entry directly in the bubble.
-    // Restore that stale hidden state once after the selection UI redesign so
-    // the translator remains discoverable; later explicit user choices persist.
-    if (userscriptApi.getValue(BUBBLE_ENABLED_RECOVERY_KEY, 0) < 1) {
-        userscriptApi.setValue(BUBBLE_ENABLED_RECOVERY_KEY, 1);
-        userscriptApi.setValue(BUBBLE_ENABLED_KEY, true);
-        return true;
-    }
     return userscriptApi.getValue(BUBBLE_ENABLED_KEY, DEFAULT_SELECTION_BUBBLE_ENABLED) !== false;
 }
 
 export function saveSelectionBubbleEnabled(enabled) {
     userscriptApi.setValue(BUBBLE_ENABLED_KEY, enabled);
+}
+
+export function loadPopupExpanded() {
+    return userscriptApi.getValue(POPUP_EXPANDED_KEY, false) === true;
+}
+
+export function savePopupExpanded(expanded) {
+    userscriptApi.setValue(POPUP_EXPANDED_KEY, !!expanded);
+}
+
+export function loadDictionaryVisible(surface) {
+    return userscriptApi.getValue(surface === 'panel' ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, true) !== false;
+}
+
+export function saveDictionaryVisible(surface, visible) {
+    userscriptApi.setValue(surface === 'panel' ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, !!visible);
+}
+
+export function loadDictionarySide() {
+    const mobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (max-width: 640px)').matches;
+    return userscriptApi.getValue(DICTIONARY_SIDE_KEY, !mobile) === true;
+}
+
+export function saveDictionarySide(enabled) {
+    userscriptApi.setValue(DICTIONARY_SIDE_KEY, !!enabled);
+}
+
+export function loadDictionarySideAlwaysOpen() {
+    return userscriptApi.getValue(DICTIONARY_SIDE_ALWAYS_OPEN_KEY, false) === true;
+}
+
+export function saveDictionarySideAlwaysOpen(enabled) {
+    userscriptApi.setValue(DICTIONARY_SIDE_ALWAYS_OPEN_KEY, !!enabled);
 }
 
 export function normalizePanelTheme(value) {
@@ -94,7 +123,9 @@ export function cloneDefaultShortcut() {
 
 export function loadShortcutSetting(normalizeShortcutCandidate) {
     const saved = userscriptApi.getValue(SHORTCUT_KEY, null);
-    const normalized = normalizeShortcutCandidate(saved);
+    const previousDefault = saved && saved.ctrl === true && !saved.alt && !saved.shift && !saved.meta
+        && (saved.code === 'KeyL' || (!saved.code && String(saved.key || '').toLowerCase() === 'l'));
+    const normalized = normalizeShortcutCandidate(previousDefault ? cloneDefaultShortcut() : saved);
     if (!saved || JSON.stringify(saved) !== JSON.stringify(normalized)) {
         userscriptApi.setValue(SHORTCUT_KEY, normalized);
     }
@@ -148,5 +179,5 @@ export function saveDefaultTargetLanguage(language, defaultLanguage, isValidLang
 
 export function initializeStorage() {
     return userscriptApi.initialize([TOOL_LANGUAGE_KEY, DEFAULT_TARGET_LANGUAGE_KEY, BUBBLE_ENABLED_KEY,
-        BUBBLE_ENABLED_RECOVERY_KEY, BUBBLE_BLACKLIST_KEY, PANEL_THEME_KEY, SHORTCUT_KEY, SIDE_PANEL_WIDTH_KEY]);
+        BUBBLE_BLACKLIST_KEY, PANEL_THEME_KEY, SHORTCUT_KEY, SIDE_PANEL_WIDTH_KEY, POPUP_EXPANDED_KEY, DICTIONARY_POPUP_KEY, DICTIONARY_PANEL_KEY, DICTIONARY_SIDE_KEY, DICTIONARY_SIDE_ALWAYS_OPEN_KEY]);
 }
