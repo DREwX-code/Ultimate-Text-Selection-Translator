@@ -109,3 +109,23 @@ test('case fallback preserves exact matches and retries lowercase only if needed
     assert.deepEqual(await lookupWithCaseFallback('US', 'en', 'fr', value => value, providers), [{ word: 'US' }]);
     assert.deepEqual(calls, ['US']);
 });
+
+test('dictionary lookup stops after cancellation and distinguishes missing entries from service errors', async () => {
+    let active = true;
+    const calls = [];
+    const providers = {
+        dictionary: async () => { calls.push('dictionary'); active = false; return []; },
+        freeDictionary: async () => { calls.push('fallback'); return []; },
+        wiktionary: async () => { calls.push('wiktionary'); return []; }
+    };
+    assert.deepEqual(await lookupWithCaseFallback('hello', 'en', 'fr', value => value, providers, () => active), []);
+    assert.deepEqual(calls, ['dictionary']);
+
+    const unavailable = async () => { throw new Error('offline'); };
+    await assert.rejects(lookupWithCaseFallback('hello', 'en', 'fr', value => value, {
+        dictionary: unavailable, freeDictionary: unavailable, wiktionary: unavailable
+    }), /Dictionary unavailable/);
+    assert.deepEqual(await lookupWithCaseFallback('hello', 'en', 'fr', value => value, {
+        dictionary: unavailable, freeDictionary: async () => [], wiktionary: unavailable
+    }), []);
+});

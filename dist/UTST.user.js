@@ -6226,34 +6226,34 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		}
 		return "";
 	}
-	async function lookupWithCaseFallback(word, source, target, stripHtml, providers = {}, isCurrent = () => true) {
+	function dictionaryCandidates(word, source) {
 		let lower;
 		try {
 			lower = word.toLocaleLowerCase(source && source !== "auto" ? source : void 0);
 		} catch {
 			lower = word.toLowerCase();
 		}
-		const candidates = lower === word ? [word] : [word, lower];
-		const wiki = providers.wiktionary || lookupWiktionary;
-		const rich = providers.wiktApi || lookupWiktApi;
-		const english = providers.dictionary || lookupDictionary;
-		const fallback = providers.freeDictionary || lookupFreeDictionary;
+		return lower === word ? [word] : [word, lower];
+	}
+	function dictionaryChecks(candidate, source, target, stripHtml, providers) {
+		const checks = [];
+		const language = source.split("-")[0].toLowerCase();
+		if (source !== "auto" && language !== "en") checks.push(() => (providers.wiktApi || lookupWiktApi)(candidate, source, target));
+		if (language === "en") checks.push(() => (providers.dictionary || lookupDictionary)(candidate));
+		if (source !== "auto") checks.push(() => (providers.freeDictionary || lookupFreeDictionary)(candidate, source));
+		checks.push(() => (providers.wiktionary || lookupWiktionary)(candidate, source, stripHtml));
+		return checks;
+	}
+	async function lookupWithCaseFallback(word, source, target, stripHtml, providers = {}, isCurrent = () => true) {
 		let successful = false;
-		for (const candidate of candidates) {
-			const checks = [];
-			if (source !== "auto" && source.split("-")[0].toLowerCase() !== "en") checks.push(() => rich(candidate, source, target));
-			if (source.split("-")[0].toLowerCase() === "en") checks.push(() => english(candidate));
-			if (source !== "auto") checks.push(() => fallback(candidate, source));
-			checks.push(() => wiki(candidate, source, stripHtml));
-			for (const check of checks) {
+		for (const candidate of dictionaryCandidates(word, source)) for (const check of dictionaryChecks(candidate, source, target, stripHtml, providers)) {
+			if (!isCurrent()) return [];
+			try {
+				const entries = await check();
+				successful = true;
 				if (!isCurrent()) return [];
-				try {
-					const entries = await check();
-					successful = true;
-					if (!isCurrent()) return [];
-					if (entries.length) return entries;
-				} catch {}
-			}
+				if (entries.length) return entries;
+			} catch {}
 		}
 		if (!successful) throw new Error("Dictionary unavailable");
 		return [];
@@ -6357,160 +6357,207 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		function refreshSource() {
 			if (lastWord && !lastOptions && lastSource !== getSourceLanguage()) search(lastWord);
 		}
-		async function search(word, options = null) {
+		async function lookupLemmaEntries(entries, source, target) {
+			const lemmas = [...new Set(entries.flatMap((entry) => (entry.meanings || []).flatMap((meaning) => (meaning.definitions || []).map((item) => item.lemma).filter(Boolean))))].slice(0, 2);
+			if (!lemmas.length) return entries;
+			const usable = (await Promise.all(lemmas.map(async (lemma) => {
+				const language = entries[0].sourceLanguage || source;
+				if (entries[0].source === "wiktapi") try {
+					const rich = await lookupWiktApi(lemma, language, target);
+					if (rich.length) return rich;
+				} catch {}
+				return lookupWiktionary(lemma, language, stripHtml).catch(() => []);
+			}))).flat().filter((entry) => entry.meanings?.some((meaning) => meaning.definitions?.some((item) => item.definition && !item.lemma)));
+			return [...entries, ...usable];
+		}
+		function trackTranslation(cancel) {
+			if (typeof cancel === "function") cancelTranslations.push(cancel);
+		}
+		function drawExample(element, text, highlight) {
+			element.replaceChildren();
+			for (const segment of exampleSegments(text, highlight)) if (segment.bold) line(element, "strong", segment.text);
+			else element.appendChild(documentRef.createTextNode(segment.text));
+		}
+		function needsTranslation(source, target) {
+			return !!translateDictionary && source !== "auto" && !!target && source.toLowerCase() !== target.toLowerCase();
+		}
+		function renderWordTranslation(header, entry, context) {
+			const wordTarget = context.options?.getWordTargetLanguage?.() || getWordTargetLanguage() || context.target;
+			const wordText = entry.word || context.word;
+			const wordLang = entry.sourceLanguage || context.source;
+			if (!needsTranslation(wordLang, wordTarget)) return;
+			const subtitle = line(header, "span", "", "utst-dictionary-word-translation");
+			trackTranslation(translateDictionary(wordText, wordLang, wordTarget, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				const value = translated.trim();
+				subtitle.appendChild(documentRef.createTextNode(value));
+				const translatedPlay = makeSpeakerButton(`${context.messages.audio}: ${value}`, "utst-dictionary-play-translated");
+				translatedPlay.addEventListener("click", () => speechApi.speak(value, wordTarget, `${speakerId}-translated`));
+				subtitle.appendChild(translatedPlay);
+			}));
+		}
+		function translateExampleWord(entry, context, exampleState) {
+			const wordLang = entry.sourceLanguage || context.source;
+			if (!needsTranslation(wordLang, context.target)) return;
+			trackTranslation(translateDictionary(entry.word || context.word, wordLang, context.target, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				exampleState.word = translated.trim();
+				exampleState.examples.forEach(({ element, text }) => drawExample(element, text, exampleState.word));
+			}));
+		}
+		function renderExample(group, definition, entry, context, exampleState) {
+			const example = line(group, "p", "", "utst-dictionary-example");
+			for (const segment of exampleSegments(definition.example, entry.word || context.word, definition.exampleOffsets)) if (segment.bold) line(example, "strong", segment.text);
+			else example.appendChild(documentRef.createTextNode(segment.text));
+			if (definition.exampleReference) line(group, "cite", definition.exampleReference, "utst-dictionary-example-reference");
+			const exampleLang = entry.sourceLanguage || "en";
+			if (!translateDictionary || !context.target || exampleLang.toLowerCase() === context.target.toLowerCase()) return;
+			trackTranslation(translateDictionary(definition.example, exampleLang, context.target, (translated, _resolved, error) => {
+				if (context.id !== generation || error || !translated?.trim()) return;
+				const translatedEl = line(example, "span", "", "utst-dictionary-example-translation");
+				exampleState.examples.push({
+					element: translatedEl,
+					text: translated
+				});
+				drawExample(translatedEl, translated, exampleState.word);
+				context.markTranslated();
+			}));
+		}
+		function renderRelatedWords(group, meaning, messages) {
+			for (const [key, label] of [["synonyms", messages.synonyms], ["antonyms", messages.antonyms]]) {
+				const words = [...new Set([...meaning[key] || [], ...(meaning.definitions || []).flatMap((item) => item[key] || [])])].slice(0, 8);
+				if (words.length) line(group, "p", `${label}: ${words.join(", ")}`, "utst-dictionary-related");
+			}
+		}
+		function renderMeaning(meaning, entry, context, exampleState) {
+			const group = documentRef.createElement("div");
+			group.className = "utst-dictionary-meaning";
+			results.appendChild(group);
+			if (meaning.partOfSpeech) translateInto(line(group, "span", meaning.partOfSpeech, "utst-dictionary-part"), meaning.partOfSpeech, "en", context.target, false, context.id, context.markTranslated);
+			for (const definition of (meaning.definitions || []).slice(0, 3)) {
+				if (definition.definition) translateInto(line(group, "p", definition.definition, "utst-dictionary-definition"), definition.definition, entry.definitionLanguage || "en", context.target, false, context.id, context.markTranslated);
+				if (definition.example) renderExample(group, definition, entry, context, exampleState);
+			}
+			renderRelatedWords(group, meaning, context.messages);
+		}
+		function renderEntry(entry, context) {
+			const header = documentRef.createElement("div");
+			header.className = "utst-dictionary-word";
+			results.appendChild(header);
+			line(header, "strong", entry.word || context.word);
+			if (entry.word && entry.word.toLocaleLowerCase() !== context.word.toLocaleLowerCase()) header.classList.add("utst-dictionary-lemma");
+			const phonetic = entry.phonetic || entry.phonetics?.find((p) => p.text)?.text;
+			if (phonetic) line(header, "span", phonetic, "utst-dictionary-phonetic");
+			renderWordTranslation(header, entry, context);
+			const exampleState = {
+				word: "",
+				examples: []
+			};
+			translateExampleWord(entry, context, exampleState);
+			const play = makeSpeakerButton(context.messages.audio);
+			header.appendChild(play);
+			play.addEventListener("click", () => speechApi.speak(entry.word || context.word, entry.sourceLanguage || (context.source === "auto" ? "en" : context.source), speakerId));
+			for (const meaning of (entry.meanings || []).slice(0, 4)) renderMeaning(meaning, entry, context, exampleState);
+		}
+		function sourceLink(entry, word) {
+			let sourceUrl = `https://${entry.source === "wiktapi" && WIKTAPI_EDITIONS.has(entry.definitionLanguage) ? entry.definitionLanguage : "en"}.wiktionary.org/wiki/${encodeURIComponent(entry.word || word)}`;
+			try {
+				const parsed = new URL(entry.sourceUrl || entry.sourceUrls?.[0]);
+				if (parsed.protocol === "https:" && /^[a-z-]+\.wiktionary\.org$/.test(parsed.hostname) && parsed.pathname.startsWith("/wiki/")) sourceUrl = parsed.href;
+			} catch {}
+			return sourceUrl;
+		}
+		function licenseLink(entry) {
+			let licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
+			try {
+				const parsed = new URL(entry.license?.url);
+				if (parsed.protocol === "https:" && parsed.hostname === "creativecommons.org" && /^\/licenses\/by-sa\/(?:3\.0|4\.0)\/?$/.test(parsed.pathname)) licenseUrl = parsed.href;
+			} catch {}
+			return licenseUrl;
+		}
+		function renderProviderLinks(footer, entries) {
+			if (entries.some((entry) => entry.source === "wiktapi")) addLink(footer, "WiktAPI", "https://wiktapi.dev/");
+			if (entries.some((entry) => entry.source === "freedictionaryapi")) addLink(footer, "FreeDictionaryAPI.com", "https://freedictionaryapi.com/");
+			if (entries.some((entry) => !entry.source)) addLink(footer, "Free Dictionary API", "https://dictionaryapi.dev/");
+		}
+		function renderFooter(entries, context) {
+			const footer = documentRef.createElement("div");
+			footer.className = "utst-dictionary-footer";
+			results.appendChild(footer);
+			renderProviderLinks(footer, entries);
+			const citedSources = new Set();
+			const citedLicenses = new Set();
+			for (const entry of entries) {
+				const sourceUrl = sourceLink(entry, context.word);
+				if (!citedSources.has(sourceUrl)) {
+					citedSources.add(sourceUrl);
+					addLink(footer, `${context.messages.wiki}: ${entry.word || context.word}`, sourceUrl);
+				}
+				const licenseUrl = licenseLink(entry);
+				if (!citedLicenses.has(licenseUrl)) {
+					citedLicenses.add(licenseUrl);
+					addLink(footer, licenseUrl.includes("/3.0") ? "CC BY-SA 3.0" : "CC BY-SA 4.0", licenseUrl);
+				}
+			}
+			if (!entries.length) addLink(footer, context.messages.wiki, `https://en.wiktionary.org/wiki/${encodeURIComponent(context.word)}`);
+			if (entries.length) {
+				context.translationNotice = line(footer, "span", (dictionaryExtraControls[context.target.toLowerCase().split("-")[0]] || dictionaryExtraControls.en)[5]);
+				context.translationNotice.hidden = !context.translatedContent;
+			}
+		}
+		function renderEntries(entries, context) {
+			results.replaceChildren();
+			if (!entries.length) line(results, "p", context.messages.missing, "utst-dictionary-hint");
+			for (const entry of entries.slice(0, 3)) renderEntry(entry, context);
+			renderFooter(entries, context);
+			onResultsChange(entries.some((entry) => (entry.meanings || []).some((meaning) => (meaning.definitions || []).some((item) => item.definition))));
+		}
+		function searchLanguage(options, method, fallback, defaultLanguage) {
+			return options?.[method]?.() || fallback() || defaultLanguage;
+		}
+		function createSearchContext(word, options) {
 			if (!isEnabled()) {
 				clear();
 				return;
 			}
-			const source = options?.getSourceLanguage?.() || getSourceLanguage() || "auto";
+			const source = searchLanguage(options, "getSourceLanguage", getSourceLanguage, "auto");
 			word = normalizeDictionaryWord(word, source);
 			if (!isDictionaryWord(word)) return;
 			clear();
 			lastWord = word;
 			lastOptions = options;
-			const target = options?.getTargetLanguage?.() || getTargetLanguage() || "en";
+			const target = searchLanguage(options, "getTargetLanguage", getTargetLanguage, "en");
 			lastSource = source;
 			lastTarget = target;
-			const messages = labels();
-			area.classList.remove("utst-dictionary-empty");
-			const id = generation;
-			let translatedContent = false;
-			let translationNotice;
-			const markTranslated = () => {
-				translatedContent = true;
-				if (translationNotice) translationNotice.hidden = false;
+			const context = {
+				word,
+				source,
+				target,
+				options,
+				messages: labels(),
+				id: generation,
+				translatedContent: false,
+				translationNotice: null
 			};
-			results.textContent = messages.loading;
+			context.markTranslated = () => {
+				context.translatedContent = true;
+				if (context.translationNotice) context.translationNotice.hidden = false;
+			};
+			area.classList.remove("utst-dictionary-empty");
+			results.textContent = context.messages.loading;
+			return context;
+		}
+		async function search(word, options = null) {
+			const context = createSearchContext(word, options);
+			if (!context) return;
 			try {
-				let entries = await lookupWithCaseFallback(word, source, target, stripHtml, {}, () => id === generation);
-				if (id !== generation) return;
-				const lemmas = [...new Set(entries.flatMap((entry) => (entry.meanings || []).flatMap((meaning) => (meaning.definitions || []).map((item) => item.lemma).filter(Boolean))))].slice(0, 2);
-				if (lemmas.length) {
-					const baseEntries = await Promise.all(lemmas.map(async (lemma) => {
-						const language = entries[0].sourceLanguage || source;
-						if (entries[0].source === "wiktapi") try {
-							const rich = await lookupWiktApi(lemma, language, target);
-							if (rich.length) return rich;
-						} catch {}
-						return lookupWiktionary(lemma, language, stripHtml).catch(() => []);
-					}));
-					if (id !== generation) return;
-					entries = [...entries, ...baseEntries.flat().filter((entry) => entry.meanings?.some((meaning) => meaning.definitions?.some((item) => item.definition && !item.lemma)))];
-				}
-				results.replaceChildren();
-				if (!entries.length) line(results, "p", messages.missing, "utst-dictionary-hint");
-				for (const entry of entries.slice(0, 3)) {
-					const header = documentRef.createElement("div");
-					header.className = "utst-dictionary-word";
-					results.appendChild(header);
-					line(header, "strong", entry.word || word);
-					if (entry.word && entry.word.toLocaleLowerCase() !== word.toLocaleLowerCase()) header.classList.add("utst-dictionary-lemma");
-					const phonetic = entry.phonetic || entry.phonetics?.find((p) => p.text)?.text;
-					if (phonetic) line(header, "span", phonetic, "utst-dictionary-phonetic");
-					const wordTarget = options?.getWordTargetLanguage?.() || getWordTargetLanguage() || target;
-					const wordText = entry.word || word;
-					const wordLang = entry.sourceLanguage || source;
-					if (translateDictionary && wordLang !== "auto" && wordTarget && wordLang.toLowerCase() !== wordTarget.toLowerCase()) {
-						const subtitle = line(header, "span", "", "utst-dictionary-word-translation");
-						const cancel = translateDictionary(wordText, wordLang, wordTarget, (translated, _resolved, error) => {
-							if (id !== generation || error || !translated?.trim()) return;
-							const value = translated.trim();
-							subtitle.appendChild(documentRef.createTextNode(value));
-							const translatedPlay = makeSpeakerButton(`${messages.audio}: ${value}`, "utst-dictionary-play-translated");
-							translatedPlay.addEventListener("click", () => speechApi.speak(value, wordTarget, `${speakerId}-translated`));
-							subtitle.appendChild(translatedPlay);
-						});
-						if (typeof cancel === "function") cancelTranslations.push(cancel);
-					}
-					let translatedExampleWord = "";
-					const translatedExamples = [];
-					const drawExample = (element, text, highlight) => {
-						element.replaceChildren();
-						for (const segment of exampleSegments(text, highlight)) if (segment.bold) line(element, "strong", segment.text);
-						else element.appendChild(documentRef.createTextNode(segment.text));
-					};
-					if (translateDictionary && wordLang !== "auto" && target && wordLang.toLowerCase() !== target.toLowerCase()) {
-						const cancel = translateDictionary(wordText, wordLang, target, (translated, _resolved, error) => {
-							if (id !== generation || error || !translated?.trim()) return;
-							translatedExampleWord = translated.trim();
-							translatedExamples.forEach(({ element, text }) => drawExample(element, text, translatedExampleWord));
-						});
-						if (typeof cancel === "function") cancelTranslations.push(cancel);
-					}
-					const play = makeSpeakerButton(messages.audio);
-					header.appendChild(play);
-					play.addEventListener("click", () => speechApi.speak(entry.word || word, entry.sourceLanguage || (source === "auto" ? "en" : source), speakerId));
-					for (const meaning of (entry.meanings || []).slice(0, 4)) {
-						const group = documentRef.createElement("div");
-						group.className = "utst-dictionary-meaning";
-						results.appendChild(group);
-						if (meaning.partOfSpeech) translateInto(line(group, "span", meaning.partOfSpeech, "utst-dictionary-part"), meaning.partOfSpeech, "en", target, false, id, markTranslated);
-						for (const definition of (meaning.definitions || []).slice(0, 3)) {
-							if (definition.definition) translateInto(line(group, "p", definition.definition, "utst-dictionary-definition"), definition.definition, entry.definitionLanguage || "en", target, false, id, markTranslated);
-							if (definition.example) {
-								const example = line(group, "p", "", "utst-dictionary-example");
-								for (const segment of exampleSegments(definition.example, entry.word || word, definition.exampleOffsets)) if (segment.bold) line(example, "strong", segment.text);
-								else example.appendChild(documentRef.createTextNode(segment.text));
-								if (definition.exampleReference) line(group, "cite", definition.exampleReference, "utst-dictionary-example-reference");
-								const exampleLang = entry.sourceLanguage || "en";
-								if (translateDictionary && target && exampleLang.toLowerCase() !== target.toLowerCase()) {
-									const cancel = translateDictionary(definition.example, exampleLang, target, (translated, _resolved, error) => {
-										if (id !== generation || error || !translated?.trim()) return;
-										const translatedEl = line(example, "span", "", "utst-dictionary-example-translation");
-										translatedExamples.push({
-											element: translatedEl,
-											text: translated
-										});
-										drawExample(translatedEl, translated, translatedExampleWord);
-										markTranslated();
-									});
-									if (typeof cancel === "function") cancelTranslations.push(cancel);
-								}
-							}
-						}
-						for (const [key, label] of [["synonyms", messages.synonyms], ["antonyms", messages.antonyms]]) {
-							const words = [...new Set([...meaning[key] || [], ...(meaning.definitions || []).flatMap((item) => item[key] || [])])].slice(0, 8);
-							if (words.length) line(group, "p", `${label}: ${words.join(", ")}`, "utst-dictionary-related");
-						}
-					}
-				}
-				const footer = documentRef.createElement("div");
-				footer.className = "utst-dictionary-footer";
-				results.appendChild(footer);
-				if (entries.some((entry) => entry.source === "wiktapi")) addLink(footer, "WiktAPI", "https://wiktapi.dev/");
-				if (entries.some((entry) => entry.source === "freedictionaryapi")) addLink(footer, "FreeDictionaryAPI.com", "https://freedictionaryapi.com/");
-				if (entries.some((entry) => !entry.source)) addLink(footer, "Free Dictionary API", "https://dictionaryapi.dev/");
-				const citedSources = new Set();
-				const citedLicenses = new Set();
-				for (const entry of entries) {
-					let sourceUrl = `https://${entry.source === "wiktapi" && WIKTAPI_EDITIONS.has(entry.definitionLanguage) ? entry.definitionLanguage : "en"}.wiktionary.org/wiki/${encodeURIComponent(entry.word || word)}`;
-					const proposed = entry.sourceUrl || entry.sourceUrls?.[0];
-					try {
-						const parsed = new URL(proposed);
-						if (parsed.protocol === "https:" && /^[a-z-]+\.wiktionary\.org$/.test(parsed.hostname) && parsed.pathname.startsWith("/wiki/")) sourceUrl = parsed.href;
-					} catch {}
-					if (!citedSources.has(sourceUrl)) {
-						citedSources.add(sourceUrl);
-						addLink(footer, `${messages.wiki}: ${entry.word || word}`, sourceUrl);
-					}
-					let licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
-					try {
-						const parsed = new URL(entry.license?.url);
-						if (parsed.protocol === "https:" && parsed.hostname === "creativecommons.org" && /^\/licenses\/by-sa\/(?:3\.0|4\.0)\/?$/.test(parsed.pathname)) licenseUrl = parsed.href;
-					} catch {}
-					if (!citedLicenses.has(licenseUrl)) {
-						citedLicenses.add(licenseUrl);
-						addLink(footer, licenseUrl.includes("/3.0") ? "CC BY-SA 3.0" : "CC BY-SA 4.0", licenseUrl);
-					}
-				}
-				if (!entries.length) addLink(footer, messages.wiki, `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`);
-				if (entries.length) {
-					translationNotice = line(footer, "span", (dictionaryExtraControls[target.toLowerCase().split("-")[0]] || dictionaryExtraControls.en)[5]);
-					translationNotice.hidden = !translatedContent;
-				}
-				onResultsChange(entries.some((entry) => (entry.meanings || []).some((meaning) => (meaning.definitions || []).some((item) => item.definition))));
+				const entries = await lookupWithCaseFallback(context.word, context.source, context.target, stripHtml, {}, () => context.id === generation);
+				if (context.id !== generation) return;
+				const completeEntries = await lookupLemmaEntries(entries, context.source, context.target);
+				if (context.id !== generation) return;
+				renderEntries(completeEntries, context);
 			} catch {
-				if (id === generation) results.textContent = messages.error;
+				if (context.id === generation) results.textContent = context.messages.error;
 			}
 		}
 		documentRef.addEventListener("utst-dictionary-visibility-change", () => {
