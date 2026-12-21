@@ -1,7 +1,13 @@
-import { dictionaryExtraControls, dictionarySideAlwaysLabels, dictionaryMessages, dictionaryVisibilityLabels, dictionarySideLabels, formatDictionaryHeading } from './locales/dictionary-locales.js';
-import { createDictionaryPanel, wordAtOffset } from './dictionary.js';
-import { loadPopupExpanded, savePopupExpanded, loadDictionaryVisible, saveDictionaryVisible, loadDictionarySide, saveDictionarySide, loadDictionarySideAlwaysOpen, saveDictionarySideAlwaysOpen } from './storage.js';
-import { getViewport, clampPosition } from './viewport.js';
+import { hideNotice, showNotice } from './notice.js';
+import { usesMobileEditors } from './native-text-editor.js';
+import { localeKey } from './locales/additional.js';
+import { bindDictionaryTrigger, dictionaryEnabled, trigger } from './privacy.js';
+import { dictionaryHighlightLabels, dictionaryExtraControls, dictionarySideAlwaysLabels, dictionaryMessages, dictionaryVisibilityLabels, dictionarySideLabels } from './locales/dictionary-locales.js';
+import { createDictionaryPanel } from './dictionary.js';
+import { editorWordRange, isDictionaryWord } from './dictionary-selection.js';
+import { createDictionaryHighlighter } from './dictionary-highlight.js';
+import { resolveDictionaryLanguage, loadDictionaryHighlight, saveDictionaryHighlight, loadPopupExpanded, savePopupExpanded, loadDictionaryVisible, saveDictionaryVisible, loadDictionarySide, saveDictionarySide, loadDictionarySideAlwaysOpen, saveDictionarySideAlwaysOpen } from './storage.js';
+import { getViewport, clampPosition, positionSectionMenu } from './viewport.js';
 import { fileMessage } from './locales/file-locales.js';
 import { showMobileDictationHelp } from './mobile-dictation.js';
 
@@ -78,6 +84,7 @@ export function createPanelController({
     } = dictationApi || {};
     const { placeBoxAtSelection, restorePopupOverflow = () => {} } = layoutApi;
     const {
+        clearPageSelection,
         hideSelectionBubble,
         hideBubbleCloseMenu,
         scheduleSelectionBubbleUpdate
@@ -108,7 +115,14 @@ export function createPanelController({
     let dictionaryHasEntries = false;
     let autoExpandWanted = false;
     let dictionarySideOpen = loadDictionarySideAlwaysOpen();
-    const dictionary = createDictionaryPanel({ documentRef, container: translatorPanel, getLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(), speechApi, speakerId: 'panel-dictionary', isEnabled: () => loadDictionaryVisible('popup'), getSourceLanguage: () => sourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : sourceLangSelect.value, getTargetLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(), getWordTargetLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()), translateDictionary: translationApi.translateDictionary, onResultsChange: handleDictionaryResults });
+    let lastDictionarySelection = null;
+    const wordHighlight = createDictionaryHighlighter({ documentRef, windowRef, source: panelSourceText, target: translationText, isEnabled: loadDictionaryHighlight });
+    function clearDictionaryHighlight() { lastDictionarySelection = null; wordHighlight.clear(); }
+    function selectDictionaryWord(element, range) {
+        lastDictionarySelection = { element, range };
+        if (loadDictionaryVisible('popup') && (!loadDictionarySide() || dictionarySideOpen)) wordHighlight.selectRange(element, range);
+    }
+    const dictionary = createDictionaryPanel({ documentRef, container: translatorPanel, getLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(), speechApi, speakerId: 'panel-dictionary', isEnabled: () => loadDictionaryVisible('popup'), getSourceLanguage: () => sourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : sourceLangSelect.value, getTargetLanguage: () => resolveDictionaryLanguage(languageApi.getUiLanguage?.() || getBrowserLanguage()), getWordTargetLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()), translateDictionary: translationApi.translateDictionary, onResultsChange: handleDictionaryResults, onClear: clearDictionaryHighlight });
     const dictionaryButton = documentRef.createElement('button');
     dictionaryButton.type = 'button';
     dictionaryButton.className = 'utst-dictionary-toggle';
@@ -125,8 +139,7 @@ export function createPanelController({
     const expandedCheckbox = documentRef.createElement('input');
     expandedCheckbox.type = 'checkbox';
     expandedCheckbox.checked = loadPopupExpanded();
-    const dictionarySettingTitle = documentRef.createElement('div');
-    dictionarySettingTitle.className = 'utst-dictionary-setting-title';
+    const dictionarySettingTitle = settingsPanel.querySelector('.utst-settings-dictionary .utst-settings-section-title');
     const expandedLabel = documentRef.createElement('span');
     expandedSetting.append(expandedCheckbox, expandedLabel);
     const visibilitySettings = ['popup', 'panel'].map(surface => {
@@ -139,6 +152,14 @@ export function createPanelController({
         });
         return { row, input, label };
     });
+    const highlightSetting = documentRef.createElement('label'); highlightSetting.className = 'utst-toggle-row utst-dictionary-highlight-setting';
+    const highlightCheckbox = documentRef.createElement('input'); highlightCheckbox.type = 'checkbox'; highlightCheckbox.checked = loadDictionaryHighlight();
+    const highlightLabel = documentRef.createElement('span'); highlightSetting.append(highlightCheckbox, highlightLabel);
+    highlightCheckbox.addEventListener('change', () => {
+        saveDictionaryHighlight(highlightCheckbox.checked);
+        documentRef.dispatchEvent(new windowRef.Event('utst-dictionary-highlight-change'));
+    });
+    documentRef.addEventListener('utst-dictionary-highlight-change', () => { if (!loadDictionaryHighlight()) wordHighlight.clear(); });
     const sideSetting = documentRef.createElement('label'); sideSetting.className = 'utst-toggle-row utst-dictionary-side-setting';
     const sideCheckbox = documentRef.createElement('input'); sideCheckbox.type = 'checkbox'; sideCheckbox.checked = loadDictionarySide();
     const sideLabel = documentRef.createElement('span'); sideLabel.id = 'utstDictionarySideLabel'; sideSetting.append(sideCheckbox, sideLabel);
@@ -150,6 +171,7 @@ export function createPanelController({
     sideGroup.append(sideSetting, sideAlwaysSetting);
     function syncDictionarySide() {
         const enabled = loadDictionarySide() && loadDictionaryVisible('popup');
+        if (enabled && !dictionarySideOpen) wordHighlight.clear();
         sideAlwaysCheckbox.disabled = !enabled;
         sideAlwaysSetting.classList.toggle('utst-dictionary-side-setting-disabled', !enabled);
         translationBox.classList.toggle('utst-dictionary-side', enabled && dictionarySideOpen);
@@ -164,7 +186,7 @@ export function createPanelController({
     sideAlwaysCheckbox.addEventListener('change', () => { saveDictionarySideAlwaysOpen(sideAlwaysCheckbox.checked); dictionarySideOpen = sideAlwaysCheckbox.checked; syncDictionarySide(); });
     documentRef.addEventListener('utst-dictionary-visibility-change', syncDictionarySide);
     syncDictionarySide();
-    settingsPanel.querySelector('#panelTheme').after(dictionarySettingTitle, ...visibilitySettings.map(item => item.row), sideGroup, expandedSetting);
+    settingsPanel.querySelector('#utstDictionaryDisplay').append(...visibilitySettings.map(item => item.row), highlightSetting, sideGroup, expandedSetting);
     const sectionPicker = documentRef.createElement('div');
     sectionPicker.className = 'utst-settings-section-picker';
     const sectionTrigger = documentRef.createElement('button');
@@ -177,21 +199,37 @@ export function createPanelController({
     sectionMenu.className = 'utst-settings-section-menu';
     sectionMenu.setAttribute('role', 'menu');
     sectionMenu.hidden = true;
-    sectionPicker.append(sectionTrigger, sectionMenu);
+    sectionMenu.id = 'utstSectionMenu';
+    sectionTrigger.setAttribute('aria-controls', sectionMenu.id);
+    sectionPicker.appendChild(sectionTrigger);
+    translationBox.getRootNode().appendChild(sectionMenu);
     const sections = Array.from(settingsPanel.querySelectorAll('.utst-settings-card'));
     const sectionHeadings = sections.map(section => section.querySelector('.utst-settings-section-title'));
     const sectionIcons = [
         '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
         '<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1.7A3.3 3.3 0 0 0 21 11.4 8.6 8.6 0 0 0 12 3Z"/><circle cx="7.8" cy="11" r=".8"/><circle cx="10" cy="7.5" r=".8"/><circle cx="14" cy="7.5" r=".8"/><circle cx="17" cy="10.5" r=".8"/>',
+        '<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>',
         '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9h1M11 9h1M15 9h1M7 12h1M11 12h1M15 12h1M8 15.5h8"/>',
         '<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 10h8M8 13h5"/>',
+        '<path d="M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>',
         '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
     ];
     const iconMarkup = index => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sectionIcons[index] || sectionIcons[4]}</svg>`;
     const sectionItems = sections.map((section, index) => {
+        const accent = section.matches('.utst-settings-appearance, .utst-about') ? 'violet'
+            : section.matches('.utst-settings-dictionary, .utst-privacy') ? 'teal' : 'blue';
+        section.dataset.sectionAccent = accent;
+        const marker = documentRef.createElement('span');
+        marker.className = 'utst-card-icon';
+        marker.setAttribute('aria-hidden', 'true');
+        marker.innerHTML = iconMarkup(index);
+        section.prepend(marker);
         const item = documentRef.createElement('button');
         item.type = 'button';
         item.className = 'utst-settings-section-item';
+        item.dataset.sectionAccent = accent;
+        item.tabIndex = -1;
+        if (section.classList.contains('utst-settings-shortcut')) item.classList.add('utst-shortcut-item');
         item.setAttribute('role', 'menuitemradio');
         item.innerHTML = `<span class="utst-settings-section-item-icon">${iconMarkup(index)}</span><span class="utst-settings-section-item-label"></span><svg class="utst-settings-section-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>`;
         item.addEventListener('click', () => {
@@ -206,12 +244,26 @@ export function createPanelController({
     });
     settingsHeader.appendChild(sectionPicker);
     let currentSection = 0;
+    function repositionSectionMenu() {
+        if (!sectionMenu.hidden) positionSectionMenu(sectionMenu, sectionTrigger, windowRef);
+    }
     function setSectionMenuOpen(open) {
+        if (sectionMenu.hidden === !open) return;
         sectionMenu.hidden = !open;
         sectionTrigger.setAttribute('aria-expanded', String(open));
+        const listen = open ? 'addEventListener' : 'removeEventListener';
+        for (const target of [windowRef, windowRef.visualViewport].filter(Boolean)) {
+            target[listen]('resize', repositionSectionMenu);
+            target[listen]('scroll', repositionSectionMenu);
+        }
+        if (open) {
+            repositionSectionMenu();
+            sectionItems[currentSection].focus({ preventScroll: true });
+        }
     }
     function updateCurrentSettingsSection(index) {
         currentSection = index;
+        sectionTrigger.dataset.sectionAccent = sections[index].dataset.sectionAccent;
         const title = sectionHeadings[index]?.textContent.trim() || '';
         sectionTrigger.querySelector('.utst-settings-section-current').textContent = title;
         sectionTrigger.querySelector('.utst-settings-section-icon').innerHTML = iconMarkup(index);
@@ -228,7 +280,7 @@ export function createPanelController({
         const panelTop = settingsPanel.getBoundingClientRect().top;
         let current = 0;
         sections.forEach((section, index) => {
-            if (section.getBoundingClientRect().top <= panelTop + 28) current = index;
+            if (section.offsetHeight && section.getBoundingClientRect().top <= panelTop + 28) current = index;
         });
         if (settingsPanel.scrollTop > 0 && settingsPanel.scrollTop + settingsPanel.clientHeight >= settingsPanel.scrollHeight - 2) current = sections.length - 1;
         updateCurrentSettingsSection(current);
@@ -247,24 +299,37 @@ export function createPanelController({
         sectionItems[event.key === 'ArrowDown' ? 0 : sectionItems.length - 1]?.focus();
     });
     sectionMenu.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setSectionMenuOpen(false); sectionTrigger.focus(); return; }
+        if (event.key === 'Tab' || event.key === 'Escape') {
+            if (event.key === 'Escape') event.preventDefault();
+            event.stopPropagation();
+            setSectionMenuOpen(false);
+            sectionTrigger.focus({ preventScroll: true });
+            return;
+        }
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
-        const index = sectionItems.indexOf(sectionMenu.getRootNode().activeElement);
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? sectionItems.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + sectionItems.length) % sectionItems.length;
-        sectionItems[next]?.focus();
+        const visibleItems = sectionItems.filter(item => item.offsetHeight);
+        const index = visibleItems.indexOf(sectionMenu.getRootNode().activeElement);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? visibleItems.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + visibleItems.length) % visibleItems.length;
+        visibleItems[next]?.focus();
     });
-    documentRef.addEventListener('click', event => { if (!eventPathContains(event, sectionPicker)) setSectionMenuOpen(false); });
+    function dismissSectionMenu(event) {
+        if (!sectionMenu.hidden && !eventPathContains(event, sectionPicker) && !eventPathContains(event, sectionMenu)) {
+            setSectionMenuOpen(false);
+        }
+    }
+    documentRef.addEventListener('pointerdown', dismissSectionMenu, true);
+    documentRef.addEventListener('focusin', dismissSectionMenu, true);
     settingsPanel.addEventListener('scroll', syncSettingsSectionFromScroll, { passive: true });
     const sectionLabelObserver = new windowRef.MutationObserver(syncSettingsSectionLabels);
     sectionHeadings.filter(Boolean).forEach(heading => sectionLabelObserver.observe(heading, { childList: true, characterData: true, subtree: true }));
     sectionLabelObserver.observe(settingsHeaderTitle, { childList: true, characterData: true, subtree: true });
     syncSettingsSectionLabels();
     function updateExpandLabels() {
-        const lang = String(languageApi.getUiLanguage?.() || getBrowserLanguage()).toLowerCase().split('-')[0];
+        const lang = localeKey(String(languageApi.getUiLanguage?.() || getBrowserLanguage()));
         const [setting, expand, collapse, openDictionary, closeDictionary] = dictionaryExtraControls[lang] || dictionaryExtraControls.en;
         const expanded = translationBox.classList.contains('utst-popup-expanded');
-        dictionarySettingTitle.textContent = formatDictionaryHeading((dictionaryMessages[lang] || dictionaryMessages.en)[0], lang);
+        dictionarySettingTitle.textContent = (dictionaryMessages[lang] || dictionaryMessages.en)[0];
         const sideMode = loadDictionarySide() && loadDictionaryVisible('popup');
         const sideLabelText = dictionarySideOpen ? closeDictionary : openDictionary;
         dictionaryButton.title = sideLabelText;
@@ -273,6 +338,7 @@ export function createPanelController({
 
         visibilitySettings.forEach((item, index) => { item.label.textContent = (dictionaryVisibilityLabels[lang] || dictionaryVisibilityLabels.en)[index]; });
 
+        highlightLabel.textContent = dictionaryHighlightLabels[lang] || dictionaryHighlightLabels.en;
         sideLabel.textContent = dictionarySideLabels[lang] || dictionarySideLabels.en;
         sideAlwaysLabel.textContent = dictionarySideAlwaysLabels[lang] || dictionarySideAlwaysLabels.en;
         expandedLabel.textContent = setting;
@@ -329,6 +395,10 @@ export function createPanelController({
         const rect = translationBox.getBoundingClientRect();
         dictionarySideOpen = !dictionarySideOpen;
         syncDictionarySide();
+        if (dictionarySideOpen && lastDictionarySelection) {
+            const { element, range } = lastDictionarySelection;
+            wordHighlight.selectRange(element, range);
+        }
         if (translationBox.style.display !== 'block') return;
         const position = clampPosition(rect.left + windowRef.scrollX, rect.top + windowRef.scrollY,
             translationBox.offsetWidth, translationBox.offsetHeight, getViewport(windowRef), 10);
@@ -350,8 +420,11 @@ export function createPanelController({
     retry.textContent = '↻';
     retry.title = fileMessage(languageApi.getUiLanguage?.() || getBrowserLanguage(), 'Retry');
     retry.setAttribute('aria-label', retry.title);
-    retry.hidden = true;
-    translationText.after(retry);
+    const errorStatus = documentRef.createElement('div');
+    errorStatus.className = 'utst-panel-error';
+    errorStatus.setAttribute('role', 'alert');
+    errorStatus.hidden = true;
+    translationText.before(errorStatus);
     retry.addEventListener('click', handleLanguageChange);
     translationText.tabIndex = 0;
     translationText.setAttribute('dir', 'auto');
@@ -364,6 +437,7 @@ export function createPanelController({
     function writeEditorText(element, text) {
         if (element.tagName === 'TEXTAREA') element.value = text;
         else element.textContent = text;
+        wordHighlight.refresh();
     }
 
     function isRangeInElement(range, element) {
@@ -434,11 +508,11 @@ export function createPanelController({
     function togglePanelDictation(element, targetId, language, buttonEl) {
         if (!element || buttonEl?.disabled) return;
         if (!isDictationSupported()) {
-            if (isMobileEditor()) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage());
+            if (usesMobileEditors(windowRef)) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage());
             return;
         }
         const writeTranscript = captureContenteditableInsertion(element);
-        const mobile = isMobileEditor();
+        const mobile = usesMobileEditors(windowRef);
         toggleDictation({
             targetId,
             language,
@@ -489,16 +563,16 @@ export function createPanelController({
     function runPanelTranslation(text, sourceLang, targetLang, callback, position, loadingMode = 'translate') {
         const requestId = ++panelTranslateRequestId;
         cancelTranslation();
-        retry.hidden = true;
+        hideNotice(errorStatus);
         setCurrentTranslatedText('');
         setPanelLoading(true, loadingMode);
         cancelTranslation = translateText(text, sourceLang, targetLang, (translation, pos, resolvedTargetLang, error) => {
             if (requestId !== panelTranslateRequestId) return;
             setPanelLoading(false, loadingMode);
             if (error) {
-                writeEditorText(translationText, error.message);
+                writeEditorText(translationText, '');
+                showNotice(errorStatus, error.message, languageApi.getUiLanguage(), { action: retry });
                 translatedTextIsManual = false;
-                retry.hidden = false;
                 return;
             }
             dictionary.refreshSource();
@@ -506,20 +580,19 @@ export function createPanelController({
         }, position);
     }
 
-    function isMobileEditor() {
-        return windowRef.matchMedia?.('(pointer: coarse), (max-width: 640px)').matches === true;
-    }
-
     function cancelMobileTranslationWhileEditing() {
-        if (!isMobileEditor()) return;
-        cancelTranslation();
+        if (!usesMobileEditors(windowRef)) return;
+        windowRef.clearTimeout(sourceEditTimer);
         panelTranslateRequestId++;
+        cancelTranslation();
         setPanelLoading(false);
-        retry.hidden = true;
+        hideNotice(errorStatus);
     }
 
     function updateTranslatorTexts() {
         dictionary.refresh();
+        retry.title = fileMessage(languageApi.getUiLanguage(), 'Retry');
+        retry.setAttribute('aria-label', retry.title);
         updateExpandLabels();
         const {
             autoLabel,
@@ -536,12 +609,13 @@ export function createPanelController({
     }
 
     function updateNoTextErrorMessage(previousErrors) {
-        if (translationText && previousErrors && readEditorText(translationText) === previousErrors.noText) {
-            writeEditorText(translationText, getErrors().noText);
+        if (previousErrors && errorStatus.querySelector('.utst-notice-text')?.textContent === previousErrors.noText) {
+            showNotice(errorStatus, getErrors().noText, languageApi.getUiLanguage());
         }
     }
 
-    function openTranslationPanelForText(selectedText, selectionPosition) {
+    function prepareTranslationPanel(text) {
+        windowRef.clearTimeout(sourceEditTimer);
         dictionarySideOpen = loadDictionarySideAlwaysOpen();
         syncDictionarySide();
         setPopupExpanded(false, false);
@@ -553,30 +627,34 @@ export function createPanelController({
         sourceLangSelect.value = 'auto';
         setDetectedSourceLanguage('auto');
         translatedTextIsManual = false;
-        if (panelSourceText) writeEditorText(panelSourceText, (selectedText || '').trim());
+        if (panelSourceText) writeEditorText(panelSourceText, text);
         syncCompactLanguageLabels();
 
         if (translatorPanel) translatorPanel.style.display = 'block';
         if (settingsPanel) settingsPanel.style.display = 'none';
         if (settingsHeader) settingsHeader.style.display = 'none';
+        setSectionMenuOpen(false);
         translationBox.classList.remove('utst-settings-open');
 
         hideSelectionBubble();
         hideBubbleCloseMenu();
+    }
 
+    function openTranslationPanelForText(selectedText, selectionPosition) {
         const text = (selectedText || '').trim();
+        prepareTranslationPanel(text);
         if (!text) {
             const scrollX = windowRef.scrollX || documentRef.documentElement.scrollLeft || 0;
             const scrollY = windowRef.scrollY || documentRef.documentElement.scrollTop || 0;
             cancelTranslation();
             panelTranslateRequestId++;
             setPanelLoading(false);
-            writeEditorText(translationText, getErrors().noText);
+            writeEditorText(translationText, '');
+            showNotice(errorStatus, getErrors().noText, languageApi.getUiLanguage());
             translatedTextIsManual = false;
             translationBox.style.display = 'block';
             setCurrentSelectedText('');
             setCurrentTranslatedText('');
-            retry.hidden = true;
             placeBoxAtSelection({ x: scrollX + 10, y: scrollY + 10 });
             translationBox.style.opacity = '1';
             translationBox.style.transform = 'translateY(0)';
@@ -589,7 +667,10 @@ export function createPanelController({
         const targetLangForSession = ensureSelectValue(targetLangSelect, savedTargetLang);
         ensureSelectValue(defaultTranslateLangSelect, savedTargetLang);
         syncCompactLanguageLabels();
-        dictionary.search(text);
+        if (dictionaryEnabled() && trigger() === 'selection' && isDictionaryWord(text)) {
+            dictionary.search(text);
+            if (panelSourceText) selectDictionaryWord(panelSourceText, editorWordRange(panelSourceText, text, { start: 0, end: text.length }, 'auto', null, true));
+        }
 
         const fallbackPosition = selectionPosition && Number.isFinite(selectionPosition.x) && Number.isFinite(selectionPosition.y)
             ? selectionPosition
@@ -599,6 +680,7 @@ export function createPanelController({
         translatedTextIsManual = false;
         translationBox.style.display = 'block';
         placeBoxAtSelection(fallbackPosition);
+        clearPageSelection(text);
         translationBox.style.opacity = '1';
         translationBox.style.transform = 'translateY(0)';
 
@@ -626,7 +708,7 @@ export function createPanelController({
         syncCompactLanguageLabels();
 
         if (getCurrentSelectedText()) {
-            runPanelTranslation(getCurrentSelectedText(), sourceVal, targetVal, (translation, pos, resolvedTargetLang) => {
+            runPanelTranslation(getCurrentSelectedText(), sourceVal, targetVal, (translation, _pos, resolvedTargetLang) => {
                 setCurrentTranslatedText(translation);
                 writeEditorText(translationText, translation);
                 translatedTextIsManual = false;
@@ -638,7 +720,7 @@ export function createPanelController({
 
     function bindPanelActionControls() {
         translationBox.addEventListener('keydown', event => {
-            if (event.key === 'Escape') { event.stopPropagation(); closeTranslationBoxFromOutside(); }
+            if (event.key === 'Escape') { event.stopPropagation(); closeTranslationBox(); }
         });
         sourceLangSelect.addEventListener('change', () => {
             promoteManualTranslationToSource(sourceLangSelect.value);
@@ -687,13 +769,12 @@ export function createPanelController({
                 syncCompactLanguageLabels();
                 return;
             }
-            sourceEditTimer = windowRef.setTimeout(() => handleLanguageChange(isMobileEditor()), 360);
+            sourceEditTimer = windowRef.setTimeout(() => handleLanguageChange(usesMobileEditors(windowRef)), 360);
         }
 
         function handleTranslationTextInput() {
             dictionary.clear();
             cancelMobileTranslationWhileEditing();
-            if (isMobileEditor()) windowRef.clearTimeout(sourceEditTimer);
             setCurrentTranslatedText(readEditorText(translationText).trim());
             translatedTextIsManual = true;
         }
@@ -701,35 +782,44 @@ export function createPanelController({
         [panelSourceText, translationText].filter(Boolean).forEach(element => {
             element.addEventListener('beforeinput', event => {
                 cancelMobileTranslationWhileEditing();
-                if (isMobileEditor() && event.isTrusted) stopDictation();
+                if (usesMobileEditors(windowRef) && event.isTrusted) stopDictation();
             });
         });
 
-        function lookupWordInEditor(element, translated = false) {
+        function lookupWordInEditor(element, event) {
+            const translated = element === translationText;
             const text = readEditorText(element);
-            let offset;
-            if (element.tagName === 'TEXTAREA') offset = element.selectionStart;
+            let offsets;
+            if ('selectionStart' in element) offsets = { start: element.selectionStart, end: element.selectionEnd };
             else {
                 const selection = element.getRootNode().getSelection?.() || windowRef.getSelection();
-                const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-                offset = range ? getRangeOffsets(element, range)?.start : null;
+                if (selection?.rangeCount) offsets = getRangeOffsets(element, selection.getRangeAt(0));
             }
             const wordLanguage = translated ? resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()) : (sourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : sourceLangSelect.value);
-            const word = wordAtOffset(text, offset, wordLanguage);
-            if (!word) return;
-            if (!translated) { dictionary.search(word); return; }
-            dictionary.search(word, {
+            const range = editorWordRange(element, text, offsets, wordLanguage, event, trigger() === 'selection');
+            if (!range) return;
+            const { word } = range;
+            if (!translated) {
+                dictionary.searchOnClick(word);
+                selectDictionaryWord(element, range);
+                return;
+            }
+            dictionary.searchOnClick(word, {
                 getSourceLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()),
                 getWordTargetLanguage: () => {
                     const source = sourceLangSelect.value === 'auto' ? getDetectedSourceLanguage() : sourceLangSelect.value;
                     return source && source !== 'auto' ? source : (languageApi.getUiLanguage?.() || getBrowserLanguage());
                 }
             });
+            selectDictionaryWord(element, range);
         }
         [panelSourceText, translationText].filter(Boolean).forEach(element => {
-            const lookup = () => lookupWordInEditor(element, element === translationText);
-            element.addEventListener('click', lookup);
-            element.addEventListener('keyup', event => { if (event.key === 'Enter') lookup(); });
+            const lookup = event => lookupWordInEditor(element, event);
+            bindDictionaryTrigger(element, lookup, () => {
+                if ('selectionStart' in element) return isDictionaryWord(element.value.slice(element.selectionStart, element.selectionEnd));
+                const selection = element.getRootNode().getSelection?.() || windowRef.getSelection();
+                return selection?.rangeCount && isRangeInElement(selection.getRangeAt(0), element) && isDictionaryWord(selection.toString());
+            });
         });
 
         if (panelSourceText) {
@@ -930,6 +1020,7 @@ export function createPanelController({
             if (translatorPanel) translatorPanel.style.display = 'block';
             if (settingsPanel) settingsPanel.style.display = 'none';
             if (settingsHeader) settingsHeader.style.display = 'none';
+            setSectionMenuOpen(false);
             settingsButton.setAttribute('aria-expanded', 'false');
             translationBox.classList.remove('utst-settings-open');
             if (pendingExpandedSetting !== null) {
@@ -940,26 +1031,7 @@ export function createPanelController({
             } else setPopupExpanded(translationBox.classList.contains('utst-popup-expanded'));
         };
 
-        closeButton.addEventListener('click', () => {
-            cancelTranslation();
-            panelTranslateRequestId++;
-            setPanelLoading(false);
-            translationBox.style.display = 'none';
-            translationBox.style.opacity = '0';
-            translationBox.style.transform = 'translateY(10px)';
-            sourceLangSelect.value = 'auto';
-            setDetectedSourceLanguage('auto');
-            stopSpeaking();
-            stopDictation();
-
-            if (translatorPanel) translatorPanel.style.display = 'block';
-            if (settingsPanel) settingsPanel.style.display = 'none';
-            if (settingsHeader) settingsHeader.style.display = 'none';
-            settingsButton.setAttribute('aria-expanded', 'false');
-            translationBox.classList.remove('utst-settings-open');
-            restorePopupOverflow();
-            scheduleSelectionBubbleUpdate(0);
-        });
+        closeButton.addEventListener('click', closeTranslationBox);
 
         settingsButton.addEventListener('click', () => {
             const isOpen = settingsPanel && settingsPanel.style.display === 'block';
@@ -980,16 +1052,21 @@ export function createPanelController({
         settingsHeaderTitle?.addEventListener('click', closeSettingsPanel);
     }
 
-    function closeTranslationBoxFromOutside() {
-        cancelTranslation();
+    function closeTranslationBox() {
+        windowRef.clearTimeout(sourceEditTimer);
         panelTranslateRequestId++;
+        cancelTranslation();
+        dictionary.clear();
         setPanelLoading(false);
         translationBox.style.display = 'none';
         translationBox.style.opacity = '0';
         translationBox.style.transform = 'translateY(10px)';
         sourceLangSelect.value = 'auto';
         setDetectedSourceLanguage('auto');
+        if (translatorPanel) translatorPanel.style.display = 'block';
+        if (settingsPanel) settingsPanel.style.display = 'none';
         if (settingsHeader) settingsHeader.style.display = 'none';
+        setSectionMenuOpen(false);
         settingsButton.setAttribute('aria-expanded', 'false');
         translationBox.classList.remove('utst-settings-open');
         restorePopupOverflow();
@@ -1000,14 +1077,14 @@ export function createPanelController({
 
     function bindPanelOutsideControls(isClickInProtectedOverlay) {
         function handleOutsideMouseDown(event) {
-            if (isClickInProtectedOverlay(event) || eventPathContains(event, translationBox)) return;
-            if (translationBox.style.display === 'block') closeTranslationBoxFromOutside();
+            if (isClickInProtectedOverlay(event) || eventPathContains(event, translationBox) || eventPathContains(event, sectionMenu)) return;
+            if (translationBox.style.display === 'block') closeTranslationBox();
         }
 
         documentRef.addEventListener('pointerdown', handleOutsideMouseDown);
         documentRef.addEventListener('keydown', event => {
             if (event.key === 'Escape' && translationBox.style.display === 'block' && !isClickInProtectedOverlay(event)) {
-                closeTranslationBoxFromOutside();
+                closeTranslationBox();
             }
         });
 

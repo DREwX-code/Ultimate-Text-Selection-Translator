@@ -1,8 +1,27 @@
-// Texts added to the dictionary after the original interface translations.
-export function formatDictionaryHeading(title, language) {
-    const punctuation = language === 'fr' ? ' :' : ['zh', 'ja'].includes(language) ? '：' : ':';
-    return `${title}${punctuation}`;
-}
+import { extendLabels } from './additional.js';
+
+export const dictionaryLanguageLabels = {
+    en: ['Dictionary language:', 'Automatic'], fr: ['Langue du dictionnaire :', 'Automatique'],
+    es: ['Idioma del diccionario:', 'Automático'], de: ['Wörterbuchsprache:', 'Automatisch'],
+    it: ['Lingua del dizionario:', 'Automatico'], pt: ['Idioma do dicionário:', 'Automático'],
+    ru: ['Язык словаря:', 'Автоматически'], zh: ['词典语言：', '自动'], ja: ['辞書の言語：', '自動'],
+    ar: ['لغة القاموس:', 'تلقائي'], hi: ['शब्दकोश की भाषा:', 'स्वचालित'], ko: ['사전 언어:', '자동'],
+    tr: ['Sözlük dili:', 'Otomatik'], nl: ['Woordenboektaal:', 'Automatisch'],
+    pl: ['Język słownika:', 'Automatycznie'], id: ['Bahasa kamus:', 'Otomatis'],
+    vi: ['Ngôn ngữ từ điển:', 'Tự động'], uk: ['Мова словника:', 'Автоматично'],
+    he: ['שפת המילון:', 'אוטומטי']
+};
+
+export const dictionaryHighlightLabels = {
+    en: 'Highlight the selected word', fr: 'Surligner le mot sélectionné',
+    es: 'Resaltar la palabra seleccionada', de: 'Ausgewähltes Wort hervorheben',
+    it: 'Evidenzia la parola selezionata', pt: 'Destacar a palavra selecionada',
+    ru: 'Подсвечивать выбранное слово', zh: '突出显示选中的单词', ja: '選択した単語を強調表示',
+    ar: 'تمييز الكلمة المحددة', hi: 'चुने गए शब्द को हाइलाइट करें', ko: '선택한 단어 강조 표시',
+    tr: 'Seçilen kelimeyi vurgula', nl: 'Geselecteerd woord markeren', pl: 'Wyróżnij wybrane słowo',
+    id: 'Sorot kata yang dipilih', vi: 'Tô sáng từ được chọn', uk: 'Виділяти вибране слово',
+    he: 'הדגשת המילה שנבחרה'
+};
 
 export const dictionarySideAlwaysLabels = {
     en: 'Always open the dictionary', fr: 'Toujours ouvrir le dictionnaire', es: 'Abrir siempre el diccionario',
@@ -13,7 +32,7 @@ export const dictionarySideAlwaysLabels = {
     uk: 'Завжди відкривати словник', he: 'פתיחת המילון תמיד'
 };
 
-export const dictionaryExtraMessages = {
+const dictionaryExtraMessages = {
     ru: ['Словарь', 'Поиск…', 'Для этого слова статья не найдена.', 'Словарь недоступен. Попробуйте ещё раз.', 'Синонимы', 'Антонимы', 'Прослушать произношение', 'Викисловарь'],
     ar: ['القاموس', 'جارٍ البحث…', 'لم يُعثر على مدخل لهذه الكلمة.', 'القاموس غير متاح. حاول مرة أخرى.', 'المرادفات', 'الأضداد', 'استمع إلى النطق', 'ويكاموس'],
     hi: ['शब्दकोश', 'खोज रहे हैं…', 'इस शब्द के लिए कोई प्रविष्टि नहीं मिली।', 'शब्दकोश उपलब्ध नहीं है। फिर से प्रयास करें।', 'पर्यायवाची', 'विलोम', 'उच्चारण सुनें', 'विक्षनरी'],
@@ -83,3 +102,25 @@ export const dictionarySideLabels = {
             id: 'Tampilkan kamus di kanan jendela', vi: 'Hiện từ điển bên phải cửa sổ',
             uk: 'Показувати словник праворуч від вікна', he: 'הצגת המילון מימין לחלונית'
 };
+
+export const dictionaryPanelSizes = {
+    en: ['Collapsed', 'Normal', 'Expanded'], fr: ['Replié', 'Normal', 'Agrandi'],
+    es: ['Contraído', 'Normal', 'Ampliado'], de: ['Eingeklappt', 'Normal', 'Vergrößert'],
+    it: ['Ridotto', 'Normale', 'Espanso'], pt: ['Recolhido', 'Normal', 'Expandido'],
+    ru: ['Свёрнут', 'Обычный', 'Развёрнут'], zh: ['已收起', '正常', '已展开'],
+    ja: ['折りたたみ', '通常', '拡大'], ar: ['مطوي', 'عادي', 'موسّع'],
+    hi: ['समेटा हुआ', 'सामान्य', 'विस्तृत'], ko: ['접힘', '기본', '확장됨'],
+    tr: ['Daraltılmış', 'Normal', 'Genişletilmiş'], nl: ['Ingeklapt', 'Normaal', 'Uitgeklapt'],
+    pl: ['Zwinięty', 'Normalny', 'Powiększony'], id: ['Diciutkan', 'Normal', 'Diperluas'],
+    vi: ['Thu gọn', 'Bình thường', 'Mở rộng'], uk: ['Згорнуто', 'Звичайний', 'Розгорнуто'],
+    he: ['מכווץ', 'רגיל', 'מורחב']
+};
+
+extendLabels(dictionaryLanguageLabels, 'dictionaryLanguageLabels');
+extendLabels(dictionaryHighlightLabels, 'dictionaryHighlightLabels');
+extendLabels(dictionarySideAlwaysLabels, 'dictionarySideAlwaysLabels');
+extendLabels(dictionaryExtraControls, 'dictionaryExtraControls');
+extendLabels(dictionaryMessages, 'dictionaryMessages');
+extendLabels(dictionaryVisibilityLabels, 'dictionaryVisibilityLabels');
+extendLabels(dictionarySideLabels, 'dictionarySideLabels');
+extendLabels(dictionaryPanelSizes, 'dictionaryPanelSizes');

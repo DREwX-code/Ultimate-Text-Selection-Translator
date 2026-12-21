@@ -155,6 +155,20 @@ export function createLayoutController({
     }
 
     let viewportFrame = 0;
+    function applyViewportSize(view) {
+        const host = translationBox.getRootNode().host || translationBox.parentElement;
+        host.style.setProperty('--utst-vw', `${view.width}px`);
+        host.style.setProperty('--utst-vh', `${view.height}px`);
+        translationBox.classList.toggle('utst-mobile-keyboard-open', isMobileKeyboardOpen(view));
+        const visualViewport = windowRef.visualViewport;
+        fullscreenOverlay.style.setProperty('top', `${visualViewport?.offsetTop || 0}px`, 'important');
+        fullscreenOverlay.style.setProperty('left', `${visualViewport?.offsetLeft || 0}px`, 'important');
+        fullscreenOverlay.style.setProperty('right', 'auto', 'important');
+        fullscreenOverlay.style.setProperty('bottom', 'auto', 'important');
+        fullscreenOverlay.style.setProperty('width', `${view.width}px`, 'important');
+        fullscreenOverlay.style.setProperty('height', `${view.height}px`, 'important');
+    }
+
     function syncViewport() {
         if (viewportFrame) return;
         viewportFrame = requestFrame(() => {
@@ -166,17 +180,7 @@ export function createLayoutController({
                 return;
             }
             const view = getViewport(windowRef);
-            const host = translationBox.getRootNode().host || translationBox.parentElement;
-            host.style.setProperty('--utst-vw', `${view.width}px`);
-            host.style.setProperty('--utst-vh', `${view.height}px`);
-            translationBox.classList.toggle('utst-mobile-keyboard-open', isMobileKeyboardOpen(view));
-            const visualViewport = windowRef.visualViewport;
-            fullscreenOverlay.style.setProperty('top', `${visualViewport?.offsetTop || 0}px`, 'important');
-            fullscreenOverlay.style.setProperty('left', `${visualViewport?.offsetLeft || 0}px`, 'important');
-            fullscreenOverlay.style.setProperty('right', 'auto', 'important');
-            fullscreenOverlay.style.setProperty('bottom', 'auto', 'important');
-            fullscreenOverlay.style.setProperty('width', `${view.width}px`, 'important');
-            fullscreenOverlay.style.setProperty('height', `${view.height}px`, 'important');
+            applyViewportSize(view);
             if (sidePanelMode) applySidePanelWidth();
             if (fullscreenScrollLocked) return;
             if (translationBox.style.display === 'block' && isMobilePopupViewport()) {

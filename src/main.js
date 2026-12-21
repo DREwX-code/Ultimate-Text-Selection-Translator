@@ -17,6 +17,9 @@
 // @name:el          Ultimate Text Selection Translator – Μεταφράστε άμεσα οποιοδήποτε επιλεγμένο κείμενο
 // @name:eo          Ultimate Text Selection Translator – Tuj Traduku Iun Elektitan Tekston
 // @name:fi          Ultimate Text Selection Translator – Käännä välittömästi kaikki valitut tekstit
+// @name:fil         Ultimate Text Selection Translator – Isalin agad ang napiling teksto
+// @name:hi          Ultimate Text Selection Translator – चुने हुए टेक्स्ट का तुरंत अनुवाद करें
+// @name:ne          Ultimate Text Selection Translator – छानिएको पाठ तुरुन्तै अनुवाद गर्नुहोस्
 // @name:he          Ultimate Text Selection Translator – תרגם באופן מיידי כל טקסט שנבחר
 // @name:hr          Ultimate Text Selection Translator – Trenutačno prevedite bilo koji odabrani tekst
 // @name:hu          Ultimate Text Selection Translator – Azonnal lefordíthatja a kiválasztott szöveget
@@ -59,6 +62,9 @@
 // @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+Alt+Shift+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
 // @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+Alt+Shift+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
 // @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+Alt+Shift+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
+// @description:fil   Isalin ang napiling teksto gamit ang button o Ctrl+Alt+Shift+L. Awtomatikong tinutukoy ang wika at isinasalin ang teksto sa wikang pinili mo.
+// @description:hi    बटन या Ctrl+Alt+Shift+L से चुने हुए टेक्स्ट का तुरंत अनुवाद करें। भाषा अपने आप पहचानी जाती है और टेक्स्ट का आपकी चुनी हुई भाषा में अनुवाद होता है।
+// @description:ne    बटन वा Ctrl+Alt+Shift+L प्रयोग गरेर छानिएको पाठ तुरुन्तै अनुवाद गर्नुहोस्। भाषाको स्वतः पहिचान गरी तपाईंले रोजेको भाषामा अनुवाद गरिन्छ।
 // @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+Alt+Shift+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
 // @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+Alt+Shift+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
 // @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+Alt+Shift+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
@@ -88,6 +94,8 @@
 // @copyright    2025-2026 Dℝ∃wX
 // @license      Apache-2.0
 // @grant        GM_xmlhttpRequest
+// @grant        GM_addValueChangeListener
+// @grant        GM.addValueChangeListener
 // @grant        GM_getValue
 // @grant        GM_registerMenuCommand
 // @grant        GM.xmlHttpRequest
@@ -96,14 +104,19 @@
 // @grant        GM.setValue
 // @grant        GM_setValue
 // @connect      translate.googleapis.com
+// @connect      api.mymemory.translated.net
+// @connect      jisho.org
+// @connect      api.opendictionary.dev
+// @connect      upload.wikimedia.org
 // @connect      api.dictionaryapi.dev
-// @connect      en.wiktionary.org
+// @connect      wiktionary.org
 // @connect      api.wiktapi.dev
 // @connect      freedictionaryapi.com
+// @connect      cdn.jsdelivr.net
 // @match        *://*/*
 // @noframes
 // @run-at       document-start
-// @version      1.6.0
+// @version      1.6.1
 // @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/utst-icon.png
 // @tag          translation
 // @tag          text selection
@@ -139,6 +152,7 @@ import { createLanguageModel } from './language/model.js';
 import { createSpeechService } from './speech-service.js';
 import { createSpeechRecognitionService } from './speech-recognition-service.js';
 import { createLayoutController } from './layout-controller.js';
+import { isolateEditorKeys } from './shortcuts/editor-keys.js';
 import { createShortcutController } from './shortcuts/controller.js';
 import { createSelectionController } from './selection-controller.js';
 import { createLanguagePanels } from './language/panels.js';
@@ -173,6 +187,8 @@ import {
     saveSelectionBubbleEnabled,
     saveShortcutSetting as persistShortcutSetting
 } from './storage.js';
+import { toolEnabled, blocked, cacheTTL, engine, keys, notifyPreference, onPreferenceChange } from './privacy.js';
+import { privacyLabels } from './locales/privacy.js';
 import { createTranslationService } from './translation-service.js';
 import {
     createFullscreenOverlayView,
@@ -182,6 +198,7 @@ import {
 } from './ui-views.js';
 import { getLocalizedValue, normalizeBrowserLanguage } from './utils.js';
 import { userscriptApi } from './userscript-api.js';
+import { loadGreasyForkIcon } from './greasyfork-icon.js';
 
 function runUltimateTextSelectionTranslator() {
     'use strict';
@@ -198,10 +215,12 @@ function runUltimateTextSelectionTranslator() {
         getTranslationLibrary
     } = bootstrapRuntime;
 
+    const bindEditorKeys = isolateEditorKeys(window);
     const storageReady = initializeStorage();
     async function bootstrap() {
         await storageReady;
         const utstUi = createIsolatedUiRoot(UTST_STYLE_TEXT);
+        bindEditorKeys(utstUi?.root);
         if (!utstUi) return;
         const utstUiRoot = utstUi.root;
 
@@ -212,7 +231,7 @@ function runUltimateTextSelectionTranslator() {
         }
 
         const browserLang = normalizeBrowserLanguage(navigator.language);
-        const languageModel = createLanguageModel({ translationLibrary, browserLang });
+        const languageModel = createLanguageModel({ translationLibrary, browserLang, browserLocale: navigator.language });
         const {
             googleTranslateLanguages,
             languageNames,
@@ -289,6 +308,7 @@ function runUltimateTextSelectionTranslator() {
         });
 
         connectLogoHydration(utstUiRoot);
+        loadGreasyForkIcon(utstUiRoot);
 
         const selectionBubble = createSelectionBubbleView({
             documentRef: document,
@@ -470,6 +490,7 @@ function runUltimateTextSelectionTranslator() {
             bindSelectionBubbleControls,
             bindSelectionEvents,
             getSelectionContext,
+            clearPageSelection,
             disableSelectionBubbleForCurrentSite,
             hideBubbleCloseMenu,
             hideSelectionBubble,
@@ -509,7 +530,6 @@ function runUltimateTextSelectionTranslator() {
         });
         const {
             attachInlineLanguagePanel,
-            bindFullscreenLanguageSearchControls,
             bindFullscreenPanelTriggers,
             closeLanguagePanelsFromOutside,
             hideInlinePanels,
@@ -632,6 +652,7 @@ function runUltimateTextSelectionTranslator() {
         };
         const panelLayoutApi = { placeBoxAtSelection, restorePopupOverflow };
         const panelSelectionApi = {
+            clearPageSelection,
             hideSelectionBubble,
             hideBubbleCloseMenu,
             scheduleSelectionBubbleUpdate
@@ -903,7 +924,20 @@ function runUltimateTextSelectionTranslator() {
             initializeSettingsControls
         } = settingsController;
 
+        const translationOptions = {
+            cooldown: new Map(),
+            getTTL: cacheTTL,
+            getEngine: engine,
+            getQuotaUntil: () => userscriptApi.getValue(keys.quotaUntil, 0),
+            saveQuotaUntil: until => userscriptApi.setValue(keys.quotaUntil, until),
+            blockedMessage() {
+                const labels = privacyLabels(resolveUiLang(toolLanguagePreference));
+                if (blocked()) return labels.blocked;
+                return '';
+            }
+        };
         const translationService = createTranslationService({
+            ...translationOptions,
             getErrorMessages: () => errors,
             isSupportedDetectedLanguage: detected => Object.prototype.hasOwnProperty.call(googleTranslateLanguages, detected),
             onDetectedLanguage: runDetectedLang => {
@@ -918,10 +952,23 @@ function runUltimateTextSelectionTranslator() {
         });
 
         const dictionaryTranslationService = createTranslationService({
+            ...translationOptions,
+            getEngine: () => 'google',
+            blockedMessage: () => toolEnabled('dictionaryGoogle') ? translationOptions.blockedMessage() : errors.myMemory.disabled,
             getErrorMessages: () => errors,
-            isSupportedDetectedLanguage: () => false,
+            isSupportedDetectedLanguage: code => Object.hasOwn(googleTranslateLanguages, code),
             onDetectedLanguage: () => {}
         });
+
+        onPreferenceChange(key => {
+            if (['trigger', 'quotaUntil', 'ocr', 'documents'].includes(key)) return;
+            const cancel = ['global', 'engine'].includes(key);
+            if (cancel || key === 'cache' || key === 'clear') translationService.clearCache(cancel);
+            if (key !== 'engine') dictionaryTranslationService.clearCache(cancel || key === 'dictionaryGoogle');
+        });
+        for (const [name, key] of Object.entries(keys)) {
+            userscriptApi.watch(key, () => notifyPreference(name));
+        }
 
         function translateText(text, sourceLang, targetLang, callback, position) {
             const target = resolveTargetLanguageValue(targetLang, getSavedTargetLanguage());
@@ -998,8 +1045,8 @@ function runUltimateTextSelectionTranslator() {
             speechService.stopSpeaking();
         }
 
-        function speak(text, lang, speakerId = null) {
-            speechService.speak(text, lang, speakerId);
+        function speak(text, lang, speakerId = null, recordingUrl) {
+            speechService.speak(text, lang, speakerId, recordingUrl);
         }
 
         initializeSettingsControls();
@@ -1091,7 +1138,6 @@ function runUltimateTextSelectionTranslator() {
                 languagePanelsApi: {
                     hideLanguagePanels,
                     renderLanguageGrid,
-                    bindFullscreenLanguageSearchControls,
                     bindFullscreenPanelTriggers
                 },
                 themeApi: {
@@ -1154,10 +1200,11 @@ function runUltimateTextSelectionTranslator() {
         window.visualViewport?.addEventListener('resize', updateInlinePanelsPosition, { passive: true });
         window.visualViewport?.addEventListener('scroll', updateInlinePanelsPosition, { passive: true });
 
-        attachInlineLanguagePanel(sourceLangSelect);
-        attachInlineLanguagePanel(targetLangSelect);
+        attachInlineLanguagePanel(sourceLangSelect, () => overlayLabels.sourceLangLabel);
+        attachInlineLanguagePanel(targetLangSelect, () => overlayLabels.targetLangLabel);
         attachInlineLanguagePanel(defaultTranslateLangSelect);
         attachInlineLanguagePanel(toolLanguageSelect);
+        attachInlineLanguagePanel(settingsPanel.querySelector('#dictionaryLanguage'));
         refreshLanguagePanelTheme();
 
         function openTranslationFromUserscriptMenu() {

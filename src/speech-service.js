@@ -1,3 +1,4 @@
+import { commonsAudioUrl } from './open-dictionary.js';
 import { userscriptApi } from './userscript-api.js';
 import { buildTranslationChunks } from './text-segmentation.js';
 export function createSpeechService({
@@ -268,7 +269,26 @@ export function createSpeechService({
         });
     }
 
-    function speak(text, lang, speakerId = null) {
+    function playRecording(url, token, languages) {
+        const fallback = () => {
+            if (token === speechRequestToken) playSpeechChunkAt(0, token, languages);
+        };
+        try {
+            speechFetchRequest = request({
+                method: 'GET', anonymous: true, redirect: 'error', responseType: 'arraybuffer', url, timeout: 5000,
+                onerror: fallback, ontimeout: fallback,
+                async onload(response) {
+                    if (token !== speechRequestToken) return;
+                    speechFetchRequest = null;
+                    if (response.status !== 200 || !response.response?.byteLength) return fallback();
+                    const blob = createAudioBlob(response.response);
+                    if (!await playWithWebAudio(blob, 0, token, languages)) fallback();
+                }
+            });
+        } catch { fallback(); }
+    }
+
+    function speak(text, lang, speakerId = null, recordingUrl) {
         const value = (text || '').trim();
         if (!value) return;
 
@@ -289,7 +309,9 @@ export function createSpeechService({
         currentSpeakerId = speakerId;
         speechPlaying = true;
         notifyStateChange();
-        playSpeechChunkAt(0, requestToken, langCandidates);
+        const recording = recordingUrl && commonsAudioUrl(recordingUrl);
+        if (recording) playRecording(recording, requestToken, langCandidates);
+        else playSpeechChunkAt(0, requestToken, langCandidates);
     }
 
     return {

@@ -27,31 +27,77 @@ function getLanguageAliases(code) {
     for (const displayNames of languageDisplayNames) {
         try { const name = displayNames.of(code); if (name) names.add(name); } catch { /* Ignore unsupported language codes. */ }
     }
-    const aliases = [...names];
+    const aliases = [...new Set(Array.from(names, normalizeLanguageSearch))];
     languageAliasCache.set(code, aliases);
     return aliases;
 }
 
-export function filterLanguageOptions(options, search) {
-    const query = String(search || '').trim();
+// Build the cross-language index in small batches while the picker is idle.
+let indexReady = false;
+let indexing;
+function warmLanguageAliases(view) {
+    if (indexing) return indexing;
+    const codes = Object.keys(googleTranslateLanguages);
+    const schedule = callback => view.requestIdleCallback
+        ? view.requestIdleCallback(callback, { timeout: 100 })
+        : view.setTimeout(callback, 10);
+    indexing = new Promise(resolve => {
+        function batch() {
+            for (let i = 0; i < 6 && codes.length; i++) getLanguageAliases(codes.pop());
+            if (codes.length) schedule(batch);
+            else {
+                indexReady = true;
+                resolve();
+            }
+        }
+        schedule(batch);
+    });
+    return indexing;
+}
+
+function fuzzyLanguageMatches(options, query) {
+    // At a 0.3 error threshold, a match must share at least one adjacent pair.
+    const pairs = new Set();
+    for (let i = 1; i < query.length; i++) pairs.add(query.slice(i - 1, i + 1));
+    function sharesPair(name) {
+        for (let i = 1; i < name.length; i++) {
+            if (pairs.has(name.slice(i - 1, i + 1))) return true;
+        }
+        return false;
+    }
+    const candidates = options.map(option => ({
+        option, names: [normalizeLanguageSearch(option.name), ...getLanguageAliases(option.code)].filter(sharesPair)
+    })).filter(item => item.names.length);
+    const fuzzy = new Fuse(candidates, {
+        keys: ['names'], threshold: 0.3, ignoreLocation: true, minMatchCharLength: 3
+    });
+    return fuzzy.search(query).map(result => result.item.option);
+}
+
+function matchLanguageNames(options, query, cachedOnly) {
+    const direct = [], aliases = [];
+    for (const option of options) {
+        if (normalizeLanguageSearch(option.name).includes(query) || option.code.toLowerCase().includes(query)) direct.push(option);
+        else {
+            const names = cachedOnly ? languageAliasCache.get(option.code) : getLanguageAliases(option.code);
+            if (names?.some(name => name.includes(query))) aliases.push(option);
+        }
+    }
+    return [...direct, ...aliases];
+}
+
+export function filterLanguageOptions(options, search, { allowFuzzy = true, cachedOnly = false } = {}) {
+    const query = normalizeLanguageSearch(search).trim();
     if (!query) return options;
-    const normalizedQuery = normalizeLanguageSearch(query);
-    if (normalizedQuery.length <= 3) {
-        const matchingCode = options.filter(option => normalizeLanguageSearch(option.code) === normalizedQuery);
+    if (query.length <= 3) {
+        const matchingCode = options.filter(option => option.code.toLowerCase() === query);
         if (matchingCode.length) return matchingCode;
     }
-    const direct = [], aliasMatches = [], rest = [];
-    for (const option of options) {
-        if (normalizeLanguageSearch(option.name).includes(normalizedQuery) || normalizeLanguageSearch(option.code).includes(normalizedQuery)) direct.push(option);
-        else if (getLanguageAliases(option.code).some(name => normalizeLanguageSearch(name).includes(normalizedQuery))) aliasMatches.push(option);
-        else rest.push(option);
-    }
-    if (normalizedQuery.length < 3) return [...direct, ...aliasMatches];
-    const fuzzy = new Fuse(rest.map(option => ({ option, names: [option.name, ...getLanguageAliases(option.code)] })), {
-        keys: ['names'], threshold: 0.3, ignoreLocation: true, ignoreDiacritics: true, minMatchCharLength: 3
-    });
-    return [...direct, ...aliasMatches, ...fuzzy.search(query).map(result => result.item.option)];
+    const matches = matchLanguageNames(options, query, cachedOnly);
+    if (matches.length || cachedOnly || !allowFuzzy || query.length < 4) return matches;
+    return fuzzyLanguageMatches(options, query);
 }
+
 export function createLanguagePanels({
     windowRef,
     documentRef,
@@ -106,10 +152,7 @@ export function createLanguagePanels({
         return firstUsableOption ? firstUsableOption.value : getDefaultTargetLanguage();
     }
 
-    function getLanguageGridOptions(selectEl, customOptions) {
-        if (customOptions && customOptions.length) {
-            return customOptions.map(({ value, label }) => ({ code: value, name: label }));
-        }
+    function getLanguageGridOptions(selectEl) {
         return Array.from(selectEl.options)
             .filter(option => !option.disabled && option.value)
             .map(option => ({ code: option.value, name: option.textContent || getLanguageLabel(option.value) }));
@@ -132,32 +175,61 @@ export function createLanguagePanels({
             ">${escapeHtml(option.name)}</button>`;
     }
 
-    function bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
-        gridEl.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const code = btn.getAttribute('data-code');
-                if (!code || !Array.from(selectEl.options).some(option => option.value === code)) return;
+    const grids = new WeakMap();
+
+    function filterGrid(gridEl, searchEl) {
+        const grid = grids.get(gridEl);
+        if (!grid) return;
+        windowRef.clearTimeout(grid.timer);
+        const query = searchEl?.value || '';
+        const matches = filterLanguageOptions(grid.options, query, { allowFuzzy: false, cachedOnly: !indexReady });
+        const show = entries => {
+            gridEl.replaceChildren(...entries.map(option => grid.buttons.get(option.code)));
+            gridEl.scrollTop = 0;
+        };
+        show(matches);
+        if (indexReady && !matches.length && normalizeLanguageSearch(query).trim().length >= 4) {
+            grid.timer = windowRef.setTimeout(() => show(filterLanguageOptions(grid.options, query)), 120);
+        }
+    }
+
+    function bindGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl) {
+        searchEl?.addEventListener('focus', () => {
+            if (indexReady) return;
+            warmLanguageAliases(windowRef).then(() => {
+                if (searchEl.value && panelEl.style.display !== 'none') filterGrid(gridEl, searchEl);
+            });
+        });
+        searchEl?.addEventListener('input', () => filterGrid(gridEl, searchEl));
+        gridEl.addEventListener('click', event => {
+            const code = event.target.closest('button[data-code]')?.dataset.code;
+            if (!code || !grids.get(gridEl).buttons.has(code)) return;
+            if (selectEl === fullscreenTargetLangSelect || selectEl === fullscreenSourceLangSelect) {
                 applyLanguageGridSelection(code, selectEl);
                 updateLanguageGridCurrentLabel(currentLabelEl, code);
-                renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
-                if (panelEl) panelEl.style.display = 'none';
-                if (selectEl === fullscreenTargetLangSelect || selectEl === fullscreenSourceLangSelect) {
-                    onFullscreenLanguageSelection();
-                }
-            });
+                panelEl.style.display = 'none';
+                onFullscreenLanguageSelection();
+            } else {
+                selectEl.value = code;
+                selectEl.dispatchEvent(createChangeEvent());
+                hideInlinePanels();
+            }
         });
     }
 
-    function renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
+    function renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl) {
         if (!gridEl || !selectEl) return;
+        const previous = grids.get(gridEl);
+        if (previous) windowRef.clearTimeout(previous.timer);
+        else bindGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl);
         const style = getPanelThemeStyles();
         applyLanguagePanelContainerTheme(panelEl, searchEl);
-        const query = (searchEl && searchEl.value || '').toLowerCase();
         const current = getLanguageGridCurrentValue(selectEl);
-        const buttons = filterLanguageOptions(getLanguageGridOptions(selectEl, customOptions), query)
-            .map(option => buildLanguageGridButton(option, current, style));
-        setStyledHtml(gridEl, buttons.join(''));
-        bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
+        const options = getLanguageGridOptions(selectEl);
+        setStyledHtml(gridEl, options.map(option => buildLanguageGridButton(option, current, style)).join(''));
+        const buttons = new Map(Array.from(gridEl.children, button => [button.dataset.code, button]));
+        grids.set(gridEl, { options, buttons });
+        if (searchEl?.value) filterGrid(gridEl, searchEl);
         updateLanguageGridCurrentLabel(currentLabelEl, current);
     }
 
@@ -168,10 +240,7 @@ export function createLanguagePanels({
         if (!gridEl) return;
         const shouldRender = panel.style.display === 'block' || gridEl.childElementCount > 0;
         if (!shouldRender) return;
-        const opts = Array.from(selectEl.options)
-            .filter(o => !o.disabled)
-            .map(o => ({ value: o.value, label: o.textContent || o.value }));
-        renderLanguageGrid(gridEl, searchEl, selectEl, null, panel, opts);
+        renderLanguageGrid(gridEl, searchEl, selectEl, null, panel);
     }
 
     function refreshLanguagePanelsTheme({ afterContainers, afterFullscreen } = {}) {
@@ -197,18 +266,10 @@ export function createLanguagePanels({
     }
 
     function refreshInlineLanguagePlaceholders() {
-        inlineLanguagePanels.forEach(({ panel }) => {
+        inlineLanguagePanels.forEach(({ panel, syncLabel }) => {
+            syncLabel();
             const searchEl = panel.querySelector('.inlineLangSearch');
             if (searchEl) searchEl.placeholder = getNavigatorPlaceholder();
-        });
-    }
-
-    function bindFullscreenLanguageSearchControls() {
-        if (fullscreenSourceLangSearch) fullscreenSourceLangSearch.addEventListener('input', () => {
-            renderLanguageGrid(fullscreenSourceLangGrid, fullscreenSourceLangSearch, fullscreenSourceLangSelect, fullscreenSourceLangCurrent, fullscreenSourceLangPanel);
-        });
-        if (fullscreenTargetLangSearch) fullscreenTargetLangSearch.addEventListener('input', () => {
-            renderLanguageGrid(fullscreenTargetLangGrid, fullscreenTargetLangSearch, fullscreenTargetLangSelect, fullscreenTargetLangCurrent, fullscreenTargetLangPanel);
         });
     }
 
@@ -311,7 +372,7 @@ export function createLanguagePanels({
         return panel;
     }
 
-    function attachInlineLanguagePanel(selectEl) {
+    function attachInlineLanguagePanel(selectEl, getLabel = () => '') {
         if (!selectEl) return;
         const panel = buildInlinePanel(selectEl);
         // A real button receives taps; the native select remains the value/label model.
@@ -326,7 +387,8 @@ export function createLanguagePanels({
         panel.id = `${selectEl.id}Menu`;
         trigger.setAttribute('aria-controls', panel.id);
         const syncLabel = () => {
-            trigger.setAttribute('aria-label', selectEl.selectedOptions[0]?.textContent || getNavigatorPlaceholder());
+            const value = selectEl.selectedOptions[0]?.textContent || getNavigatorPlaceholder();
+            trigger.setAttribute('aria-label', [getLabel(), value].filter(Boolean).join(', '));
             trigger.setAttribute('aria-expanded', String(panel.style.display === 'block'));
         };
         for (const label of [...(selectEl.labels || [])]) label.htmlFor = trigger.id;
@@ -334,29 +396,12 @@ export function createLanguagePanels({
         picker.append(selectEl, trigger);
         selectEl.tabIndex = -1;
         selectEl.setAttribute('aria-hidden', 'true');
-        inlineLanguagePanels.find(entry => entry.panel === panel).trigger = trigger;
+        Object.assign(inlineLanguagePanels.find(entry => entry.panel === panel), { trigger, syncLabel });
         syncLabel();
         selectEl.addEventListener('change', syncLabel);
         trigger.addEventListener('focus', syncLabel);
         const searchEl = panel.querySelector('.inlineLangSearch');
         const gridEl = panel.querySelector('.inlineLangGrid');
-
-        function render() {
-            const opts = Array.from(selectEl.options)
-                .filter(o => !o.disabled)
-                .map(o => ({ value: o.value, label: o.textContent || o.value }));
-            renderLanguageGrid(gridEl, searchEl, selectEl, null, panel, opts);
-            gridEl.querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const code = btn.getAttribute('data-code');
-                    selectEl.value = code;
-                    selectEl.dispatchEvent(createChangeEvent());
-                    hideInlinePanels();
-                });
-            });
-        }
-
-        if (searchEl) searchEl.addEventListener('input', render);
 
         const openInlinePanel = (e) => {
             e.preventDefault();
@@ -367,7 +412,7 @@ export function createLanguagePanels({
                 panel.style.display = 'none';
                 return;
             }
-            render();
+            renderLanguageGrid(gridEl, searchEl, selectEl, null, panel);
             panel.style.display = 'block';
             positionInlinePanel(panel, trigger);
             syncLabel();
@@ -399,7 +444,6 @@ export function createLanguagePanels({
 
     return {
         attachInlineLanguagePanel,
-        bindFullscreenLanguageSearchControls,
         bindFullscreenPanelTriggers,
         closeLanguagePanelsFromOutside,
         hideInlinePanels,

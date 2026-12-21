@@ -38,6 +38,23 @@ export function createSpeechRecognitionService({
             : getBrowserRecognitionLanguage();
     }
 
+    function collectTranscripts(activeSession, event) {
+        const resultIndex = Number.isInteger(event?.resultIndex) ? event.resultIndex : 0;
+        const results = event?.results || [];
+        for (let index = resultIndex; index < results.length; index++) {
+            const result = results[index];
+            const transcript = String(result?.[0]?.transcript || '').trim();
+            if (!transcript || activeSession.finalResults.has(index)) continue;
+            if (result?.isFinal) {
+                activeSession.finalResults.set(index, transcript);
+                activeSession.interimResults.delete(index);
+                activeSession.committedTranscript = appendTranscript(activeSession.committedTranscript, transcript);
+            } else if (!activeSession.finalResultsOnly) {
+                activeSession.interimResults.set(index, transcript);
+            }
+        }
+    }
+
     function getInterimTranscript(results) {
         return [...results.entries()]
             .sort(([left], [right]) => left - right)
@@ -92,20 +109,7 @@ export function createSpeechRecognitionService({
 
         instance.onresult = event => {
             if (session !== activeSession || activeVersion !== sessionVersion || !activeSession.shouldListen) return;
-            const resultIndex = Number.isInteger(event?.resultIndex) ? event.resultIndex : 0;
-            const results = event?.results || [];
-            for (let index = resultIndex; index < results.length; index++) {
-                const result = results[index];
-                const transcript = String(result?.[0]?.transcript || '').trim();
-                if (!transcript || activeSession.finalResults.has(index)) continue;
-                if (result?.isFinal) {
-                    activeSession.finalResults.set(index, transcript);
-                    activeSession.interimResults.delete(index);
-                    activeSession.committedTranscript = appendTranscript(activeSession.committedTranscript, transcript);
-                } else if (!activeSession.finalResultsOnly) {
-                    activeSession.interimResults.set(index, transcript);
-                }
-            }
+            collectTranscripts(activeSession, event);
             const nextTranscript = activeSession.finalResultsOnly
                 ? activeSession.committedTranscript
                 : appendTranscript(activeSession.committedTranscript, getInterimTranscript(activeSession.interimResults));

@@ -1,3 +1,5 @@
+import { extendLabels } from './additional.js';
+
 export const aboutTranslations = {
     en: ['About UTST', 'Open-source project · Apache-2.0', 'Tools and dependencies', 'Libraries', 'Services'],
     fr: ['À propos d’UTST', 'Projet open source · Apache-2.0', 'Outils et dépendances', 'Bibliothèques', 'Services'],
@@ -30,3 +32,6 @@ export const communityTranslations = {
             pl: ['Współtwórz', 'Problemy i sugestie'], id: ['Berkontribusi', 'Masalah dan saran'],
             vi: ['Đóng góp', 'Vấn đề và đề xuất'], uk: ['Зробити внесок', 'Проблеми та пропозиції'], he: ['לתרום', 'בעיות והצעות']
 };
+
+extendLabels(aboutTranslations, 'aboutTranslations');
+extendLabels(communityTranslations, 'communityTranslations');

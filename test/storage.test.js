@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { userscriptApi } from '../src/userscript-api.js';
-import { cloneDefaultShortcut, loadShortcutSetting, SHORTCUT_KEY, loadDictionarySide, loadDictionarySideAlwaysOpen, DICTIONARY_SIDE_KEY, DICTIONARY_SIDE_ALWAYS_OPEN_KEY, BUBBLE_ENABLED_KEY, loadSelectionBubbleEnabled } from '../src/storage.js';
+import { cloneDefaultShortcut, loadShortcutSetting, SHORTCUT_KEY, loadDictionarySide, loadDictionarySideAlwaysOpen, DICTIONARY_SIDE_KEY, DICTIONARY_SIDE_ALWAYS_OPEN_KEY, BUBBLE_ENABLED_KEY, loadSelectionBubbleEnabled, DICTIONARY_HIGHLIGHT_KEY, loadDictionaryHighlight, saveDictionaryHighlight, DICTIONARY_LANGUAGE_KEY, loadDictionaryLanguage, saveDictionaryLanguage, resolveDictionaryLanguage } from '../src/storage.js';
 
 test('selection bubble respects a saved disabled preference', async () => {
     await userscriptApi.initialize([BUBBLE_ENABLED_KEY]);
@@ -37,4 +37,25 @@ test('old default shortcut migrates while other saved shortcuts are retained', (
     const custom = { ctrl: true, alt: false, shift: true, meta: false, key: 'q', code: 'KeyQ', displayKey: 'Q' };
     userscriptApi.setValue(SHORTCUT_KEY, custom);
     assert.deepEqual(loadShortcutSetting(normalize), custom);
+});
+
+
+test('dictionary highlight is enabled by default and remembers the preference', async () => {
+    await userscriptApi.initialize([DICTIONARY_HIGHLIGHT_KEY]);
+    assert.equal(loadDictionaryHighlight(), true);
+    saveDictionaryHighlight(false);
+    assert.equal(loadDictionaryHighlight(), false);
+    saveDictionaryHighlight(true);
+    assert.equal(loadDictionaryHighlight(), true);
+});
+
+
+test('dictionary language follows the interface by default and saves an explicit language', async () => {
+    await userscriptApi.initialize([DICTIONARY_LANGUAGE_KEY]);
+    assert.equal(loadDictionaryLanguage(), 'auto');
+    assert.equal(resolveDictionaryLanguage('fr'), 'fr');
+    saveDictionaryLanguage('es');
+    assert.equal(resolveDictionaryLanguage('fr'), 'es');
+    saveDictionaryLanguage('auto');
+    assert.equal(resolveDictionaryLanguage('de'), 'de');
 });

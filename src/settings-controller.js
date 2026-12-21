@@ -1,5 +1,10 @@
+import { localeKey } from './locales/additional.js';
+import { bindPrivacySettings } from './privacy-settings.js';
+import { dictionaryLanguageLabels } from './locales/dictionary-locales.js';
 import { aboutTranslations, communityTranslations } from './locales/about-locales.js';
 import {
+    loadDictionaryLanguage,
+    saveDictionaryLanguage,
     normalizeToolLanguagePreference,
     readDefaultTargetLanguage,
     saveToolLanguagePreference
@@ -31,6 +36,8 @@ export function createSettingsController({
         settingsHeaderTitle,
         settingsPanel
     } = ui;
+    const dictionaryLanguageSelect = settingsPanel.querySelector('#dictionaryLanguage');
+    const dictionaryLanguageLabel = settingsPanel.querySelector('#dictionaryLanguageLabel');
     const {
         getBrowserLanguage,
         getUiLanguage,
@@ -97,8 +104,11 @@ export function createSettingsController({
         };
     }
 
+    const refreshPrivacy = bindPrivacySettings(settingsPanel, getUiLanguage);
+
     function updateSettingsTexts() {
-        const lang = String(getUiLanguage() || 'en').toLowerCase().split('-')[0];
+        refreshPrivacy();
+        const lang = localeKey(String(getUiLanguage() || 'en'));
         const about = aboutTranslations[lang] || aboutTranslations.en;
 
         ['utstAboutContribute', 'utstAboutFeedback'].forEach((id, index) => {
@@ -118,6 +128,7 @@ export function createSettingsController({
         if (settingsHeaderTitle) settingsHeaderTitle.textContent = settingsTitle;
         if (defaultTranslateLangLabel) defaultTranslateLangLabel.textContent = settingsDefaultLabel;
         if (toolLanguageLabel) toolLanguageLabel.textContent = settingsToolLabel;
+        if (dictionaryLanguageLabel) dictionaryLanguageLabel.textContent = (dictionaryLanguageLabels[lang] || dictionaryLanguageLabels.en)[0];
         if (panelThemeLabel) panelThemeLabel.textContent = labels.theme;
         if (bubbleBlacklistLabel) bubbleBlacklistLabel.textContent = labels.blacklist;
         if (bubbleBlacklistAddButton) bubbleBlacklistAddButton.textContent = labels.blacklistAdd;
@@ -142,6 +153,16 @@ export function createSettingsController({
 
         defaultTranslateLangSelect.innerHTML = refreshedTargetOptions;
         ensureSelectValue(defaultTranslateLangSelect, savedDefaultValue);
+        if (dictionaryLanguageSelect) {
+            dictionaryLanguageSelect.innerHTML = buildTargetLanguageOptions(false);
+            const auto = dictionaryLanguageSelect.ownerDocument.createElement('option');
+            auto.value = 'auto';
+            const lang = localeKey(String(getUiLanguage() || 'en'));
+            auto.textContent = (dictionaryLanguageLabels[lang] || dictionaryLanguageLabels.en)[1];
+            dictionaryLanguageSelect.prepend(auto);
+            const saved = loadDictionaryLanguage();
+            dictionaryLanguageSelect.value = Array.from(dictionaryLanguageSelect.options).some(option => option.value === saved) ? saved : 'auto';
+        }
     }
 
     function refreshSourceLanguageSelect() {
@@ -171,11 +192,11 @@ export function createSettingsController({
         refreshToolLanguageSelect(normalizedSelection);
         refreshThemeOptionsLabels();
         updateShortcutSettingsUi();
-        refreshInlineLanguagePlaceholders();
         updateNoTextErrorMessage(previousErrors);
         syncSelectionBubbleSettingsUi();
         scheduleSelectionBubbleUpdate(0);
         refreshTargetLanguageSelects();
+        refreshInlineLanguagePlaceholders();
     }
 
     function initializeSettingsControls() {
@@ -186,6 +207,11 @@ export function createSettingsController({
         if (toolLanguageSelect) {
             toolLanguageSelect.value = getToolLanguagePreference();
         }
+
+        dictionaryLanguageSelect?.addEventListener('change', () => {
+            saveDictionaryLanguage(dictionaryLanguageSelect.value);
+            settingsPanel.ownerDocument.dispatchEvent(new settingsPanel.ownerDocument.defaultView.Event('utst-dictionary-language-change'));
+        });
 
         defaultTranslateLangSelect.addEventListener('change', () => {
             stopSpeaking();

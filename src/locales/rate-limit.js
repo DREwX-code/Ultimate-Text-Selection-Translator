@@ -1,0 +1,21 @@
+export const rateLimit = {
+    en: 'Request limit reached. Switch translation engines in Settings.',
+    fr: 'Limite de requêtes atteinte. Changez de moteur de traduction dans les paramètres.',
+    de: 'Anfragelimit erreicht. Wechseln Sie den Übersetzungsdienst in den Einstellungen.',
+    es: 'Se alcanzó el límite de solicitudes. Cambia de motor de traducción en los ajustes.',
+    it: 'Limite di richieste raggiunto. Cambia motore di traduzione nelle impostazioni.',
+    pt: 'Limite de solicitações atingido. Altere o motor de tradução nas configurações.',
+    ru: 'Достигнут лимит запросов. Смените сервис перевода в настройках.',
+    'zh-CN': '已达到请求次数上限。请在设置中切换翻译引擎。',
+    ja: 'リクエスト上限に達しました。設定で翻訳エンジンを変更してください。',
+    ar: 'بلغت الحد الأقصى للطلبات. غيّر محرك الترجمة في الإعدادات.',
+    hi: 'अनुरोध सीमा पूरी हो गई है। सेटिंग में अनुवाद इंजन बदलें।',
+    ko: '요청 한도에 도달했습니다. 설정에서 번역 엔진을 변경하세요.',
+    tr: 'İstek sınırına ulaşıldı. Ayarlardan çeviri motorunu değiştirin.',
+    nl: 'Aanvraaglimiet bereikt. Kies een andere vertaaldienst in de instellingen.',
+    pl: 'Osiągnięto limit żądań. Zmień silnik tłumaczenia w ustawieniach.',
+    id: 'Batas permintaan tercapai. Ganti mesin penerjemah di pengaturan.',
+    vi: 'Đã đạt giới hạn yêu cầu. Hãy đổi công cụ dịch trong phần cài đặt.',
+    uk: 'Досягнуто ліміту запитів. Змініть сервіс перекладу в налаштуваннях.',
+    he: 'הגעת למגבלת הבקשות. אפשר להחליף את מנוע התרגום בהגדרות.'
+};
