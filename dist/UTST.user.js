@@ -362,7 +362,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-fflate 0.8.3 - https://github.com/101arrowz/fflate
+fflate 0.8.4 - https://github.com/101arrowz/fflate
 License: MIT
 
 MIT License
@@ -15184,11 +15184,12 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 		,
 		"no callback",
 		"invalid UTF-8 data",
-		"extra field too long",
+		"invalid extra field",
 		"date not in range 1980-2099",
 		"filename too long",
 		"stream finishing",
-		"invalid zip data"
+		"invalid zip data",
+		"comment too long"
 	];
 	var err = function(ind, msg, nt) {
 		var e = new Error(msg || ec[ind]);
@@ -15198,11 +15199,11 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 		return e;
 	};
 	var inflt = function(dat, st, buf, dict) {
-		var sl = dat.length, dl = dict ? dict.length : 0;
-		if (!sl || st.f && !st.l) return buf || new u8(0);
-		var noBuf = !buf;
-		var resize = noBuf || st.i != 2;
-		var noSt = st.i;
+		var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+		var noBuf = !buf, fst = st.i;
+		var resize = noBuf || fst != 2;
+		var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+		if (!sl || final && !lm) return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
 		if (noBuf) buf = new u8(sl * 3);
 		var cbuf = function(l) {
 			var bl = buf.length;
@@ -15212,8 +15213,6 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 				buf = nbuf;
 			}
 		};
-		var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
-		var tbts = sl * 8;
 		do {
 			if (!lm) {
 				final = bits(dat, pos, 1);
@@ -15222,11 +15221,11 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 				if (!type) {
 					var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
 					if (t > sl) {
-						if (noSt) err(0);
+						if (fst) err(0);
 						break;
 					}
 					if (resize) cbuf(bt + l);
-					buf.set(dat.subarray(s, t), bt);
+					buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
 					st.b = bt += l, st.p = pos = t * 8, st.f = final;
 					continue;
 				} else if (type == 1) lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
@@ -15260,7 +15259,7 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 					dm = hMap(dt, dbt, 1);
 				} else err(1);
 				if (pos > tbts) {
-					if (noSt) err(0);
+					if (fst) err(0);
 					break;
 				}
 			}
@@ -15271,7 +15270,7 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 				var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
 				pos += c & 15;
 				if (pos > tbts) {
-					if (noSt) err(0);
+					if (fst) err(0);
 					break;
 				}
 				if (!c) err(2);
@@ -15295,7 +15294,7 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 						dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
 					}
 					if (pos > tbts) {
-						if (noSt) err(0);
+						if (fst) err(0);
 						break;
 					}
 					if (resize) cbuf(bt + 131072);
@@ -15310,7 +15309,7 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 			}
 			st.l = lm, st.p = lpos, st.b = bt, st.f = final;
 			if (lm) final = 1, st.m = lbt, st.d = dm, st.n = dbt;
-		} while (!final);
+		} while (!final && (resize || bt < buf.length));
 		return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 	};
 	var et = new u8(0);
@@ -15359,29 +15358,35 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 	var slzh = function(d, b) {
 		return b + 30 + b2(d, b + 26) + b2(d, b + 28);
 	};
-	var zh = function(d, b, z) {
-		var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
-		var _a = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a[0], su = _a[1], off = _a[2];
+	var dzs = function(d, u, c) {
+		return u ? strFromU8(d) : c ? c(d) : strFromU8(d, true);
+	};
+	var rzd = function(e) {
+		return new Date((e >> 25) + 1980, (e >> 21 & 15) - 1, e >> 16 & 31, e >> 11 & 31, e >> 5 & 63, (e & 31) << 1);
+	};
+	var zh = function(d, b, c) {
+		var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = dzs(d.subarray(b + 46, b + 46 + fnl), b2(d, b + 8) & 2048, c), es = b + 46 + fnl;
+		var _a = z64hs(d, es, efl, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a[0], su = _a[1], off = _a[2];
 		return [
 			b2(d, b + 10),
+			rzd(b4(d, b + 12)),
 			sc,
 			su,
 			fn,
 			es + efl + b2(d, b + 32),
+			b4(d, b + 38),
 			off
 		];
 	};
-	var z64hs = function(d, b, l, z, sc, su, off) {
+	var z64hs = function(d, b, l, sc, su, off) {
 		var nsc = sc == 0xffffffff, nsu = su == 0xffffffff, noff = off == 0xffffffff, e = b + l;
-		var nf = nsc + nsu + noff;
-		if (z && nf) {
+		if (nsc + nsu + noff) {
 			for (; b + 4 < e; b += 4 + b2(d, b + 2)) if (b2(d, b) == 1) return [
 				nsc ? b8(d, b + 4 + 8 * nsu) : sc,
 				nsu ? b8(d, b + 4) : su,
 				noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
 				1
 			];
-			if (z < 2) err(13);
 		}
 		return [
 			sc,
@@ -15391,34 +15396,37 @@ tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
 		];
 	};
 	function unzipSync(data, opts) {
-		var files = {};
-		var e = data.length - 22;
-		for (; b4(data, e) != 0x6054b50; --e) if (!e || data.length - e > 65558) err(13);
+		var files = Object.create(null);
+		var l = data.length;
+		var e = l - 22;
+		for (; b4(data, e) != 0x6054b50; --e) if (e < 0 || l - e > 65558) err(13);
 		var c = b2(data, e + 8);
-		if (!c) return {};
 		var o = b4(data, e + 16);
-		var z = b4(data, e - 20) == 0x7064b50;
-		if (z) {
-			var ze = b4(data, e - 12);
-			z = b4(data, ze) == 0x6064b50;
-			if (z) {
+		if (b4(data, e - 20) == 0x7064b50) {
+			var ze = b8(data, e - 12);
+			if (b4(data, ze) == 0x6064b50) {
 				c = b4(data, ze + 32);
-				o = b4(data, ze + 48);
+				o = b8(data, ze + 48);
 			}
 		}
+		if (!c) return files;
 		var fltr = opts && opts.filter;
+		var fnd = opts && opts.filenameDecoder;
 		for (var i = 0; i < c; ++i) {
-			var _a = zh(data, o, z), c_2 = _a[0], sc = _a[1], su = _a[2], fn = _a[3], no = _a[4], b = slzh(data, _a[5]);
+			var _a = zh(data, o, fnd), c_1 = _a[0], mtm = _a[1], sc = _a[2], su = _a[3], fn = _a[4], no = _a[5], ea = _a[6], b = slzh(data, _a[7]);
 			o = no;
+			if (o > l || b + sc > l || c_1 == 8 && su > sc * 1032) err(13);
 			if (!fltr || fltr({
 				name: fn,
+				compression: c_1,
+				mtime: mtm,
+				attrs: ea,
 				size: sc,
-				originalSize: su,
-				compression: c_2
+				originalSize: su
 			})) {
-				if (!c_2) files[fn] = slc(data, b, b + sc);
-				else if (c_2 == 8) files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
-				else err(14, "unknown compression type " + c_2);
+				if (!c_1) files[fn] = slc(data, b, b + sc);
+				else if (c_1 == 8) files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+				else err(14, "unknown compression type " + c_1);
 			}
 		}
 		return files;
