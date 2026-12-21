@@ -7,9 +7,10 @@ const descriptionsDirectory = new URL('../docs/greasyfork/description/', import.
 const descriptions = readdirSync(descriptionsDirectory).filter(name => name.endsWith('.html'));
 
 test('Greasy Fork descriptions cover metadata locales and retain key release details', () => {
-    const metadataLanguages = [...source.matchAll(/^\/\/ @description:([\w-]+)/gm)].map(match => match[1]);
-    for (const language of [...metadataLanguages, 'en']) {
-        assert.ok(descriptions.includes(`${language}.html`), `Missing description: ${language}`);
+    for (const field of ['name', 'description']) {
+        const locales = [...source.matchAll(/^\/\/ @(name|description):([\w-]+)/gm)]
+            .filter(match => match[1] === field).map(match => match[2] + '.html');
+        assert.deepEqual([...locales, 'en.html'].sort(), [...descriptions].sort(), field);
     }
     for (const name of descriptions) {
         const content = readFileSync(new URL(name, descriptionsDirectory), 'utf8');

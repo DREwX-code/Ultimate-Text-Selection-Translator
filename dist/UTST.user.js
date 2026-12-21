@@ -17,6 +17,9 @@
 // @name:el          Ultimate Text Selection Translator – Μεταφράστε άμεσα οποιοδήποτε επιλεγμένο κείμενο
 // @name:eo          Ultimate Text Selection Translator – Tuj Traduku Iun Elektitan Tekston
 // @name:fi          Ultimate Text Selection Translator – Käännä välittömästi kaikki valitut tekstit
+// @name:fil         Ultimate Text Selection Translator – Isalin agad ang napiling teksto
+// @name:hi          Ultimate Text Selection Translator – चुने हुए टेक्स्ट का तुरंत अनुवाद करें
+// @name:ne          Ultimate Text Selection Translator – छानिएको पाठ तुरुन्तै अनुवाद गर्नुहोस्
 // @name:he          Ultimate Text Selection Translator – תרגם באופן מיידי כל טקסט שנבחר
 // @name:hr          Ultimate Text Selection Translator – Trenutačno prevedite bilo koji odabrani tekst
 // @name:hu          Ultimate Text Selection Translator – Azonnal lefordíthatja a kiválasztott szöveget
@@ -59,6 +62,9 @@
 // @description:el    Μεταφράστε άμεσα το επιλεγμένο κείμενο χρησιμοποιώντας το έξυπνο κουμπί ή τη συντόμευση Ctrl+Alt+Shift+L. Ανιχνεύει αυτόματα τη γλώσσα και τη μεταφράζει στη γλώσσα της επιλογής σας.
 // @description:eo    Traduku elektitan tekston tuj per la inteligenta butono aŭ la klavkombino Ctrl+Alt+Shift+L. Aŭtomate detektas la lingvon kaj tradukas ĝin al la lingvo laŭ via elekto.
 // @description:fi    Käännä valittu teksti välittömästi älypainikkeella tai Ctrl+Alt+Shift+L-pikanäppäimellä. Tunnistaa kielen automaattisesti ja kääntää sen valitsemaasi kieleen.
+// @description:fil   Isalin ang napiling teksto gamit ang button o Ctrl+Alt+Shift+L. Awtomatikong tinutukoy ang wika at isinasalin ang teksto sa wikang pinili mo.
+// @description:hi    बटन या Ctrl+Alt+Shift+L से चुने हुए टेक्स्ट का तुरंत अनुवाद करें। भाषा अपने आप पहचानी जाती है और टेक्स्ट का आपकी चुनी हुई भाषा में अनुवाद होता है।
+// @description:ne    बटन वा Ctrl+Alt+Shift+L प्रयोग गरेर छानिएको पाठ तुरुन्तै अनुवाद गर्नुहोस्। भाषाको स्वतः पहिचान गरी तपाईंले रोजेको भाषामा अनुवाद गरिन्छ।
 // @description:he    תרגם טקסט נבחר באופן מיידי באמצעות הכפתור החכם או קיצור הדרך Ctrl+Alt+Shift+L. מזהה אוטומטית את השפה ומתרגם אותה לשפה שתבחר.
 // @description:hr    Odmah prevedite odabrani tekst pomoću pametnog gumba ili prečaca Ctrl+Alt+Shift+L. Automatski prepoznaje jezik i prevodi ga na jezik po vašem izboru.
 // @description:hu    Fordítsa le azonnal a kijelölt szöveget az intelligens gombbal vagy a Ctrl+Alt+Shift+L billentyűkombinációval. Automatikusan felismeri a nyelvet, és az Ön által választott nyelvre fordítja.
@@ -88,6 +94,8 @@
 // @copyright    2025-2026 Dℝ∃wX
 // @license      Apache-2.0
 // @grant        GM_xmlhttpRequest
+// @grant        GM_addValueChangeListener
+// @grant        GM.addValueChangeListener
 // @grant        GM_getValue
 // @grant        GM_registerMenuCommand
 // @grant        GM.xmlHttpRequest
@@ -96,14 +104,19 @@
 // @grant        GM.setValue
 // @grant        GM_setValue
 // @connect      translate.googleapis.com
+// @connect      api.mymemory.translated.net
+// @connect      jisho.org
+// @connect      api.opendictionary.dev
+// @connect      upload.wikimedia.org
 // @connect      api.dictionaryapi.dev
-// @connect      en.wiktionary.org
+// @connect      wiktionary.org
 // @connect      api.wiktapi.dev
 // @connect      freedictionaryapi.com
+// @connect      cdn.jsdelivr.net
 // @match        *://*/*
 // @noframes
 // @run-at       document-start
-// @version      1.6.0
+// @version      1.6.1
 // @icon         https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/icons/utst-icon.png
 // @tag          translation
 // @tag          text selection
@@ -349,7 +362,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-fflate 0.8.3 - https://github.com/101arrowz/fflate
+fflate 0.8.4 - https://github.com/101arrowz/fflate
 License: MIT
 
 MIT License
@@ -677,7 +690,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		"yo": "Yoruba",
 		"zu": "Zulu"
 	};
-	function createLanguageModel({ translationLibrary, browserLang }) {
+	function createLanguageModel({ translationLibrary, browserLang, browserLocale = browserLang }) {
 		const languageNames = translationLibrary.languageNames;
 		const englishLangNames = getLanguageName(languageNames, "en", {});
 		const supportedUiLanguages = getSupportedUiLanguages(translationLibrary, languageNames);
@@ -693,8 +706,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			"ja"
 		];
 		function resolveUiLang(preference) {
-			if (preference === "browser") return languageNames[browserLang] ? browserLang : "en";
-			return languageNames[preference] ? preference : languageNames[browserLang] ? browserLang : "en";
+			if (supportedUiLanguages.includes(preference)) return preference;
+			const locale = String(browserLocale).toLowerCase().replace(/_/g, "-");
+			return supportedUiLanguages.find((code) => code.toLowerCase() === locale) || supportedUiLanguages.find((code) => code === locale.split("-")[0]) || {
+				no: "nb",
+				tl: "fil"
+			}[browserLang] || (supportedUiLanguages.includes(browserLang) ? browserLang : "en");
 		}
 		function getLocalizedRuntimeState(preference) {
 			const localizedLanguageNames = languageNames[resolveUiLang(preference)];
@@ -723,16 +740,14 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		let favoriteTargetLangs = null;
 		let sortedGoogleLanguageEntries = null;
 		const displayNamesCache = new Map();
+		const localesByLabels = new Map(Object.entries(languageNames).map(([code, labels]) => [labels, code]));
 		function initializeTargetLanguageCollections() {
 			if (favoriteTargetLangs && sortedGoogleLanguageEntries) return;
 			favoriteTargetLangs = buildFavoriteTargetLanguages();
 			sortedGoogleLanguageEntries = Object.entries(googleTranslateLanguages).sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB));
 		}
-		function getLanguageLabel(code, localizedLanguageNames) {
-			localizedLanguageNames || (localizedLanguageNames = englishLangNames);
-			if (code === "auto") return localizedLanguageNames.auto || englishLangNames.auto || "Detect language";
-			if (code === "navigator") return localizedLanguageNames.navigator || englishLangNames.navigator || "Browser language";
-			const locale = Object.keys(languageNames).find((key) => languageNames[key] === localizedLanguageNames) || "en";
+		function browserLanguageName(code, localizedLanguageNames) {
+			const locale = localesByLabels.get(localizedLanguageNames) || "en";
 			if (typeof Intl.DisplayNames === "function") try {
 				if (!displayNamesCache.has(locale)) displayNamesCache.set(locale, new Intl.DisplayNames([locale], {
 					type: "language",
@@ -741,7 +756,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				const label = displayNamesCache.get(locale).of(code);
 				if (label) return label;
 			} catch {}
-			return localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
+		}
+		function getLanguageLabel(code, localizedLanguageNames) {
+			localizedLanguageNames || (localizedLanguageNames = englishLangNames);
+			if (code === "auto") return localizedLanguageNames.auto || englishLangNames.auto || "Detect language";
+			if (code === "navigator") return localizedLanguageNames.navigator || englishLangNames.navigator || "Browser language";
+			return browserLanguageName(code, localizedLanguageNames) || localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
 		}
 		function buildTargetLanguageOptions(includeNavigator = false, localizedLanguageNames) {
 			initializeTargetLanguageCollections();
@@ -784,7 +804,88 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			supportedUiLanguages
 		};
 	}
-	function createUserscriptApi({ read, write, request, registerMenu, modern } = {}) {
+	var base = "https://api.opendictionary.dev/api/v3";
+	var list = (value) => Array.isArray(value) ? value : [];
+	var text = (value) => typeof value === "string" ? value.trim() : "";
+	function allowedLink(value, origin, prefix) {
+		try {
+			const url = new URL(value);
+			if (url.origin === origin && !url.username && !url.password && url.pathname.startsWith(prefix)) return url.href;
+		} catch {}
+		return "";
+	}
+	function commonsAudioUrl(value) {
+		const url = allowedLink(value, "https://upload.wikimedia.org", "/wikipedia/commons/");
+		return /\.(?:mp3|ogg|oga|wav)$/i.test(url) ? url : "";
+	}
+	function recording(clips) {
+		for (const clip of list(clips)) {
+			const url = commonsAudioUrl(clip?.mp3Url) || commonsAudioUrl(clip?.oggUrl);
+			const source = allowedLink(clip?.sourceUrl, "https://commons.wikimedia.org", "/wiki/File:");
+			if (!url || !source) continue;
+			return {
+				url,
+				source,
+				author: text(clip.author),
+				file: text(clip.file),
+				accent: text(clip.accents?.[0]),
+				license: text(clip.license?.name),
+				licenseUrl: allowedLink(clip.license?.url, "https://creativecommons.org", "/")
+			};
+		}
+	}
+	function related(item, key) {
+		return list(item.relations?.[key]).map((term) => text(term?.word)).filter(Boolean).slice(0, 8);
+	}
+	function meaning(part) {
+		const definitions = list(part.senses).filter((sense) => text(sense?.definition)).slice(0, 3).map((sense) => {
+			const examples = list(sense.examples).filter((example) => text(example?.text));
+			const example = examples.find((item) => item.type === "example") || examples[0];
+			return {
+				definition: sense.definition,
+				example: text(example?.text),
+				exampleReference: text(example?.reference),
+				synonyms: related(sense, "synonyms"),
+				antonyms: related(sense, "antonyms")
+			};
+		});
+		return {
+			partOfSpeech: text(part.partOfSpeech),
+			definitions,
+			synonyms: related(part, "synonyms"),
+			antonyms: related(part, "antonyms")
+		};
+	}
+	function parseOpenDictionary(data, word) {
+		return list(data?.entries).filter(Boolean).map((entry) => {
+			const audio = recording(entry.audio);
+			const pronunciations = list(entry.pronunciations).filter((item) => text(item?.ipa));
+			const match = pronunciations.find((item) => audio?.accent && list(item.accents).includes(audio.accent));
+			return {
+				word: text(entry.word) || word,
+				source: "openDictionary",
+				sourceLanguage: "en",
+				definitionLanguage: "en",
+				phonetic: (match || pronunciations[0])?.ipa,
+				audio,
+				etymology: text(entry.etymology),
+				meanings: list(entry.partsOfSpeech).filter(Boolean).map(meaning).filter((item) => item.definitions.length).slice(0, 4)
+			};
+		}).filter((entry) => entry.meanings.length).slice(0, 3);
+	}
+	function openDictionaryEndpoint(word, translations = false) {
+		return base + (translations ? "/translations/en/" : "/entries/en/") + encodeURIComponent(word.toLowerCase());
+	}
+	function openTranslations(data, target) {
+		const language = target.split("-")[0].toLowerCase();
+		const code = {
+			tl: "fil",
+			no: "nb"
+		}[language] || language;
+		const matches = list(data?.translations).filter((item) => [code, language].includes(item?.languageCode));
+		return [...new Set(matches.map((item) => text(item.translation)).filter(Boolean))].slice(0, 12);
+	}
+	function createUserscriptApi({ read, write, request, registerMenu, observe, modern } = {}) {
 		const values = new Map();
 		const writes = new Map();
 		const readValue = read || modern?.getValue?.bind(modern);
@@ -849,15 +950,26 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				}
 			}
 		}
+		function watch(key, changed) {
+			const listen = observe || modern?.addValueChangeListener?.bind(modern);
+			if (!listen) return;
+			listen(key, (_key, _old, value, remote) => {
+				if (!remote || values.get(key) === value) return;
+				values.set(key, value);
+				changed();
+			});
+		}
 		return {
 			initialize,
 			getValue,
 			setValue,
 			xmlHttpRequest,
-			registerMenuCommand
+			registerMenuCommand,
+			watch
 		};
 	}
 	var userscriptApi = createUserscriptApi({
+		observe: typeof GM_addValueChangeListener === "function" ? GM_addValueChangeListener : void 0,
 		read: typeof GM_getValue === "function" ? GM_getValue : void 0,
 		write: typeof GM_setValue === "function" ? GM_setValue : void 0,
 		request: typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest : void 0,
@@ -1136,7 +1248,32 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				});
 			});
 		}
-		function speak(text, lang, speakerId = null) {
+		function playRecording(url, token, languages) {
+			const fallback = () => {
+				if (token === speechRequestToken) playSpeechChunkAt(0, token, languages);
+			};
+			try {
+				speechFetchRequest = request({
+					method: "GET",
+					anonymous: true,
+					redirect: "error",
+					responseType: "arraybuffer",
+					url,
+					timeout: 5e3,
+					onerror: fallback,
+					ontimeout: fallback,
+					async onload(response) {
+						if (token !== speechRequestToken) return;
+						speechFetchRequest = null;
+						if (response.status !== 200 || !response.response?.byteLength) return fallback();
+						if (!await playWithWebAudio(createAudioBlob(response.response), 0, token, languages)) fallback();
+					}
+				});
+			} catch {
+				fallback();
+			}
+		}
+		function speak(text, lang, speakerId = null, recordingUrl) {
 			const value = (text || "").trim();
 			if (!value) return;
 			if (speechPlaying && speakerId && speakerId === currentSpeakerId) {
@@ -1151,7 +1288,9 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			currentSpeakerId = speakerId;
 			speechPlaying = true;
 			notifyStateChange();
-			playSpeechChunkAt(0, requestToken, langCandidates);
+			const recording = recordingUrl && commonsAudioUrl(recordingUrl);
+			if (recording) playRecording(recording, requestToken, langCandidates);
+			else playSpeechChunkAt(0, requestToken, langCandidates);
 		}
 		return {
 			speak,
@@ -1187,6 +1326,20 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const candidate = String(language || "").trim();
 			if (!candidate || candidate === "auto" || candidate === "navigator") return "";
 			return /^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/i.test(candidate) ? candidate : getBrowserRecognitionLanguage();
+		}
+		function collectTranscripts(activeSession, event) {
+			const resultIndex = Number.isInteger(event?.resultIndex) ? event.resultIndex : 0;
+			const results = event?.results || [];
+			for (let index = resultIndex; index < results.length; index++) {
+				const result = results[index];
+				const transcript = String(result?.[0]?.transcript || "").trim();
+				if (!transcript || activeSession.finalResults.has(index)) continue;
+				if (result?.isFinal) {
+					activeSession.finalResults.set(index, transcript);
+					activeSession.interimResults.delete(index);
+					activeSession.committedTranscript = appendTranscript(activeSession.committedTranscript, transcript);
+				} else if (!activeSession.finalResultsOnly) activeSession.interimResults.set(index, transcript);
+			}
 		}
 		function getInterimTranscript(results) {
 			return [...results.entries()].sort(([left], [right]) => left - right).reduce((text, [, transcript]) => appendTranscript(text, transcript), "");
@@ -1237,18 +1390,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			instance.maxAlternatives = 1;
 			instance.onresult = (event) => {
 				if (session !== activeSession || activeVersion !== sessionVersion || !activeSession.shouldListen) return;
-				const resultIndex = Number.isInteger(event?.resultIndex) ? event.resultIndex : 0;
-				const results = event?.results || [];
-				for (let index = resultIndex; index < results.length; index++) {
-					const result = results[index];
-					const transcript = String(result?.[0]?.transcript || "").trim();
-					if (!transcript || activeSession.finalResults.has(index)) continue;
-					if (result?.isFinal) {
-						activeSession.finalResults.set(index, transcript);
-						activeSession.interimResults.delete(index);
-						activeSession.committedTranscript = appendTranscript(activeSession.committedTranscript, transcript);
-					} else if (!activeSession.finalResultsOnly) activeSession.interimResults.set(index, transcript);
-				}
+				collectTranscripts(activeSession, event);
 				const nextTranscript = activeSession.finalResultsOnly ? activeSession.committedTranscript : appendTranscript(activeSession.committedTranscript, getInterimTranscript(activeSession.interimResults));
 				if (nextTranscript === activeSession.lastEmittedTranscript) return;
 				activeSession.lastEmittedTranscript = nextTranscript;
@@ -1337,19 +1479,24 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			toggle
 		};
 	}
+	function viewportExtent(visual, layout, fallback) {
+		return Math.min(visual || fallback, layout || fallback);
+	}
 	function getViewport(win) {
 		const view = win.visualViewport;
+		const { scrollX = 0, scrollY = 0, innerWidth, innerHeight } = win;
 		if (view && Math.abs((view.scale || 1) - 1) > .001) return {
-			left: win.scrollX || 0,
-			top: win.scrollY || 0,
-			width: win.innerWidth,
-			height: win.innerHeight
+			left: scrollX,
+			top: scrollY,
+			width: innerWidth,
+			height: innerHeight
 		};
+		const root = win.document?.documentElement;
 		return {
-			left: (win.scrollX || 0) + (view?.offsetLeft || 0),
-			top: (win.scrollY || 0) + (view?.offsetTop || 0),
-			width: Math.min(view?.width || win.innerWidth, win.document?.documentElement.clientWidth || win.innerWidth),
-			height: Math.min(view?.height || win.innerHeight, win.document?.documentElement.clientHeight || win.innerHeight)
+			left: scrollX + (view?.offsetLeft || 0),
+			top: scrollY + (view?.offsetTop || 0),
+			width: viewportExtent(view?.width, root?.clientWidth, innerWidth),
+			height: viewportExtent(view?.height, root?.clientHeight, innerHeight)
 		};
 	}
 	function clampPosition(left, top, width, height, viewport, margin = 10) {
@@ -1370,6 +1517,102 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		panel.style.left = `${position.left}px`;
 		panel.style.top = `${position.top}px`;
 	}
+	function positionSectionMenu(menu, trigger, win) {
+		const view = getViewport(win);
+		const rect = trigger.getBoundingClientRect();
+		const margin = 8;
+		const gap = 6;
+		menu.style.maxWidth = Math.max(0, view.width - 16) + "px";
+		menu.style.maxHeight = Math.max(0, view.height - 16) + "px";
+		const width = menu.offsetWidth;
+		const height = menu.offsetHeight;
+		const left = view.left - win.scrollX;
+		const top = view.top - win.scrollY;
+		const below = rect.bottom + gap;
+		const above = rect.top - gap - height;
+		const y = below + height <= top + view.height - margin || above < top + margin ? below : above;
+		const position = clampPosition(rect.right - width, y, width, height, {
+			...view,
+			left,
+			top
+		}, margin);
+		menu.style.left = position.left + "px";
+		menu.style.top = position.top + "px";
+	}
+	var dictionarySources = {
+		openDictionary: "Open Dictionary",
+		dictionary: "dictionaryapi.dev",
+		jisho: "Jisho (日本語)",
+		wiktApi: "WiktAPI",
+		freeDictionary: "freedictionaryapi.com",
+		wiktionary: "Wiktionary"
+	};
+	var tools = {
+		...dictionarySources,
+		dictionaryGoogle: "Google",
+		ocr: "Tesseract.js · OCR",
+		documents: "fflate · DOCX / ODT"
+	};
+	var toolEnabled = (key) => read(key, true) === true;
+	var keys$1 = {
+		...Object.fromEntries(Object.keys(tools).map((key) => [key, "utstTool:" + key])),
+		quotaUntil: "myMemoryQuotaUntil",
+		global: "privacyMode",
+		trigger: "dictionaryTrigger",
+		cache: "cacheMinutes",
+		engine: "translationEngine"
+	};
+	var triggers = [
+		"click",
+		"dblclick",
+		"selection",
+		"off"
+	];
+	var durations = [
+		0,
+		1,
+		5,
+		15,
+		30,
+		60
+	];
+	var read = (key, fallback) => userscriptApi.getValue(keys$1[key], fallback);
+	var blocked = () => read("global", false);
+	var trigger = () => read("trigger", "click");
+	var dictionaryEnabled = () => !blocked() && trigger() !== "off";
+	var activeSources = () => Object.keys(dictionarySources).filter(toolEnabled);
+	var cacheTTL = () => (durations.includes(read("cache")) ? read("cache") : 5) * 6e4;
+	var engine = () => read("engine") === "mymemory" ? "mymemory" : "google";
+	var listeners = new Set();
+	function onPreferenceChange(listener) {
+		listeners.add(listener);
+	}
+	function notifyPreference(key) {
+		for (const listener of listeners) listener(key);
+	}
+	function save(key, value) {
+		userscriptApi.setValue(keys$1[key], value);
+		notifyPreference(key);
+	}
+	function bindDictionaryTrigger(element, lookup, selection, mobile = () => false) {
+		const run = (event) => {
+			if (dictionaryEnabled()) lookup(event);
+		};
+		element.addEventListener("click", (event) => {
+			if (trigger() === "click") run(event);
+		});
+		element.addEventListener("dblclick", (event) => {
+			if (trigger() === "dblclick") run(event);
+		});
+		const check = () => {
+			if (element.getRootNode().activeElement !== element) return;
+			if (trigger() === "selection" || mobile() && trigger() === "click") {
+				if (selection()) run();
+			}
+		};
+		if ("selectionStart" in element) element.addEventListener("select", check);
+		else element.ownerDocument.addEventListener("selectionchange", check);
+	}
 	var TOOL_LANGUAGE_KEY = "defaultToolLang";
 	var DEFAULT_TARGET_LANGUAGE_KEY = "defaultTranslateLang";
 	var BUBBLE_ENABLED_KEY = "selectionBubbleEnabled";
@@ -1380,10 +1623,14 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	var POPUP_EXPANDED_KEY = "popupExpandedByDefault";
 	var DICTIONARY_POPUP_KEY = "dictionaryShowPopup";
 	var DICTIONARY_PANEL_KEY = "dictionaryShowPanel";
+	var DICTIONARY_LANGUAGE_KEY = "dictionaryLanguage";
+	var DICTIONARY_HIGHLIGHT_KEY = "dictionaryWordHighlight";
 	var DICTIONARY_SIDE_KEY = "dictionaryPopupSide";
 	var DICTIONARY_SIDE_ALWAYS_OPEN_KEY = "dictionarySideAlwaysOpen";
 	var DEFAULT_TOOL_LANGUAGE = "browser";
 	var DEFAULT_PANEL_THEME = "blue";
+	var DEFAULT_SELECTION_BUBBLE_ENABLED = true;
+	var DEFAULT_SIDE_PANEL_WIDTH = 440;
 	var DEFAULT_SHORTCUT = Object.freeze({
 		ctrl: true,
 		alt: true,
@@ -1406,7 +1653,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		userscriptApi.setValue(TOOL_LANGUAGE_KEY, preference);
 	}
 	function loadSelectionBubbleEnabled() {
-		return userscriptApi.getValue(BUBBLE_ENABLED_KEY, true) !== false;
+		return userscriptApi.getValue(BUBBLE_ENABLED_KEY, DEFAULT_SELECTION_BUBBLE_ENABLED) !== false;
 	}
 	function saveSelectionBubbleEnabled(enabled) {
 		userscriptApi.setValue(BUBBLE_ENABLED_KEY, enabled);
@@ -1422,6 +1669,30 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	}
 	function saveDictionaryVisible(surface, visible) {
 		userscriptApi.setValue(surface === "panel" ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, !!visible);
+	}
+	function loadDictionaryLanguage() {
+		const value = userscriptApi.getValue(DICTIONARY_LANGUAGE_KEY, "auto");
+		return typeof value === "string" && value ? value : "auto";
+	}
+	function saveDictionaryLanguage(language) {
+		userscriptApi.setValue(DICTIONARY_LANGUAGE_KEY, language || "auto");
+	}
+	function resolveDictionaryLanguage(interfaceLanguage) {
+		const language = loadDictionaryLanguage();
+		if (language !== "auto") return language;
+		return {
+			"fr-CA": "fr",
+			"pt-BR": "pt",
+			"es-419": "es",
+			nb: "no",
+			fil: "tl"
+		}[interfaceLanguage] || interfaceLanguage;
+	}
+	function loadDictionaryHighlight() {
+		return userscriptApi.getValue(DICTIONARY_HIGHLIGHT_KEY, true) !== false;
+	}
+	function saveDictionaryHighlight(enabled) {
+		userscriptApi.setValue(DICTIONARY_HIGHLIGHT_KEY, !!enabled);
 	}
 	function loadDictionarySide() {
 		const mobile = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse), (max-width: 640px)").matches;
@@ -1447,11 +1718,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	}
 	function normalizeSidePanelWidth(value) {
 		const width = Number(value);
-		if (!Number.isFinite(width)) return 440;
+		if (!Number.isFinite(width)) return DEFAULT_SIDE_PANEL_WIDTH;
 		return Math.round(Math.min(760, Math.max(340, width)));
 	}
 	function loadSidePanelWidth() {
-		const stored = userscriptApi.getValue(SIDE_PANEL_WIDTH_KEY, 440);
+		const stored = userscriptApi.getValue(SIDE_PANEL_WIDTH_KEY, DEFAULT_SIDE_PANEL_WIDTH);
 		const normalized = normalizeSidePanelWidth(stored);
 		if (normalized !== stored) userscriptApi.setValue(SIDE_PANEL_WIDTH_KEY, normalized);
 		return normalized;
@@ -1506,6 +1777,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	}
 	function initializeStorage() {
 		return userscriptApi.initialize([
+			...Object.values(keys$1),
 			TOOL_LANGUAGE_KEY,
 			DEFAULT_TARGET_LANGUAGE_KEY,
 			BUBBLE_ENABLED_KEY,
@@ -1517,7 +1789,9 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			DICTIONARY_POPUP_KEY,
 			DICTIONARY_PANEL_KEY,
 			DICTIONARY_SIDE_KEY,
-			DICTIONARY_SIDE_ALWAYS_OPEN_KEY
+			DICTIONARY_SIDE_ALWAYS_OPEN_KEY,
+			DICTIONARY_HIGHLIGHT_KEY,
+			DICTIONARY_LANGUAGE_KEY
 		]);
 	}
 	function createLayoutController({ windowRef, documentRef, translationBox, dragHandle, fullscreenOverlay, fullscreenSource, fullscreenTarget, fullscreenSourceWrap, fullscreenTargetWrap, requestFrame, cancelFrame }) {
@@ -1646,6 +1920,19 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			translationBox.style.top = `${position.top}px`;
 		}
 		let viewportFrame = 0;
+		function applyViewportSize(view) {
+			const host = translationBox.getRootNode().host || translationBox.parentElement;
+			host.style.setProperty("--utst-vw", `${view.width}px`);
+			host.style.setProperty("--utst-vh", `${view.height}px`);
+			translationBox.classList.toggle("utst-mobile-keyboard-open", isMobileKeyboardOpen(view));
+			const visualViewport = windowRef.visualViewport;
+			fullscreenOverlay.style.setProperty("top", `${visualViewport?.offsetTop || 0}px`, "important");
+			fullscreenOverlay.style.setProperty("left", `${visualViewport?.offsetLeft || 0}px`, "important");
+			fullscreenOverlay.style.setProperty("right", "auto", "important");
+			fullscreenOverlay.style.setProperty("bottom", "auto", "important");
+			fullscreenOverlay.style.setProperty("width", `${view.width}px`, "important");
+			fullscreenOverlay.style.setProperty("height", `${view.height}px`, "important");
+		}
 		function syncViewport() {
 			if (viewportFrame) return;
 			viewportFrame = requestFrame(() => {
@@ -1656,17 +1943,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					return;
 				}
 				const view = getViewport(windowRef);
-				const host = translationBox.getRootNode().host || translationBox.parentElement;
-				host.style.setProperty("--utst-vw", `${view.width}px`);
-				host.style.setProperty("--utst-vh", `${view.height}px`);
-				translationBox.classList.toggle("utst-mobile-keyboard-open", isMobileKeyboardOpen(view));
-				const visualViewport = windowRef.visualViewport;
-				fullscreenOverlay.style.setProperty("top", `${visualViewport?.offsetTop || 0}px`, "important");
-				fullscreenOverlay.style.setProperty("left", `${visualViewport?.offsetLeft || 0}px`, "important");
-				fullscreenOverlay.style.setProperty("right", "auto", "important");
-				fullscreenOverlay.style.setProperty("bottom", "auto", "important");
-				fullscreenOverlay.style.setProperty("width", `${view.width}px`, "important");
-				fullscreenOverlay.style.setProperty("height", `${view.height}px`, "important");
+				applyViewportSize(view);
 				if (sidePanelMode) applySidePanelWidth();
 				if (fullscreenScrollLocked) return;
 				if (translationBox.style.display === "block" && isMobilePopupViewport()) {
@@ -1895,6 +2172,38 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			restorePopupOverflow,
 			syncFullscreenTextareaHeights,
 			unlockPageScrollForFullscreen
+		};
+	}
+	var keyboardEvents = [
+		"keydown",
+		"keypress",
+		"keyup"
+	];
+	function isEditor(element) {
+		return element?.isContentEditable || element?.matches("textarea, input[type=\"text\"], input[type=\"search\"], input:not([type])");
+	}
+	function needsLocalHandler(event, editor) {
+		if (event.type !== "keydown" || event.isComposing || event.keyCode === 229) return false;
+		return event.key === "Escape" || event.key === "Tab" || event.key === "Enter" && editor.id === "bubbleBlacklistInput";
+	}
+	function isolateEditorKeys(windowRef) {
+		let root;
+		function capture(event) {
+			if (!root || event.target !== root.host) return;
+			const editor = root.activeElement;
+			if (!isEditor(editor) || needsLocalHandler(event, editor)) return;
+			event.stopImmediatePropagation();
+		}
+		for (const type of keyboardEvents) windowRef.addEventListener(type, capture, true);
+		return (shadowRoot) => {
+			root = shadowRoot;
+			if (!root) {
+				for (const type of keyboardEvents) windowRef.removeEventListener(type, capture, true);
+				return;
+			}
+			root.addEventListener("keydown", (event) => {
+				if (isEditor(event.target)) event.stopPropagation();
+			});
 		};
 	}
 	function getShortcutCodeFromLegacyKey(key) {
@@ -2170,6 +2479,3495 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			updateShortcutSettingsUi
 		};
 	}
+	var additional = {
+		be: {
+			"ui": {
+				"auto": "Выявіць",
+				"errors": {
+					"noText": "Тэкст не вылучаны",
+					"translation": "Памылка перакладу",
+					"connection": "Памылка злучэння",
+					"rateLimit": "Ліміт запытаў вычарпаны. Змяніце сэрвіс перакладу ў наладах."
+				},
+				"tooltips": {
+					"listenTranslated": "Праслухаць перакладзены тэкст",
+					"listenOriginal": "Слухаць арыгінальны тэкст"
+				},
+				"themes": {
+					"blue": "Сіні",
+					"dark": "Цёмны",
+					"light": "Светлая"
+				},
+				"bubble": {
+					"hideSite": "Схаваць на гэтым сайце",
+					"hideGlobal": "Схаваць глабальна",
+					"closeTitle": "Схаваць бурбалку выбару",
+					"translateTitle": "Перакласці вылучаны тэкст",
+					"hideOn": "Схаваць на"
+				},
+				"overlay": {
+					"title": "Поўнаэкранны перакладчык",
+					"sidePanelTitle": "Панэль перакладу",
+					"source": "Зыходны тэкст",
+					"target": "Перакладзены тэкст",
+					"translate": "Перакласці",
+					"open": "Поўны экран",
+					"sidePanelOpen": "Адкрыць панэль перакладу",
+					"sourceLangLabel": "Мова-крыніца",
+					"targetLangLabel": "Мова перакладу"
+				},
+				"dragHandleLabel": "Рухайцеся",
+				"settingsTitle": "Налады",
+				"settingsDefaultLabel": "Мова перакладу па змаўчанні:",
+				"settingsToolLabel": "Мова інструмента:",
+				"navigator": "Мова браўзера",
+				"settingsThemeLabel": "Тэма:",
+				"settingsBubbleLabel": "Бурбалка выбару",
+				"settingsBlacklistLabel": "Чорны спіс",
+				"settingsBlacklistAdd": "Дадаць",
+				"settingsBlacklistEmpty": "Няма заблакаваных сайтаў.",
+				"settingsShortcutLabel": "Ярлык:",
+				"settingsShortcutListening": "Націсніце клавішы...",
+				"settingsShortcutHelp": "Націсніце, затым націсніце камбінацыю з Ctrl, Alt, Shift або Cmd.",
+				"settingsShortcutInvalid": "Дадайце як мінімум Ctrl, Alt, Shift або Cmd.",
+				"settingsShortcutSaved": "Ярлык захаваны.",
+				"settingsShortcutReset": "Скінуць ярлык"
+			},
+			"files": [
+				"Паказаць распазнаны тэкст",
+				"Выдаліць",
+				"Файл выдалены; адрэдагаваны тэкст захаваны.",
+				"Зыходны тэкст зменены; файл не быў устаўлены.",
+				"Файл пусты або тэкст перавышае 50 000 знакаў.",
+				"Выберыце выяву менш за 15 МБ.",
+				"Падрыхтоўка распазнання выявы...",
+				"Малюнак чытання",
+				"На гэтым малюнку тэкст не знойдзены.",
+				"Не ўдалося распазнаць выяву. Праверце падключэнне або паспрабуйце іншы сайт.",
+				"Імпартаваць файл",
+				"Закрыць папярэдні прагляд",
+				"Тэкставыя файлы павінны быць менш за 1 МБ.",
+				"Немагчыма прачытаць гэты файл.",
+				"Тып файла не падтрымліваецца.",
+				"Мовы",
+				"Знешні выгляд",
+				"Ярлык",
+				"Бурбалка выбару",
+				"Паўтарыць",
+				"Панэль перакладу",
+				"Адкрыць панэль перакладу",
+				"Налады",
+				"Закрыць",
+				"Назад",
+				"Памяняць мовы",
+				"Ачысціць зыходны тэкст",
+				"Скапіруйце крыніцу",
+				"Капіяваць пераклад",
+				"Пачаць дыктоўку",
+				"Слухай",
+				"Крынічныя дзеянні",
+				"Імпартаваныя файлы",
+				"Змяніць памер панэлі перакладу",
+				"Спыніць дыктоўку",
+				"Галасавая дыктоўка не падтрымліваецца гэтым браўзерам"
+			],
+			"keyboard": "Выкарыстоўвайце мікрафон на клавіятуры",
+			"error": "Дыктоўка не атрымалася. Праверце дазвол мікрафона",
+			"privacy": {
+				"title": "Прыватнасць",
+				"global": "Блакіраваць онлайн-пераклад і пошук у слоўніку",
+				"trigger": "Пошук па слоўніку",
+				"click": "Адзін клік",
+				"dblclick": "Пстрыкніце двойчы",
+				"selection": "Вылучэнне тэксту",
+				"off": "Выкл",
+				"cache": "Працягласць кэша",
+				"clear": "Ачысціць кэш",
+				"cleared": "Кэш ачышчаны",
+				"engine": "Механізм перакладу",
+				"blocked": "Інтэрнэт-пераклад адключаны"
+			},
+			"grammar": [
+				"назоўнік",
+				"дзеясл",
+				"прыметнік",
+				"прысл",
+				"займеннік",
+				"прыназоўнік",
+				"злучнік",
+				"скорагаворка",
+				"артыкул",
+				"вызначальнік",
+				"уласны назоўнік",
+				"лічэбнік"
+			],
+			"aboutTranslations": [
+				"Пра UTST",
+				"Праект з адкрытым зыходным кодам · Apache-2.0",
+				"Інструменты і залежнасці",
+				"Бібліятэкі",
+				"Паслугі"
+			],
+			"communityTranslations": ["Унесці свой уклад", "Праблемы і прапановы"],
+			"dictionaryExtraControls": [
+				"Заўсёды разгортвайце ўсплывальнае акно перакладу",
+				"Разгарнуць усплывальнае акно",
+				"Згарнуць усплывальнае акно",
+				"Адкрыты слоўнік",
+				"Зачыніць слоўнік",
+				"Машынны пераклад"
+			],
+			"dictionaryHighlightLabels": "Вылучыце выдзеленае слова",
+			"dictionaryLanguageLabels": ["Мова слоўніка:", "Аўтаматычны"],
+			"dictionaryMessages": [
+				"Слоўнік",
+				"Пошук...",
+				"Для гэтага слова запіс не знойдзены.",
+				"Слоўнік недаступны. Паспрабуйце яшчэ раз.",
+				"Сінонімы",
+				"Антонімы",
+				"Гуляць у вымаўленне",
+				"Вікіслоўнік"
+			],
+			"dictionaryPanelSizes": [
+				"Згорнуты",
+				"Нармальны",
+				"Пашыраны"
+			],
+			"dictionarySideAlwaysLabels": "Заўсёды адкрывайце слоўнік",
+			"dictionarySideLabels": "Паказаць слоўнік справа ад усплывальнага акна",
+			"dictionaryVisibilityLabels": ["Паказаць ва ўсплываючым акне перакладу", "Паказаць на панэлі перакладу"]
+		},
+		bg: {
+			"ui": {
+				"auto": "Откриване",
+				"errors": {
+					"noText": "Няма избран текст",
+					"translation": "Грешка в превода",
+					"connection": "Грешка при свързване",
+					"rateLimit": "Лимитът е достигнат. Сменете услугата за превод в настройките."
+				},
+				"tooltips": {
+					"listenTranslated": "Слушайте преведен текст",
+					"listenOriginal": "Чуйте оригиналния текст"
+				},
+				"themes": {
+					"blue": "Синьо",
+					"dark": "Тъмно",
+					"light": "Светла"
+				},
+				"bubble": {
+					"hideSite": "Скрий се в този сайт",
+					"hideGlobal": "Скрий се глобално",
+					"closeTitle": "Скриване на балонче за избор",
+					"translateTitle": "Преведете избрания текст",
+					"hideOn": "Скриване на"
+				},
+				"overlay": {
+					"title": "Преводач на цял екран",
+					"sidePanelTitle": "Панел за превод",
+					"source": "Изходен текст",
+					"target": "Преведен текст",
+					"translate": "Превеждай",
+					"open": "Цял екран",
+					"sidePanelOpen": "Отворете панела за превод",
+					"sourceLangLabel": "Изходен език",
+					"targetLangLabel": "Целеви език"
+				},
+				"dragHandleLabel": "Движи се",
+				"settingsTitle": "Настройки",
+				"settingsDefaultLabel": "Език за превод по подразбиране:",
+				"settingsToolLabel": "Език на инструмента:",
+				"navigator": "Език на браузъра",
+				"settingsThemeLabel": "Тема:",
+				"settingsBubbleLabel": "Балон за избор",
+				"settingsBlacklistLabel": "Черен списък",
+				"settingsBlacklistAdd": "Добавете",
+				"settingsBlacklistEmpty": "Няма блокирани сайтове.",
+				"settingsShortcutLabel": "Пряк път:",
+				"settingsShortcutListening": "Натиснете клавишите...",
+				"settingsShortcutHelp": "Щракнете, след което натиснете комбинация с Ctrl, Alt, Shift или Cmd.",
+				"settingsShortcutInvalid": "Добавете поне Ctrl, Alt, Shift или Cmd.",
+				"settingsShortcutSaved": "Пряк път запазен.",
+				"settingsShortcutReset": "Нулиране на пряк път"
+			},
+			"files": [
+				"Показване на разпознатия текст",
+				"Премахнете",
+				"Файлът е премахнат; редактираният текст беше запазен.",
+				"Изходният текст е променен; файлът не беше вмъкнат.",
+				"Файлът е празен или текстът надхвърля 50 000 знака.",
+				"Изберете изображение, по-малко от 15 MB.",
+				"Подготвя се разпознаване на изображение...",
+				"Изображение за четене",
+				"Няма намерен текст в това изображение.",
+				"Разпознаването на изображението не бе успешно. Проверете връзката си или опитайте друг сайт.",
+				"Импортиране на файл",
+				"Затваряне на преглед",
+				"Текстовите файлове трябва да са по-малки от 1 MB.",
+				"Не може да се прочете този файл.",
+				"Неподдържан файлов тип.",
+				"Езици",
+				"Външен вид",
+				"Пряк път",
+				"Балон за избор",
+				"Опитайте отново",
+				"Панел за превод",
+				"Отворете панела за превод",
+				"Настройки",
+				"Затвори",
+				"Назад",
+				"Разменете езиците",
+				"Изчистване на изходния текст",
+				"Копирайте източника",
+				"Копиране на превод",
+				"Започнете диктовка",
+				"слушай",
+				"Действия на източника",
+				"Импортирани файлове",
+				"Преоразмерете панела за превод",
+				"Спрете диктовката",
+				"Гласовото диктовка не се поддържа от този браузър"
+			],
+			"keyboard": "Използвайте микрофона на клавиатурата си",
+			"error": "Диктовката е неуспешна. Проверете разрешението за микрофон",
+			"privacy": {
+				"title": "Поверителност",
+				"global": "Блокиране на онлайн превод и търсене в речник",
+				"trigger": "Търсене в речника",
+				"click": "Едно кликване",
+				"dblclick": "Кликнете два пъти",
+				"selection": "Избор на текст",
+				"off": "Изкл",
+				"cache": "Продължителност на кеша",
+				"clear": "Изчистване на кеша",
+				"cleared": "Кешът е изчистен",
+				"engine": "Двигател за превод",
+				"blocked": "Онлайн преводът е деактивиран"
+			},
+			"grammar": [
+				"съществително име",
+				"глагол",
+				"прилагателно",
+				"наречие",
+				"местоимение",
+				"предлог",
+				"връзка",
+				"междуметие",
+				"статия",
+				"определител",
+				"собствено име",
+				"цифра"
+			],
+			"aboutTranslations": [
+				"Относно UTST",
+				"Проект с отворен код · Apache-2.0",
+				"Инструменти и зависимости",
+				"библиотеки",
+				"Услуги"
+			],
+			"communityTranslations": ["Допринесете", "Проблеми и предложения"],
+			"dictionaryExtraControls": [
+				"Винаги разширявайте изскачащия прозорец за превод",
+				"Разгъване на изскачащ прозорец",
+				"Свиване на изскачащ прозорец",
+				"Отворете речника",
+				"Затваряне на речника",
+				"Машинен превод"
+			],
+			"dictionaryHighlightLabels": "Маркирайте избраната дума",
+			"dictionaryLanguageLabels": ["Език на речника:", "Автоматичен"],
+			"dictionaryMessages": [
+				"Речник",
+				"Търсене...",
+				"Няма намерен запис за тази дума.",
+				"Речникът не е наличен. Опитайте отново.",
+				"Синоними",
+				"Антоними",
+				"Играйте произношението",
+				"Уикиречник"
+			],
+			"dictionaryPanelSizes": [
+				"Свито",
+				"нормално",
+				"Разширено"
+			],
+			"dictionarySideAlwaysLabels": "Винаги отваряйте речника",
+			"dictionarySideLabels": "Показване на речника вдясно от изскачащия прозорец",
+			"dictionaryVisibilityLabels": ["Показване в изскачащия прозорец за превод", "Показване в панела за превод"]
+		},
+		ckb: {
+			"ui": {
+				"auto": "تێبینی کردن",
+				"errors": {
+					"noText": "هیچ دەقێک هەڵنەبژێردراوە",
+					"translation": "هەڵەی وەرگێڕان",
+					"connection": "هەڵەی پەیوەندیکردن",
+					"rateLimit": "گەیشتیتە سنووری داواکاری. لە ڕێکخستنەکان بزوێنەری وەرگێڕان بگۆڕە."
+				},
+				"tooltips": {
+					"listenTranslated": "گوێ لە دەقی وەرگێڕدراو بگرن",
+					"listenOriginal": "گوێ لە دەقی ئەسڵی بگرن"
+				},
+				"themes": {
+					"blue": "شین",
+					"dark": "تاریک",
+					"light": "ڕووناک"
+				},
+				"bubble": {
+					"hideSite": "لەم سایتەدا خۆت بشارەوە",
+					"hideGlobal": "لە ئاستی جیهانیدا خۆت بشارەوە",
+					"closeTitle": "بڵقی هەڵبژاردن شاردەوە",
+					"translateTitle": "وەرگێڕانی دەقی هەڵبژێردراو",
+					"hideOn": "شاردنەوە لە"
+				},
+				"overlay": {
+					"title": "وەرگێڕی تەواوی شاشە",
+					"sidePanelTitle": "پانێڵی وەرگێڕان",
+					"source": "دەقی سەرچاوە",
+					"target": "دەقی وەرگێڕدراو",
+					"translate": "وەرگێڕان",
+					"open": "فول سکرین",
+					"sidePanelOpen": "پانێڵی وەرگێڕان بکەرەوە",
+					"sourceLangLabel": "زمانی سەرچاوە",
+					"targetLangLabel": "زمانی ئامانج"
+				},
+				"dragHandleLabel": "جووڵە",
+				"settingsTitle": "ڕێکخستنەکان",
+				"settingsDefaultLabel": "زمانی وەرگێڕانی پێشوەختە:",
+				"settingsToolLabel": "زمانی ئامرازەکان:",
+				"navigator": "زمانی وێبگەڕ",
+				"settingsThemeLabel": "مەبەستی سەرەکی:",
+				"settingsBubbleLabel": "بڵقی هەڵبژاردن",
+				"settingsBlacklistLabel": "لیستی ڕەش",
+				"settingsBlacklistAdd": "زیادکردن",
+				"settingsBlacklistEmpty": "هیچ سایتێکی بلۆککراو نییە.",
+				"settingsShortcutLabel": "کورتە ڕێگا:",
+				"settingsShortcutListening": "کلیلەکان داگرە...",
+				"settingsShortcutHelp": "کلیک بکە، پاشان تێکەڵەیەک بە Ctrl، Alt، Shift، یان Cmd داگرە.",
+				"settingsShortcutInvalid": "بەلایەنی کەمەوە Ctrl، Alt، Shift، یان Cmd زیاد بکە.",
+				"settingsShortcutSaved": "کورتە ڕێگاکە پاشەکەوت کراوە.",
+				"settingsShortcutReset": "شۆرتکاتی ڕێستکردنەوە"
+			},
+			"files": [
+				"دەقی ناسراو پیشان بدە",
+				"لابردن",
+				"فایلەکە لابرا؛ دەقی دەستکاریکراو هێڵدرایەوە.",
+				"دەقی سەرچاوە گۆڕا؛ فایلەکە نەخراوەتە ناوەوە.",
+				"فایلەکە بەتاڵە یان دەقەکە لە ٥٠ هەزار پیت زیاترە.",
+				"وێنەیەکی بچووکتر لە ١٥ مێگابایت هەڵبژێرە.",
+				"ئامادەکردنی ناسینەوەی وێنە...",
+				"خوێندنەوەی وێنە",
+				"لەم وێنەیەدا هیچ دەقێک نەدۆزراوەتەوە.",
+				"ناسینەوەی وێنە شکستی هێنا. پەیوەندیەکەت بپشکنە یان سایتێکی تر تاقی بکەرەوە.",
+				"فایلێک هاوردە بکە",
+				"پێشبینی داخستنی",
+				"فایلە دەقییەکان دەبێت لە 1 مێگابایت بچووکتر بن.",
+				"نەتوانرا ئەم پەڕگەیە بخوێنرێتەوە.",
+				"جۆری پەڕگەی پشتگیری نەکراو.",
+				"زمانەکان",
+				"ڕووخسار",
+				"کورتە ڕێگا",
+				"بڵقی هەڵبژاردن",
+				"دووبارە هەوڵبدەرەوە",
+				"پانێڵی وەرگێڕان",
+				"پانێڵی وەرگێڕان بکەرەوە",
+				"ڕێکخستنەکان",
+				"داخستن",
+				"گەڕانەوە",
+				"زمانەکان بگۆڕنەوە",
+				"دەقی سەرچاوەی ڕوون بکەرەوە",
+				"سەرچاوەی کۆپی بکە",
+				"وەرگێڕان کۆپی بکە",
+				"دەست بە دیکتەکردن بکە",
+				"گوێگرتن",
+				"کردارەکانی سەرچاوە",
+				"فایلە هاوردەکراوەکان",
+				"گۆڕینی قەبارەی پانێڵی وەرگێڕان",
+				"دیکتەکردن بوەستێنە",
+				"دیکتەکردنی دەنگی لەلایەن ئەم وێبگەڕەوە پشتگیری ناکرێت"
+			],
+			"keyboard": "مایکرۆفۆنی سەر کیبۆردەکەت بەکاربهێنە",
+			"error": "دیکتەکردن شکستی هێنا. مۆڵەتی مایکرۆفۆن بپشکنە",
+			"privacy": {
+				"title": "تایبەتمەندیەتی",
+				"global": "بلۆککردنی وەرگێڕانی ئۆنلاین و گەڕان بەدوای فەرهەنگدا",
+				"trigger": "گەڕان بەدوای فەرهەنگدا",
+				"click": "بە تاکە کلیک",
+				"dblclick": "دووجار کلیک بکە",
+				"selection": "هەڵبژاردنی دەق",
+				"off": "کوژاوە",
+				"cache": "ماوەی کاش",
+				"clear": "کاش پاک بکەرەوە",
+				"cleared": "کاش پاککرایەوە",
+				"engine": "بزوێنەری وەرگێڕان",
+				"blocked": "وەرگێڕانی ئۆنلاین لەکارکەوتووە"
+			},
+			"grammar": [
+				"ناو",
+				"کردار",
+				"ئاوەڵناو",
+				"هاوەڵکار",
+				"جێگرەوە",
+				"ئامازی پەیوەندی",
+				"لێکدەر",
+				"ئینتەرجێکشن",
+				"بابەت",
+				"دیاریکەر",
+				"ناوی تایبەت",
+				"ژمارە"
+			],
+			"aboutTranslations": [
+				"دەربارەی UTST",
+				"پڕۆژەی سەرچاوە کراوە · Apache-2.0",
+				"ئامراز و وابەستەییەکان",
+				"کتێبخانەکان",
+				"خزمەتگوزارییەکان"
+			],
+			"communityTranslations": ["بەشداریکردن", "پرس و پێشنیارەکان"],
+			"dictionaryExtraControls": [
+				"هەمیشە پەلەوەری وەرگێڕانەکە فراوان بکە",
+				"پۆپ ئاپ فراوان بکە",
+				"پۆپ ئاپی داڕمان",
+				"فەرهەنگ بکەرەوە",
+				"فەرهەنگ دابخە",
+				"وەرگێڕانی ئامێر"
+			],
+			"dictionaryHighlightLabels": "وشە هەڵبژێردراوەکە تیشک بخەرە سەر",
+			"dictionaryLanguageLabels": ["زمانی فەرهەنگ:", "ئۆتۆماتیکی"],
+			"dictionaryMessages": [
+				"فەرهەنگ",
+				"گەڕان بەدوای...",
+				"هیچ زانیارییەک بۆ ئەم وشەیە نەدۆزرایەوە.",
+				"فەرهەنگ بەردەست نییە. دووبارە هەوڵبدەرەوە.",
+				"هاوواتاکان",
+				"دژەواتاکان",
+				"بێژە کردن یاری بکە",
+				"ویکشنەری"
+			],
+			"dictionaryPanelSizes": [
+				"داخراو",
+				"ئاسایی",
+				"فراوانتر کراوە"
+			],
+			"dictionarySideAlwaysLabels": "هەمیشە فەرهەنگەکە بکەرەوە",
+			"dictionarySideLabels": "فەرهەنگ لە لای ڕاستی پەلەوەرییەکە پیشان بدە",
+			"dictionaryVisibilityLabels": ["لە پەلەوەری وەرگێڕاندا پیشان بدە", "لە پانێڵی وەرگێڕاندا پیشان بدە"]
+		},
+		cs: {
+			"ui": {
+				"auto": "Zjistit",
+				"errors": {
+					"noText": "Není vybrán žádný text",
+					"translation": "Chyba překladu",
+					"connection": "Chyba připojení",
+					"rateLimit": "Limit požadavků byl vyčerpán. V nastavení změňte překladač."
+				},
+				"tooltips": {
+					"listenTranslated": "Poslechněte si přeložený text",
+					"listenOriginal": "Poslechněte si originální text"
+				},
+				"themes": {
+					"blue": "Modrý",
+					"dark": "Tmavý",
+					"light": "Světlý"
+				},
+				"bubble": {
+					"hideSite": "Skrýt na tomto webu",
+					"hideGlobal": "Skrýt globálně",
+					"closeTitle": "Skrýt výběrovou bublinu",
+					"translateTitle": "Přeložte vybraný text",
+					"hideOn": "Skrýt na"
+				},
+				"overlay": {
+					"title": "Překladač na celou obrazovku",
+					"sidePanelTitle": "Překladový panel",
+					"source": "Zdrojový text",
+					"target": "Přeložený text",
+					"translate": "Přeložit",
+					"open": "Celá obrazovka",
+					"sidePanelOpen": "Otevřete panel překladu",
+					"sourceLangLabel": "Zdrojový jazyk",
+					"targetLangLabel": "Cílový jazyk"
+				},
+				"dragHandleLabel": "Přesunout",
+				"settingsTitle": "Nastavení",
+				"settingsDefaultLabel": "Výchozí jazyk překladu:",
+				"settingsToolLabel": "Jazyk nástroje:",
+				"navigator": "Jazyk prohlížeče",
+				"settingsThemeLabel": "Téma:",
+				"settingsBubbleLabel": "Bublina výběru",
+				"settingsBlacklistLabel": "Černá listina",
+				"settingsBlacklistAdd": "Přidat",
+				"settingsBlacklistEmpty": "Žádné blokované stránky.",
+				"settingsShortcutLabel": "Zkratka:",
+				"settingsShortcutListening": "Stiskněte klávesy...",
+				"settingsShortcutHelp": "Klikněte a poté stiskněte kombinaci s Ctrl, Alt, Shift nebo Cmd.",
+				"settingsShortcutInvalid": "Přidejte alespoň Ctrl, Alt, Shift nebo Cmd.",
+				"settingsShortcutSaved": "Klávesová zkratka byla uložena.",
+				"settingsShortcutReset": "Obnovit zkratku"
+			},
+			"files": [
+				"Zobrazit rozpoznaný text",
+				"Odstranit",
+				"Soubor odstraněn; upravený text zůstal zachován.",
+				"Zdrojový text se změnil; soubor nebyl vložen.",
+				"Soubor je prázdný nebo text přesahuje 50 000 znaků.",
+				"Vyberte obrázek menší než 15 MB.",
+				"Příprava rozpoznávání obrázků…",
+				"Čtení obrázku",
+				"Na tomto obrázku nebyl nalezen žádný text.",
+				"Rozpoznání obrázku se nezdařilo. Zkontrolujte připojení nebo zkuste jiný web.",
+				"Importujte soubor",
+				"Zavřít náhled",
+				"Textové soubory musí být menší než 1 MB.",
+				"Tento soubor nelze přečíst.",
+				"Nepodporovaný typ souboru.",
+				"Jazyky",
+				"Vzhled",
+				"Zkratka",
+				"Bublina výběru",
+				"Zkuste to znovu",
+				"Překladový panel",
+				"Otevřete panel překladu",
+				"Nastavení",
+				"Zavřít",
+				"Zpět",
+				"Vyměňte jazyky",
+				"Vymazat zdrojový text",
+				"Kopírovat zdroj",
+				"Kopírovat překlad",
+				"Začněte diktovat",
+				"Poslouchat",
+				"Zdrojové akce",
+				"Importované soubory",
+				"Změnit velikost překladového panelu",
+				"Přestaňte diktovat",
+				"Tento prohlížeč nepodporuje hlasové diktování"
+			],
+			"keyboard": "Použijte mikrofon na klávesnici",
+			"error": "Diktování se nezdařilo. Zkontrolujte oprávnění mikrofonu",
+			"privacy": {
+				"title": "Soukromí",
+				"global": "Blokujte online překlady a vyhledávání ve slovníku",
+				"trigger": "Vyhledávání ve slovníku",
+				"click": "Jediným kliknutím",
+				"dblclick": "Dvakrát klikněte",
+				"selection": "Výběr textu",
+				"off": "Vypnuto",
+				"cache": "Doba trvání mezipaměti",
+				"clear": "Vymazat mezipaměť",
+				"cleared": "Cache vymazána",
+				"engine": "Překladový stroj",
+				"blocked": "Online překlad zakázán"
+			},
+			"grammar": [
+				"podstatné jméno",
+				"sloveso",
+				"přídavné jméno",
+				"příslovce",
+				"zájmeno",
+				"předložka",
+				"spojka",
+				"citoslovce",
+				"člen",
+				"určovatel",
+				"vlastní jméno",
+				"číslice"
+			],
+			"aboutTranslations": [
+				"O UTST",
+				"Open-source projekt · Apache-2.0",
+				"Nástroje a závislosti",
+				"Knihovny",
+				"Služby"
+			],
+			"communityTranslations": ["Přispět", "Problémy a návrhy"],
+			"dictionaryExtraControls": [
+				"Vždy rozbalte vyskakovací okno překladu",
+				"Rozbalte vyskakovací okno",
+				"Sbalit vyskakovací okno",
+				"Otevřete slovník",
+				"Zavřít slovník",
+				"Strojový překlad"
+			],
+			"dictionaryHighlightLabels": "Zvýrazněte vybrané slovo",
+			"dictionaryLanguageLabels": ["Jazyk slovníku:", "Automatický"],
+			"dictionaryMessages": [
+				"Slovník",
+				"Vyhledávání…",
+				"Pro toto slovo nebyl nalezen žádný záznam.",
+				"Slovník není k dispozici. Zkuste to znovu.",
+				"Synonyma",
+				"Antonyma",
+				"Hrát výslovnost",
+				"Wikislovník"
+			],
+			"dictionaryPanelSizes": [
+				"Sbalený",
+				"Normální",
+				"Rozšířený"
+			],
+			"dictionarySideAlwaysLabels": "Vždy otevřete slovník",
+			"dictionarySideLabels": "Zobrazit slovník napravo od vyskakovacího okna",
+			"dictionaryVisibilityLabels": ["Zobrazit ve vyskakovacím okně překladu", "Zobrazit na panelu překladu"]
+		},
+		da: {
+			"ui": {
+				"auto": "Opdage",
+				"errors": {
+					"noText": "Der er ikke valgt nogen tekst",
+					"translation": "Oversættelsesfejl",
+					"connection": "Forbindelsesfejl",
+					"rateLimit": "Grænsen er nået. Skift oversættelsestjeneste i indstillingerne."
+				},
+				"tooltips": {
+					"listenTranslated": "Lyt til oversat tekst",
+					"listenOriginal": "Lyt til den originale tekst"
+				},
+				"themes": {
+					"blue": "Blå",
+					"dark": "Mørk",
+					"light": "Lys"
+				},
+				"bubble": {
+					"hideSite": "Skjul på denne side",
+					"hideGlobal": "Skjul globalt",
+					"closeTitle": "Skjul valgboble",
+					"translateTitle": "Oversæt valgt tekst",
+					"hideOn": "Skjul på"
+				},
+				"overlay": {
+					"title": "Fuldskærmsoversætter",
+					"sidePanelTitle": "Oversættelsespanel",
+					"source": "Kildetekst",
+					"target": "Oversat tekst",
+					"translate": "Oversætte",
+					"open": "Fuldskærm",
+					"sidePanelOpen": "Åbn oversættelsespanelet",
+					"sourceLangLabel": "Kildesprog",
+					"targetLangLabel": "Målsprog"
+				},
+				"dragHandleLabel": "Flytte",
+				"settingsTitle": "Indstillinger",
+				"settingsDefaultLabel": "Standard oversættelsessprog:",
+				"settingsToolLabel": "Værktøjssprog:",
+				"navigator": "Browsersprog",
+				"settingsThemeLabel": "Tema:",
+				"settingsBubbleLabel": "Udvælgelsesboble",
+				"settingsBlacklistLabel": "Sortliste",
+				"settingsBlacklistAdd": "Tilføje",
+				"settingsBlacklistEmpty": "Ingen blokerede websteder.",
+				"settingsShortcutLabel": "Genvej:",
+				"settingsShortcutListening": "Tryk på tasterne...",
+				"settingsShortcutHelp": "Klik, og tryk derefter på en kombination med Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutInvalid": "Tilføj mindst Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutSaved": "Genvejen er gemt.",
+				"settingsShortcutReset": "Nulstil genvej"
+			},
+			"files": [
+				"Vis genkendt tekst",
+				"Fjerne",
+				"Fil fjernet; redigeret tekst blev bevaret.",
+				"Kildeteksten ændrede sig; filen blev ikke indsat.",
+				"Filen er tom, eller teksten overstiger 50.000 tegn.",
+				"Vælg et billede, der er mindre end 15 MB.",
+				"Forbereder billedgenkendelse...",
+				"Læse billede",
+				"Ingen tekst fundet i dette billede.",
+				"Billedgenkendelse mislykkedes. Tjek din forbindelse, eller prøv et andet websted.",
+				"Importer en fil",
+				"Luk forhåndsvisning",
+				"Tekstfiler skal være mindre end 1 MB.",
+				"Kunne ikke læse denne fil.",
+				"Ikke-understøttet filtype.",
+				"Sprog",
+				"Udseende",
+				"Genvej",
+				"Udvælgelsesboble",
+				"Prøv igen",
+				"Oversættelsespanel",
+				"Åbn oversættelsespanelet",
+				"Indstillinger",
+				"Luk",
+				"Tilbage",
+				"Skift sprog",
+				"Tydelig kildetekst",
+				"Kopiér kilde",
+				"Kopiér oversættelse",
+				"Start diktat",
+				"Lytte",
+				"Kildehandlinger",
+				"Importerede filer",
+				"Ændr størrelse på oversættelsespanel",
+				"Stop diktering",
+				"Stemmediktering understøttes ikke af denne browser"
+			],
+			"keyboard": "Brug mikrofonen på dit tastatur",
+			"error": "Diktering mislykkedes. Tjek mikrofontilladelsen",
+			"privacy": {
+				"title": "Privatliv",
+				"global": "Bloker onlineoversættelse og ordbogsopslag",
+				"trigger": "Ordbogsopslag",
+				"click": "Enkelt klik",
+				"dblclick": "Dobbeltklik",
+				"selection": "Tekstvalg",
+				"off": "Slukket",
+				"cache": "Cache varighed",
+				"clear": "Ryd cache",
+				"cleared": "Cache ryddet",
+				"engine": "Oversættelsesmotor",
+				"blocked": "Online oversættelse deaktiveret"
+			},
+			"grammar": [
+				"navneord",
+				"udsagnsord",
+				"adjektiv",
+				"biord",
+				"stedord",
+				"forholdsord",
+				"konjunktion",
+				"interjektion",
+				"artikel",
+				"bestemmer",
+				"egennavn",
+				"tal"
+			],
+			"aboutTranslations": [
+				"Om UTST",
+				"Open source-projekt · Apache-2.0",
+				"Værktøjer og afhængigheder",
+				"Biblioteker",
+				"Tjenester"
+			],
+			"communityTranslations": ["Bidrage", "Problemer og forslag"],
+			"dictionaryExtraControls": [
+				"Udvid altid popup-vinduet for oversættelse",
+				"Udvid pop op",
+				"Skjul pop op-vinduet",
+				"Åbn ordbog",
+				"Luk ordbog",
+				"Maskinoversættelse"
+			],
+			"dictionaryHighlightLabels": "Fremhæv det valgte ord",
+			"dictionaryLanguageLabels": ["Ordbogssprog:", "Automatisk"],
+			"dictionaryMessages": [
+				"Ordbog",
+				"Søger...",
+				"Ingen post fundet for dette ord.",
+				"Ordbog er ikke tilgængelig. Prøv igen.",
+				"Synonymer",
+				"Antonymer",
+				"Spil udtale",
+				"Wiktionary"
+			],
+			"dictionaryPanelSizes": [
+				"Foldet sammen",
+				"Normal",
+				"Udvidet"
+			],
+			"dictionarySideAlwaysLabels": "Åbn altid ordbogen",
+			"dictionarySideLabels": "Vis ordbog til højre for pop op-vinduet",
+			"dictionaryVisibilityLabels": ["Vis i oversættelse popup", "Vis i oversættelsespanel"]
+		},
+		el: {
+			"ui": {
+				"auto": "Διακρίνω",
+				"errors": {
+					"noText": "Δεν έχει επιλεγεί κείμενο",
+					"translation": "Μεταφραστικό λάθος",
+					"connection": "Σφάλμα σύνδεσης",
+					"rateLimit": "Συμπληρώθηκε το όριο αιτημάτων. Αλλάξτε υπηρεσία μετάφρασης στις ρυθμίσεις."
+				},
+				"tooltips": {
+					"listenTranslated": "Ακούστε μεταφρασμένο κείμενο",
+					"listenOriginal": "Ακούστε το αρχικό κείμενο"
+				},
+				"themes": {
+					"blue": "Μπλε",
+					"dark": "Σκοτάδι",
+					"light": "Φωτεινό"
+				},
+				"bubble": {
+					"hideSite": "Απόκρυψη σε αυτόν τον ιστότοπο",
+					"hideGlobal": "Απόκρυψη καθολικά",
+					"closeTitle": "Απόκρυψη φούσκας επιλογής",
+					"translateTitle": "Μετάφραση επιλεγμένου κειμένου",
+					"hideOn": "Απόκρυψη σε"
+				},
+				"overlay": {
+					"title": "Μεταφραστής πλήρους οθόνης",
+					"sidePanelTitle": "Πίνακας μετάφρασης",
+					"source": "Πηγαίο κείμενο",
+					"target": "Μεταφρασμένο κείμενο",
+					"translate": "Μεταφράζω",
+					"open": "Πλήρης οθόνη",
+					"sidePanelOpen": "Ανοίξτε τον πίνακα μετάφρασης",
+					"sourceLangLabel": "Γλώσσα πηγής",
+					"targetLangLabel": "Γλώσσα-στόχος"
+				},
+				"dragHandleLabel": "Κίνηση",
+				"settingsTitle": "Ρυθμίσεις",
+				"settingsDefaultLabel": "Προεπιλεγμένη γλώσσα μετάφρασης:",
+				"settingsToolLabel": "Γλώσσα εργαλείου:",
+				"navigator": "Γλώσσα προγράμματος περιήγησης",
+				"settingsThemeLabel": "Θέμα:",
+				"settingsBubbleLabel": "Φούσκα επιλογής",
+				"settingsBlacklistLabel": "Προγράφω",
+				"settingsBlacklistAdd": "Προσθέτω",
+				"settingsBlacklistEmpty": "Δεν υπάρχουν αποκλεισμένοι ιστότοποι.",
+				"settingsShortcutLabel": "Συντομότερος τρόπος:",
+				"settingsShortcutListening": "Πατήστε τα πλήκτρα...",
+				"settingsShortcutHelp": "Κάντε κλικ και, στη συνέχεια, πατήστε έναν συνδυασμό με Ctrl, Alt, Shift ή Cmd.",
+				"settingsShortcutInvalid": "Προσθέστε τουλάχιστον Ctrl, Alt, Shift ή Cmd.",
+				"settingsShortcutSaved": "Η συντόμευση αποθηκεύτηκε.",
+				"settingsShortcutReset": "Επαναφορά συντόμευσης"
+			},
+			"files": [
+				"Εμφάνιση αναγνωρισμένου κειμένου",
+				"Αφαιρώ",
+				"Το αρχείο καταργήθηκε. διατηρήθηκε το επεξεργασμένο κείμενο.",
+				"Το κείμενο πηγής άλλαξε. το αρχείο δεν εισήχθη.",
+				"Το αρχείο είναι κενό ή το κείμενο υπερβαίνει τους 50.000 χαρακτήρες.",
+				"Επιλέξτε μια εικόνα μικρότερη από 15 MB.",
+				"Προετοιμασία αναγνώρισης εικόνας…",
+				"Ανάγνωση εικόνας",
+				"Δεν βρέθηκε κείμενο σε αυτήν την εικόνα.",
+				"Η αναγνώριση εικόνας απέτυχε. Ελέγξτε τη σύνδεσή σας ή δοκιμάστε έναν άλλο ιστότοπο.",
+				"Εισαγωγή αρχείου",
+				"Κλείσιμο προεπισκόπησης",
+				"Τα αρχεία κειμένου πρέπει να είναι μικρότερα από 1 MB.",
+				"Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου.",
+				"Μη υποστηριζόμενος τύπος αρχείου.",
+				"Γλώσσες",
+				"Εμφάνιση",
+				"Συντομότερος τρόπος",
+				"Φούσκα επιλογής",
+				"Δοκιμάζω πάλι",
+				"Πίνακας μετάφρασης",
+				"Ανοίξτε τον πίνακα μετάφρασης",
+				"Ρυθμίσεις",
+				"Κλείσιμο",
+				"Πίσω",
+				"Ανταλλαγή γλωσσών",
+				"Διαγραφή κειμένου πηγής",
+				"Αντιγραφή πηγής",
+				"Αντιγραφή μετάφρασης",
+				"Έναρξη υπαγόρευσης",
+				"Ακούω",
+				"Ενέργειες πηγής",
+				"Εισαγόμενα αρχεία",
+				"Αλλαγή μεγέθους πίνακα μετάφρασης",
+				"Σταματήστε την υπαγόρευση",
+				"Η φωνητική υπαγόρευση δεν υποστηρίζεται από αυτό το πρόγραμμα περιήγησης"
+			],
+			"keyboard": "Χρησιμοποιήστε το μικρόφωνο στο πληκτρολόγιό σας",
+			"error": "Η υπαγόρευση απέτυχε. Ελέγξτε την άδεια μικροφώνου",
+			"privacy": {
+				"title": "Μυστικότητα",
+				"global": "Αποκλεισμός διαδικτυακών αναζητήσεων μετάφρασης και λεξικών",
+				"trigger": "Αναζήτηση λεξικού",
+				"click": "Ένα μόνο κλικ",
+				"dblclick": "Διπλό κλικ",
+				"selection": "Επιλογή κειμένου",
+				"off": "Μακριά από",
+				"cache": "Διάρκεια κρυφής μνήμης",
+				"clear": "Εκκαθάριση προσωρινής μνήμης",
+				"cleared": "Η προσωρινή μνήμη διαγράφηκε",
+				"engine": "Μηχανή μετάφρασης",
+				"blocked": "Η διαδικτυακή μετάφραση απενεργοποιήθηκε"
+			},
+			"grammar": [
+				"ουσιαστικό",
+				"ρήμα",
+				"επίθετο",
+				"επίρρημα",
+				"αντωνυμία",
+				"πρόθεση",
+				"σύνδεση",
+				"επιφώνημα",
+				"άρθρο",
+				"προσδιοριστικό",
+				"κύριο ουσιαστικό",
+				"αριθμός"
+			],
+			"aboutTranslations": [
+				"Σχετικά με το UTST",
+				"Έργο ανοιχτού κώδικα · Apache-2.0",
+				"Εργαλεία και εξαρτήσεις",
+				"Βιβλιοθήκες",
+				"Υπηρεσίες"
+			],
+			"communityTranslations": ["Συνεισφέρω", "Θέματα και προτάσεις"],
+			"dictionaryExtraControls": [
+				"Να αναπτύσσετε πάντα το αναδυόμενο παράθυρο μετάφρασης",
+				"Αναπτύξτε το αναδυόμενο παράθυρο",
+				"Σύμπτυξη αναδυόμενου παραθύρου",
+				"Ανοιχτό λεξικό",
+				"Κλείσιμο λεξικού",
+				"Μηχανική μετάφραση"
+			],
+			"dictionaryHighlightLabels": "Επισημάνετε την επιλεγμένη λέξη",
+			"dictionaryLanguageLabels": ["Γλώσσα λεξικού:", "Αυτόματο"],
+			"dictionaryMessages": [
+				"Λεξικό",
+				"Ερευνητικός…",
+				"Δεν βρέθηκε καταχώριση για αυτήν τη λέξη.",
+				"Το λεξικό δεν είναι διαθέσιμο. Προσπαθήστε ξανά.",
+				"Συνώνυμα",
+				"Αντώνυμα",
+				"Παίξτε προφορά",
+				"Βικιλεξικό"
+			],
+			"dictionaryPanelSizes": [
+				"Σε σύμπτυξη",
+				"Κανονικός",
+				"Αναπτυγμένος"
+			],
+			"dictionarySideAlwaysLabels": "Να ανοίγετε πάντα το λεξικό",
+			"dictionarySideLabels": "Εμφάνιση λεξικού στα δεξιά του αναδυόμενου παραθύρου",
+			"dictionaryVisibilityLabels": ["Εμφάνιση σε αναδυόμενο παράθυρο μετάφρασης", "Εμφάνιση στον πίνακα μετάφρασης"]
+		},
+		eo: {
+			"ui": {
+				"auto": "Detekti",
+				"errors": {
+					"noText": "Neniu teksto elektita",
+					"translation": "Traduka eraro",
+					"connection": "Eraro de konekto",
+					"rateLimit": "La limo de petoj estas atingita. Ŝanĝu la tradukilon en la agordoj."
+				},
+				"tooltips": {
+					"listenTranslated": "Aŭskultu tradukitan tekston",
+					"listenOriginal": "Aŭskultu originalan tekston"
+				},
+				"themes": {
+					"blue": "Blua",
+					"dark": "Mallumo",
+					"light": "Hela"
+				},
+				"bubble": {
+					"hideSite": "Kaŝu sur ĉi tiu retejo",
+					"hideGlobal": "Kaŝi tutmonde",
+					"closeTitle": "Kaŝi elektoveziko",
+					"translateTitle": "Traduku elektitan tekston",
+					"hideOn": "Kaŝi ĉe"
+				},
+				"overlay": {
+					"title": "Plenekrana Tradukisto",
+					"sidePanelTitle": "Traduka panelo",
+					"source": "Fonta teksto",
+					"target": "Tradukita teksto",
+					"translate": "Traduki",
+					"open": "Plenekrana",
+					"sidePanelOpen": "Malfermu tradukpanelon",
+					"sourceLangLabel": "Fontlingvo",
+					"targetLangLabel": "Cellingvo"
+				},
+				"dragHandleLabel": "Movu",
+				"settingsTitle": "Agordoj",
+				"settingsDefaultLabel": "Defaŭlta traduklingvo:",
+				"settingsToolLabel": "Lingvo de ilo:",
+				"navigator": "Retumila lingvo",
+				"settingsThemeLabel": "Temo:",
+				"settingsBubbleLabel": "Elektoveziko",
+				"settingsBlacklistLabel": "Nigra listo",
+				"settingsBlacklistAdd": "Aldoni",
+				"settingsBlacklistEmpty": "Neniuj blokitaj retejoj.",
+				"settingsShortcutLabel": "Ŝparvojo:",
+				"settingsShortcutListening": "Premu klavojn...",
+				"settingsShortcutHelp": "Alklaku, tiam premu kombinaĵon per Ctrl, Alt, Shift aŭ Cmd.",
+				"settingsShortcutInvalid": "Aldonu almenaŭ Ctrl, Alt, Shift aŭ Cmd.",
+				"settingsShortcutSaved": "Ŝparvojo konservita.",
+				"settingsShortcutReset": "Restarigi ŝparvojon"
+			},
+			"files": [
+				"Montru agnoskitan tekston",
+				"Forigi",
+				"Dosiero forigita; redaktita teksto estis konservita.",
+				"La fontteksto ŝanĝiĝis; la dosiero ne estis enmetita.",
+				"La dosiero estas malplena aŭ la teksto superas 50 000 signojn.",
+				"Elektu bildon pli malgrandan ol 15 MB.",
+				"Preparante bildrekonon...",
+				"Legante bildon",
+				"Neniu teksto trovita en ĉi tiu bildo.",
+				"Bildrekono malsukcesis. Kontrolu vian konekton aŭ provu alian retejon.",
+				"Importi dosieron",
+				"Fermu antaŭrigardon",
+				"Tekstaj dosieroj devas esti pli malgrandaj ol 1 MB.",
+				"Ne eblis legi ĉi tiun dosieron.",
+				"Nesubtenata dosiertipo.",
+				"Lingvoj",
+				"Aspekto",
+				"Ŝparvojo",
+				"Elektoveziko",
+				"Reprovi",
+				"Traduka panelo",
+				"Malfermu tradukpanelon",
+				"Agordoj",
+				"Fermi",
+				"Reen",
+				"Interŝanĝi lingvojn",
+				"Klarigi fonttekston",
+				"Kopiu fonton",
+				"Kopiu traduko",
+				"Komencu diktado",
+				"Aŭskultu",
+				"Fontaj agoj",
+				"Importitaj dosieroj",
+				"Regrandigu tradukpanelon",
+				"Ĉesu diktado",
+				"Voĉa diktado ne estas subtenata de ĉi tiu retumilo"
+			],
+			"keyboard": "Uzu la mikrofonon sur via klavaro",
+			"error": "Diktado malsukcesis. Kontrolu mikrofonan permeson",
+			"privacy": {
+				"title": "Privateco",
+				"global": "Bloki interretan tradukon kaj vortarajn serĉojn",
+				"trigger": "Vortaro serĉo",
+				"click": "Ununura klako",
+				"dblclick": "Duobla klako",
+				"selection": "Elekto de teksto",
+				"off": "Malŝaltita",
+				"cache": "Daŭro de kaŝmemoro",
+				"clear": "Malplenigi kaŝmemoron",
+				"cleared": "Kaŝmemoro malplenigita",
+				"engine": "Traduka motoro",
+				"blocked": "Interreta tradukado malŝaltita"
+			},
+			"grammar": [
+				"substantivo",
+				"verbo",
+				"adjektivo",
+				"adverbo",
+				"pronomo",
+				"prepozicio",
+				"konjunkcio",
+				"interjekcio",
+				"artikolo",
+				"difinilo",
+				"propra nomo",
+				"numeralo"
+			],
+			"aboutTranslations": [
+				"Pri UTST",
+				"Malfermfonta projekto · Apache-2.0",
+				"Iloj kaj dependecoj",
+				"Bibliotekoj",
+				"Servoj"
+			],
+			"communityTranslations": ["Kontribuu", "Temoj kaj sugestoj"],
+			"dictionaryExtraControls": [
+				"Ĉiam vastigu la tradukan ŝprucfenestron",
+				"Vastigi ŝprucfenestron",
+				"Kolapsi ŝprucfenestron",
+				"Malferma vortaro",
+				"Fermu vortaron",
+				"Maŝina tradukado"
+			],
+			"dictionaryHighlightLabels": "Marku la elektitan vorton",
+			"dictionaryLanguageLabels": ["Vortaro lingvo:", "Aŭtomata"],
+			"dictionaryMessages": [
+				"Vortaro",
+				"Serĉante…",
+				"Neniu eniro trovita por ĉi tiu vorto.",
+				"Vortaro nedisponebla. Provu denove.",
+				"Sinonimoj",
+				"Antonimoj",
+				"Ludu prononcon",
+				"Vikivortaro"
+			],
+			"dictionaryPanelSizes": [
+				"Faldita",
+				"Normala",
+				"Vastigita"
+			],
+			"dictionarySideAlwaysLabels": "Ĉiam malfermu la vortaron",
+			"dictionarySideLabels": "Montru vortaron dekstre de la ŝprucfenestro",
+			"dictionaryVisibilityLabels": ["Montru en traduko ŝprucfenestron", "Montru en tradukpanelo"]
+		},
+		fi: {
+			"ui": {
+				"auto": "Havaita",
+				"errors": {
+					"noText": "Tekstiä ei ole valittu",
+					"translation": "Käännösvirhe",
+					"connection": "Yhteysvirhe",
+					"rateLimit": "Pyyntöraja on saavutettu. Vaihda käännöspalvelua asetuksissa."
+				},
+				"tooltips": {
+					"listenTranslated": "Kuuntele käännetty teksti",
+					"listenOriginal": "Kuuntele alkuperäinen teksti"
+				},
+				"themes": {
+					"blue": "Sininen",
+					"dark": "Tumma",
+					"light": "Vaalea"
+				},
+				"bubble": {
+					"hideSite": "Piilota tällä sivustolla",
+					"hideGlobal": "Piilota maailmanlaajuisesti",
+					"closeTitle": "Piilota valintakupla",
+					"translateTitle": "Käännä valittu teksti",
+					"hideOn": "Piilota sivustolla"
+				},
+				"overlay": {
+					"title": "Koko näytön kääntäjä",
+					"sidePanelTitle": "Käännöspaneeli",
+					"source": "Lähdeteksti",
+					"target": "Käännetty teksti",
+					"translate": "Kääntää",
+					"open": "Koko näyttö",
+					"sidePanelOpen": "Avaa käännöspaneeli",
+					"sourceLangLabel": "Alkuperäinen kieli",
+					"targetLangLabel": "Kohdekieli"
+				},
+				"dragHandleLabel": "Liikkua",
+				"settingsTitle": "Asetukset",
+				"settingsDefaultLabel": "Oletuskäännöskieli:",
+				"settingsToolLabel": "Työkalun kieli:",
+				"navigator": "Selaimen kieli",
+				"settingsThemeLabel": "Teema:",
+				"settingsBubbleLabel": "Valintakupla",
+				"settingsBlacklistLabel": "Musta lista",
+				"settingsBlacklistAdd": "Lisätä",
+				"settingsBlacklistEmpty": "Ei estettyjä sivustoja.",
+				"settingsShortcutLabel": "Pikanäppäin:",
+				"settingsShortcutListening": "Paina näppäimiä...",
+				"settingsShortcutHelp": "Napsauta ja paina sitten yhdistelmää Ctrl-, Alt-, Shift- tai Cmd-näppäimillä.",
+				"settingsShortcutInvalid": "Lisää vähintään Ctrl, Alt, Shift tai Cmd.",
+				"settingsShortcutSaved": "Pikakuvake tallennettu.",
+				"settingsShortcutReset": "Palauta pikakuvake"
+			},
+			"files": [
+				"Näytä tunnistettu teksti",
+				"Poistaa",
+				"tiedosto poistettu; muokattu teksti säilytettiin.",
+				"Lähdeteksti muuttui; tiedostoa ei lisätty.",
+				"Tiedosto on tyhjä tai tekstissä on yli 50 000 merkkiä.",
+				"Valitse kuva, joka on pienempi kuin 15 Mt.",
+				"Valmistellaan kuvantunnistusta…",
+				"Lukukuva",
+				"Tästä kuvasta ei löydy tekstiä.",
+				"Kuvantunnistus epäonnistui. Tarkista yhteytesi tai kokeile toista sivustoa.",
+				"Tuo tiedosto",
+				"Sulje esikatselu",
+				"Tekstitiedostojen on oltava pienempiä kuin 1 Mt.",
+				"Tätä tiedostoa ei voitu lukea.",
+				"Tiedostotyyppiä ei tueta.",
+				"Kielet",
+				"Ulkonäkö",
+				"Pikakuvake",
+				"Valintakupla",
+				"Yritä uudelleen",
+				"Käännöspaneeli",
+				"Avaa käännöspaneeli",
+				"Asetukset",
+				"Sulje",
+				"Takaisin",
+				"Vaihda kieliä",
+				"Selkeä lähdeteksti",
+				"Kopioi lähde",
+				"Kopioi käännös",
+				"Aloita sanelu",
+				"Kuunnella",
+				"Lähdetoiminnot",
+				"Tuodut tiedostot",
+				"Muuta käännöspaneelin kokoa",
+				"Lopeta sanelu",
+				"Tämä selain ei tue äänisanelua"
+			],
+			"keyboard": "Käytä näppäimistön mikrofonia",
+			"error": "Sanelu epäonnistui. Tarkista mikrofonin käyttöoikeudet",
+			"privacy": {
+				"title": "Yksityisyys",
+				"global": "Estä online-käännökset ja sanakirjahaut",
+				"trigger": "Haku sanakirjasta",
+				"click": "Yksi napsautus",
+				"dblclick": "Kaksoisnapsauta",
+				"selection": "Tekstin valinta",
+				"off": "Pois",
+				"cache": "Välimuistin kesto",
+				"clear": "Tyhjennä välimuisti",
+				"cleared": "Välimuisti tyhjennetty",
+				"engine": "Käännös moottori",
+				"blocked": "Online-käännös poistettu käytöstä"
+			},
+			"grammar": [
+				"substantiivi",
+				"verbi",
+				"adjektiivi",
+				"adverbi",
+				"pronomini",
+				"prepositio",
+				"konjunktio",
+				"huudahdus",
+				"artikla",
+				"määrittäjä",
+				"erisnimi",
+				"numero"
+			],
+			"aboutTranslations": [
+				"Tietoja UTST:stä",
+				"Avoimen lähdekoodin projekti · Apache-2.0",
+				"Työkalut ja riippuvuudet",
+				"Kirjastot",
+				"Palvelut"
+			],
+			"communityTranslations": ["Osallistu", "Ongelmat ja ehdotukset"],
+			"dictionaryExtraControls": [
+				"Laajenna aina käännösponnahdusikkuna",
+				"Laajenna ponnahdusikkuna",
+				"Tiivistä ponnahdusikkuna",
+				"Avaa sanakirja",
+				"Sulje sanakirja",
+				"Konekäännös"
+			],
+			"dictionaryHighlightLabels": "Korosta valittu sana",
+			"dictionaryLanguageLabels": ["Sanakirjan kieli:", "Automaattinen"],
+			"dictionaryMessages": [
+				"Sanakirja",
+				"Haetaan…",
+				"Tälle sanalle ei löytynyt merkintää.",
+				"Sanakirja ei ole saatavilla. Yritä uudelleen.",
+				"Synonyymit",
+				"Antonyymit",
+				"Toista ääntäminen",
+				"Wikisanakirja"
+			],
+			"dictionaryPanelSizes": [
+				"Supistettu",
+				"Normaali",
+				"Laajennettu"
+			],
+			"dictionarySideAlwaysLabels": "Avaa aina sanakirja",
+			"dictionarySideLabels": "Näytä sanakirja ponnahdusikkunan oikealla puolella",
+			"dictionaryVisibilityLabels": ["Näytä käännösponnahdusikkunassa", "Näytä käännöspaneelissa"]
+		},
+		fil: {
+			"ui": {
+				"auto": "Detect",
+				"errors": {
+					"noText": "Walang napiling teksto",
+					"translation": "Error sa pagsasalin",
+					"connection": "Error sa koneksyon",
+					"rateLimit": "Naabot na ang limitasyon. Pumili ng ibang serbisyo sa pagsasalin sa mga setting."
+				},
+				"tooltips": {
+					"listenTranslated": "Makinig sa isinalin na teksto",
+					"listenOriginal": "Makinig sa orihinal na teksto"
+				},
+				"themes": {
+					"blue": "Asul",
+					"dark": "Madilim",
+					"light": "Maliwanag"
+				},
+				"bubble": {
+					"hideSite": "Itago sa site na ito",
+					"hideGlobal": "Itago sa buong mundo",
+					"closeTitle": "Itago ang bubble ng pagpili",
+					"translateTitle": "Isalin ang napiling teksto",
+					"hideOn": "Itago sa"
+				},
+				"overlay": {
+					"title": "Fullscreen Translator",
+					"sidePanelTitle": "Panel ng pagsasalin",
+					"source": "Pinagmulan ng teksto",
+					"target": "Isinalin ang teksto",
+					"translate": "Isalin",
+					"open": "Fullscreen",
+					"sidePanelOpen": "Buksan ang panel ng pagsasalin",
+					"sourceLangLabel": "Wikang pinagmulan",
+					"targetLangLabel": "Target na wika"
+				},
+				"dragHandleLabel": "Ilipat",
+				"settingsTitle": "Mga setting",
+				"settingsDefaultLabel": "Default na wika ng pagsasalin:",
+				"settingsToolLabel": "Wika ng tool:",
+				"navigator": "Wika ng browser",
+				"settingsThemeLabel": "Tema:",
+				"settingsBubbleLabel": "Bubble ng Pinili",
+				"settingsBlacklistLabel": "Blacklist",
+				"settingsBlacklistAdd": "Idagdag",
+				"settingsBlacklistEmpty": "Walang mga naka-block na site.",
+				"settingsShortcutLabel": "Shortcut:",
+				"settingsShortcutListening": "Pindutin ang mga key...",
+				"settingsShortcutHelp": "Mag-click, pagkatapos ay pindutin ang isang kumbinasyon gamit ang Ctrl, Alt, Shift, o Cmd.",
+				"settingsShortcutInvalid": "Magdagdag ng hindi bababa sa Ctrl, Alt, Shift, o Cmd.",
+				"settingsShortcutSaved": "Na-save ang shortcut.",
+				"settingsShortcutReset": "I-reset ang shortcut"
+			},
+			"files": [
+				"Ipakita ang kinikilalang teksto",
+				"Alisin",
+				"Inalis ang file; itinago ang na-edit na teksto.",
+				"Nagbago ang source text; hindi naipasok ang file.",
+				"Walang laman ang file o lumampas ang text sa 50,000 character.",
+				"Pumili ng larawang mas maliit sa 15 MB.",
+				"Inihahanda ang pagkilala sa larawan...",
+				"Binabasa ang larawan",
+				"Walang nakitang teksto sa larawang ito.",
+				"Nabigo ang pagkilala sa larawan. Suriin ang iyong koneksyon o subukan ang ibang site.",
+				"Mag-import ng file",
+				"Isara ang preview",
+				"Ang mga text file ay dapat na mas maliit sa 1 MB.",
+				"Hindi mabasa ang file na ito.",
+				"Hindi sinusuportahang uri ng file.",
+				"Mga wika",
+				"Hitsura",
+				"Shortcut",
+				"Bubble ng Pinili",
+				"Subukan muli",
+				"Panel ng pagsasalin",
+				"Buksan ang panel ng pagsasalin",
+				"Mga setting",
+				"Isara",
+				"Bumalik",
+				"Magpalit ng mga wika",
+				"I-clear ang source text",
+				"Kopyahin ang pinagmulan",
+				"Kopyahin ang pagsasalin",
+				"Simulan ang pagdidikta",
+				"Makinig ka",
+				"Mga aksyon sa pinagmulan",
+				"Mga na-import na file",
+				"Baguhin ang laki ng panel ng pagsasalin",
+				"Itigil ang pagdidikta",
+				"Hindi sinusuportahan ng browser na ito ang voice dictation"
+			],
+			"keyboard": "Gamitin ang mikropono sa iyong keyboard",
+			"error": "Nabigo ang pagdidikta. Suriin ang pahintulot sa mikropono",
+			"privacy": {
+				"title": "Pagkapribado",
+				"global": "I-block ang online na pagsasalin at paghahanap ng diksyunaryo",
+				"trigger": "Paghahanap ng diksyunaryo",
+				"click": "Isang pag-click",
+				"dblclick": "I-double click",
+				"selection": "Pagpili ng teksto",
+				"off": "Naka-off",
+				"cache": "Tagal ng cache",
+				"clear": "I-clear ang cache",
+				"cleared": "Na-clear ang cache",
+				"engine": "Engine ng pagsasalin",
+				"blocked": "Na-disable ang online na pagsasalin"
+			},
+			"grammar": [
+				"pangngalan",
+				"pandiwa",
+				"pang-uri",
+				"pang-abay",
+				"panghalip",
+				"pang-ukol",
+				"pang-ugnay",
+				"interjection",
+				"artikulo",
+				"tagatukoy",
+				"wastong pangngalan",
+				"numeral"
+			],
+			"aboutTranslations": [
+				"Tungkol sa UTST",
+				"Open-source na proyekto · Apache-2.0",
+				"Mga tool at dependency",
+				"Mga aklatan",
+				"Mga serbisyo"
+			],
+			"communityTranslations": ["Mag-ambag", "Mga isyu at mungkahi"],
+			"dictionaryExtraControls": [
+				"Palaging palawakin ang popup ng pagsasalin",
+				"Palawakin ang popup",
+				"I-collapse ang popup",
+				"Buksan ang diksyunaryo",
+				"Isara ang diksyunaryo",
+				"Pagsasalin sa makina"
+			],
+			"dictionaryHighlightLabels": "I-highlight ang napiling salita",
+			"dictionaryLanguageLabels": ["Wika ng diksyunaryo:", "Awtomatiko"],
+			"dictionaryMessages": [
+				"Diksyunaryo",
+				"Naghahanap…",
+				"Walang nakitang entry para sa salitang ito.",
+				"Hindi available ang diksyunaryo. Subukan muli.",
+				"Mga kasingkahulugan",
+				"Antonyms",
+				"Maglaro ng pagbigkas",
+				"Wiktionary"
+			],
+			"dictionaryPanelSizes": [
+				"Nakatiklop",
+				"Normal",
+				"Pinalawak"
+			],
+			"dictionarySideAlwaysLabels": "Palaging buksan ang diksyunaryo",
+			"dictionarySideLabels": "Ipakita ang diksyunaryo sa kanan ng popup",
+			"dictionaryVisibilityLabels": ["Ipakita sa translation popup", "Ipakita sa panel ng pagsasalin"]
+		},
+		hr: {
+			"ui": {
+				"auto": "Otkriti",
+				"errors": {
+					"noText": "Nema odabranog teksta",
+					"translation": "Greška u prijevodu",
+					"connection": "Pogreška veze",
+					"rateLimit": "Dosegnuto je ograničenje zahtjeva. Promijenite prevoditelj u postavkama."
+				},
+				"tooltips": {
+					"listenTranslated": "Poslušajte prevedeni tekst",
+					"listenOriginal": "Poslušajte izvorni tekst"
+				},
+				"themes": {
+					"blue": "Plava",
+					"dark": "tamno",
+					"light": "Svijetla"
+				},
+				"bubble": {
+					"hideSite": "Sakrij se na ovoj stranici",
+					"hideGlobal": "Sakrij globalno",
+					"closeTitle": "Sakrij oblačić za odabir",
+					"translateTitle": "Prevedite odabrani tekst",
+					"hideOn": "Sakrij na"
+				},
+				"overlay": {
+					"title": "Prevoditelj preko cijelog zaslona",
+					"sidePanelTitle": "Prevoditeljska ploča",
+					"source": "Izvorni tekst",
+					"target": "Prevedeni tekst",
+					"translate": "Prevesti",
+					"open": "Cijeli zaslon",
+					"sidePanelOpen": "Otvorite prijevodnu ploču",
+					"sourceLangLabel": "Izvorni jezik",
+					"targetLangLabel": "Ciljni jezik"
+				},
+				"dragHandleLabel": "Potez",
+				"settingsTitle": "postavke",
+				"settingsDefaultLabel": "Zadani jezik prijevoda:",
+				"settingsToolLabel": "Jezik alata:",
+				"navigator": "Jezik preglednika",
+				"settingsThemeLabel": "Tema:",
+				"settingsBubbleLabel": "Oblačić za odabir",
+				"settingsBlacklistLabel": "Crna lista",
+				"settingsBlacklistAdd": "Dodati",
+				"settingsBlacklistEmpty": "Nema blokiranih stranica.",
+				"settingsShortcutLabel": "Prečac:",
+				"settingsShortcutListening": "Pritisnite tipke...",
+				"settingsShortcutHelp": "Kliknite, a zatim pritisnite kombinaciju s Ctrl, Alt, Shift ili Cmd.",
+				"settingsShortcutInvalid": "Dodajte barem Ctrl, Alt, Shift ili Cmd.",
+				"settingsShortcutSaved": "Prečac spremljen.",
+				"settingsShortcutReset": "Reset prečac"
+			},
+			"files": [
+				"Prikaži prepoznati tekst",
+				"Ukloniti",
+				"Datoteka uklonjena; zadržan je uređeni tekst.",
+				"Izvorni tekst je promijenjen; datoteka nije umetnuta.",
+				"Datoteka je prazna ili tekst premašuje 50.000 znakova.",
+				"Odaberite sliku manju od 15 MB.",
+				"Priprema prepoznavanja slike…",
+				"Čitanje slike",
+				"Na ovoj slici nije pronađen tekst.",
+				"Prepoznavanje slike nije uspjelo. Provjerite svoju vezu ili pokušajte s drugim mjestom.",
+				"Uvezi datoteku",
+				"Zatvori pregled",
+				"Tekstualne datoteke moraju biti manje od 1 MB.",
+				"Nije moguće pročitati ovu datoteku.",
+				"Nepodržana vrsta datoteke.",
+				"jezici",
+				"Izgled",
+				"Prečac",
+				"Oblačić za odabir",
+				"Pokušaj ponovo",
+				"Prevoditeljska ploča",
+				"Otvorite prijevodnu ploču",
+				"postavke",
+				"Zatvori",
+				"Natrag",
+				"Zamijenite jezike",
+				"Obriši izvorni tekst",
+				"Kopiraj izvor",
+				"Kopiraj prijevod",
+				"Započnite diktiranje",
+				"Slušati",
+				"Izvorne akcije",
+				"Uvezene datoteke",
+				"Promjena veličine prijevodne ploče",
+				"Prekini diktiranje",
+				"Ovaj preglednik ne podržava glasovno diktiranje"
+			],
+			"keyboard": "Koristite mikrofon na tipkovnici",
+			"error": "Diktiranje nije uspjelo. Provjerite dozvolu mikrofona",
+			"privacy": {
+				"title": "Privatnost",
+				"global": "Blokirajte traženje online prijevoda i rječnika",
+				"trigger": "Pretraživanje rječnika",
+				"click": "Jedan klik",
+				"dblclick": "Dupli klik",
+				"selection": "Izbor teksta",
+				"off": "Isključeno",
+				"cache": "Trajanje predmemorije",
+				"clear": "Očisti predmemoriju",
+				"cleared": "Predmemorija je izbrisana",
+				"engine": "Motor za prevođenje",
+				"blocked": "Online prijevod onemogućen"
+			},
+			"grammar": [
+				"imenica",
+				"glagol",
+				"pridjev",
+				"prilog",
+				"zamjenica",
+				"prijedlog",
+				"veznik",
+				"uzvikivanje",
+				"članak",
+				"determinator",
+				"vlastita imenica",
+				"brojčani"
+			],
+			"aboutTranslations": [
+				"O UTST-u",
+				"Projekt otvorenog koda · Apache-2.0",
+				"Alati i ovisnosti",
+				"Knjižnice",
+				"Usluge"
+			],
+			"communityTranslations": ["Doprinesite", "Problemi i prijedlozi"],
+			"dictionaryExtraControls": [
+				"Uvijek proširite skočni prozor za prijevod",
+				"Proširi skočni prozor",
+				"Sažmi skočni prozor",
+				"Otvori rječnik",
+				"Zatvori rječnik",
+				"Strojno prevođenje"
+			],
+			"dictionaryHighlightLabels": "Označite odabranu riječ",
+			"dictionaryLanguageLabels": ["Jezik rječnika:", "Automatski"],
+			"dictionaryMessages": [
+				"Rječnik",
+				"Pretraživanje…",
+				"Nije pronađen unos za ovu riječ.",
+				"Rječnik nedostupan. Pokušajte ponovno.",
+				"Sinonimi",
+				"antonimi",
+				"Igrajte izgovor",
+				"Vikirječnik"
+			],
+			"dictionaryPanelSizes": [
+				"Sažeto",
+				"Normalan",
+				"Prošireno"
+			],
+			"dictionarySideAlwaysLabels": "Uvijek otvorite rječnik",
+			"dictionarySideLabels": "Prikaži rječnik s desne strane skočnog prozora",
+			"dictionaryVisibilityLabels": ["Prikaži u skočnom prozoru prijevoda", "Prikaži u prijevodnoj ploči"]
+		},
+		hu: {
+			"ui": {
+				"auto": "Észlelés",
+				"errors": {
+					"noText": "Nincs kiválasztva szöveg",
+					"translation": "Fordítási hiba",
+					"connection": "Csatlakozási hiba",
+					"rateLimit": "Elérte a kérések korlátját. Válasszon másik fordítómotort a beállításokban."
+				},
+				"tooltips": {
+					"listenTranslated": "Hallgassa meg a lefordított szöveget",
+					"listenOriginal": "Hallgassa meg az eredeti szöveget"
+				},
+				"themes": {
+					"blue": "Kék",
+					"dark": "Sötét",
+					"light": "Világos"
+				},
+				"bubble": {
+					"hideSite": "Elrejtés ezen az oldalon",
+					"hideGlobal": "Globálisan elrejteni",
+					"closeTitle": "Kijelölő buborék elrejtése",
+					"translateTitle": "A kijelölt szöveg fordítása",
+					"hideOn": "Elrejtés itt"
+				},
+				"overlay": {
+					"title": "Teljes képernyős fordító",
+					"sidePanelTitle": "Fordító panel",
+					"source": "Forrás szöveg",
+					"target": "Lefordított szöveg",
+					"translate": "Fordítás",
+					"open": "Teljes képernyő",
+					"sidePanelOpen": "Fordítási panel megnyitása",
+					"sourceLangLabel": "Forrásnyelv",
+					"targetLangLabel": "Célnyelv"
+				},
+				"dragHandleLabel": "Mozog",
+				"settingsTitle": "Beállítások elemre",
+				"settingsDefaultLabel": "Alapértelmezett fordítási nyelv:",
+				"settingsToolLabel": "A szerszám nyelve:",
+				"navigator": "Böngésző nyelve",
+				"settingsThemeLabel": "Téma:",
+				"settingsBubbleLabel": "Válogatás buborék",
+				"settingsBlacklistLabel": "Feketelista",
+				"settingsBlacklistAdd": "Hozzáadás",
+				"settingsBlacklistEmpty": "Nincsenek letiltott webhelyek.",
+				"settingsShortcutLabel": "Parancsikon:",
+				"settingsShortcutListening": "Nyomja meg a gombokat...",
+				"settingsShortcutHelp": "Kattintson, majd nyomja meg a Ctrl, Alt, Shift vagy Cmd billentyűkombinációt.",
+				"settingsShortcutInvalid": "Adjon hozzá legalább Ctrl, Alt, Shift vagy Cmd billentyűt.",
+				"settingsShortcutSaved": "Parancsikon mentve.",
+				"settingsShortcutReset": "Parancsikon visszaállítása"
+			},
+			"files": [
+				"Felismert szöveg megjelenítése",
+				"Távolítsa el",
+				"Fájl eltávolítva; szerkesztett szöveg megmaradt.",
+				"A forrásszöveg megváltozott; a fájl nem lett beillesztve.",
+				"A fájl üres, vagy a szöveg meghaladja az 50 000 karaktert.",
+				"Válasszon egy 15 MB-nál kisebb képet.",
+				"Képfelismerés előkészítése…",
+				"Olvasó kép",
+				"Nem található szöveg ezen a képen.",
+				"A képfelismerés nem sikerült. Ellenőrizze a kapcsolatot, vagy próbáljon ki egy másik webhelyet.",
+				"Fájl importálása",
+				"Előnézet bezárása",
+				"A szöveges fájlok 1 MB-nál kisebbek lehetnek.",
+				"Nem sikerült beolvasni ezt a fájlt.",
+				"Nem támogatott fájltípus.",
+				"Nyelvek",
+				"Megjelenés",
+				"Parancsikon",
+				"Válogatás buborék",
+				"Próbálja újra",
+				"Fordító panel",
+				"Fordítási panel megnyitása",
+				"Beállítások elemre",
+				"Bezárás",
+				"Vissza",
+				"Cserélj nyelvet",
+				"Tiszta forrásszöveg",
+				"Forrás másolása",
+				"Fordítás másolása",
+				"Indítsa el a diktálást",
+				"Hallgat",
+				"Forrásműveletek",
+				"Importált fájlok",
+				"Fordítási panel átméretezése",
+				"Hagyd abba a diktálást",
+				"Ez a böngésző nem támogatja a hangos diktálást"
+			],
+			"keyboard": "Használja a billentyűzet mikrofonját",
+			"error": "A diktálás nem sikerült. Ellenőrizze a mikrofon engedélyét",
+			"privacy": {
+				"title": "Magánélet",
+				"global": "Letiltja az online fordítást és a szótárkeresést",
+				"trigger": "Keresés a szótárban",
+				"click": "Egyetlen kattintás",
+				"dblclick": "Kattintson duplán",
+				"selection": "Szöveg kiválasztása",
+				"off": "Le",
+				"cache": "A gyorsítótár időtartama",
+				"clear": "Gyorsítótár törlése",
+				"cleared": "A gyorsítótár törölve",
+				"engine": "Fordító motor",
+				"blocked": "Az online fordítás letiltva"
+			},
+			"grammar": [
+				"főnév",
+				"ige",
+				"melléknév",
+				"határozószó",
+				"névmás",
+				"elöljáró",
+				"kötőszó",
+				"indulatszó",
+				"cikk",
+				"határozó",
+				"tulajdonnév",
+				"számjegy"
+			],
+			"aboutTranslations": [
+				"Az UTST-ről",
+				"Nyílt forráskódú projekt · Apache-2.0",
+				"Eszközök és függőségek",
+				"Könyvtárak",
+				"Szolgáltatások"
+			],
+			"communityTranslations": ["Hozzájárul", "Problémák és javaslatok"],
+			"dictionaryExtraControls": [
+				"Mindig bontsa ki a fordítási előugró ablakot",
+				"Felugró ablak kibontása",
+				"Előugró ablak összecsukása",
+				"Szótár megnyitása",
+				"Szótár bezárása",
+				"Gépi fordítás"
+			],
+			"dictionaryHighlightLabels": "Jelölje ki a kiválasztott szót",
+			"dictionaryLanguageLabels": ["A szótár nyelve:", "Automatikus"],
+			"dictionaryMessages": [
+				"Szótár",
+				"Keresés…",
+				"Nem található bejegyzés ehhez a szóhoz.",
+				"A szótár nem érhető el. Próbáld újra.",
+				"Szinonimák",
+				"Antonímák",
+				"Játssz kiejtést",
+				"Wikiszótár"
+			],
+			"dictionaryPanelSizes": [
+				"Összecsukva",
+				"Normál",
+				"Kiterjesztett"
+			],
+			"dictionarySideAlwaysLabels": "Mindig nyissa meg a szótárt",
+			"dictionarySideLabels": "Szótár megjelenítése a felugró ablaktól jobbra",
+			"dictionaryVisibilityLabels": ["Megjelenítés a fordítási előugró ablakban", "Megjelenítés a fordítási panelen"]
+		},
+		ka: {
+			"ui": {
+				"auto": "გამოვლენა",
+				"errors": {
+					"noText": "ტექსტი არ არის არჩეული",
+					"translation": "თარგმანის შეცდომა",
+					"connection": "კავშირის შეცდომა",
+					"rateLimit": "მოთხოვნების ლიმიტი ამოიწურა. პარამეტრებში შეცვალეთ თარგმანის სერვისი."
+				},
+				"tooltips": {
+					"listenTranslated": "მოუსმინეთ ნათარგმნ ტექსტს",
+					"listenOriginal": "მოუსმინეთ ორიგინალურ ტექსტს"
+				},
+				"themes": {
+					"blue": "ლურჯი",
+					"dark": "ბნელი",
+					"light": "ღია"
+				},
+				"bubble": {
+					"hideSite": "დამალვა ამ საიტზე",
+					"hideGlobal": "გლობალურად დამალვა",
+					"closeTitle": "შერჩევის ბუშტის დამალვა",
+					"translateTitle": "შერჩეული ტექსტის თარგმნა",
+					"hideOn": "დამალვა საიტზე"
+				},
+				"overlay": {
+					"title": "სრულეკრანიანი მთარგმნელი",
+					"sidePanelTitle": "მთარგმნელობითი პანელი",
+					"source": "საწყისი ტექსტი",
+					"target": "ნათარგმნი ტექსტი",
+					"translate": "თარგმნეთ",
+					"open": "სრული ეკრანი",
+					"sidePanelOpen": "გახსენით თარგმანის პანელი",
+					"sourceLangLabel": "საწყისი ენა",
+					"targetLangLabel": "სამიზნე ენა"
+				},
+				"dragHandleLabel": "გადაადგილება",
+				"settingsTitle": "პარამეტრები",
+				"settingsDefaultLabel": "თარგმანის ნაგულისხმევი ენა:",
+				"settingsToolLabel": "ხელსაწყოს ენა:",
+				"navigator": "ბრაუზერის ენა",
+				"settingsThemeLabel": "თემა:",
+				"settingsBubbleLabel": "შერჩევის ბუშტი",
+				"settingsBlacklistLabel": "შავი სია",
+				"settingsBlacklistAdd": "დამატება",
+				"settingsBlacklistEmpty": "არ არის დაბლოკილი საიტები.",
+				"settingsShortcutLabel": "მალსახმობი:",
+				"settingsShortcutListening": "დააჭირეთ კლავიშებს...",
+				"settingsShortcutHelp": "დააწკაპუნეთ, შემდეგ დააჭირეთ კომბინაციას Ctrl, Alt, Shift ან Cmd.",
+				"settingsShortcutInvalid": "დაამატეთ მინიმუმ Ctrl, Alt, Shift ან Cmd.",
+				"settingsShortcutSaved": "მალსახმობი შენახულია.",
+				"settingsShortcutReset": "მალსახმობის გადატვირთვა"
+			},
+			"files": [
+				"აღიარებული ტექსტის ჩვენება",
+				"ამოღება",
+				"ფაილი ამოღებულია; შენახული იყო რედაქტირებული ტექსტი.",
+				"შეიცვალა საწყისი ტექსტი; ფაილი არ იყო ჩასმული.",
+				"ფაილი ცარიელია ან ტექსტი აღემატება 50000 სიმბოლოს.",
+				"აირჩიეთ 15 მბ-ზე ნაკლები სურათი.",
+				"მიმდინარეობს გამოსახულების ამოცნობის მომზადება…",
+				"სურათის კითხვა",
+				"ამ სურათზე ტექსტი ვერ მოიძებნა.",
+				"სურათის ამოცნობა ვერ მოხერხდა. შეამოწმეთ თქვენი კავშირი ან სცადეთ სხვა საიტი.",
+				"ფაილის იმპორტი",
+				"გადახედვის დახურვა",
+				"ტექსტური ფაილი უნდა იყოს 1 მბ-ზე ნაკლები.",
+				"ამ ფაილის წაკითხვა ვერ მოხერხდა.",
+				"ფაილის ტიპი მხარდაუჭერელია.",
+				"ენები",
+				"გარეგნობა",
+				"მალსახმობი",
+				"შერჩევის ბუშტი",
+				"ხელახლა სცადეთ",
+				"მთარგმნელობითი პანელი",
+				"გახსენით თარგმანის პანელი",
+				"პარამეტრები",
+				"დახურვა",
+				"უკან",
+				"ენების გაცვლა",
+				"წყაროს ტექსტის გასუფთავება",
+				"დააკოპირეთ წყარო",
+				"დააკოპირეთ თარგმანი",
+				"დაიწყეთ კარნახი",
+				"მისმინე",
+				"წყაროს მოქმედებები",
+				"იმპორტირებული ფაილები",
+				"თარგმანის პანელის ზომის შეცვლა",
+				"შეაჩერე კარნახი",
+				"ხმოვანი კარნახი არ არის მხარდაჭერილი ამ ბრაუზერის მიერ"
+			],
+			"keyboard": "გამოიყენეთ მიკროფონი თქვენს კლავიატურაზე",
+			"error": "კარნახი ვერ მოხერხდა. შეამოწმეთ მიკროფონის ნებართვა",
+			"privacy": {
+				"title": "კონფიდენციალურობა",
+				"global": "დაბლოკეთ ონლაინ თარგმანი და ლექსიკონის ძიება",
+				"trigger": "ლექსიკონის ძებნა",
+				"click": "ერთი დაწკაპუნებით",
+				"dblclick": "ორჯერ დააწკაპუნეთ",
+				"selection": "ტექსტის შერჩევა",
+				"off": "გამორთულია",
+				"cache": "ქეშის ხანგრძლივობა",
+				"clear": "ქეშის გასუფთავება",
+				"cleared": "ქეში გასუფთავდა",
+				"engine": "მთარგმნელობითი ძრავა",
+				"blocked": "ონლაინ თარგმანი გამორთულია"
+			},
+			"grammar": [
+				"არსებითი სახელი",
+				"ზმნა",
+				"ზედსართავი სახელი",
+				"ზმნიზედა",
+				"ნაცვალსახელი",
+				"წინათქმა",
+				"შეერთება",
+				"შუამავალი",
+				"სტატია",
+				"განმსაზღვრელი",
+				"საკუთარი არსებითი სახელი",
+				"რიცხვითი"
+			],
+			"aboutTranslations": [
+				"UTST-ის შესახებ",
+				"ღია კოდის პროექტი · Apache-2.0",
+				"ინსტრუმენტები და დამოკიდებულებები",
+				"ბიბლიოთეკები",
+				"სერვისები"
+			],
+			"communityTranslations": ["წვლილი შეიტანეთ", "საკითხები და წინადადებები"],
+			"dictionaryExtraControls": [
+				"ყოველთვის გააფართოვეთ თარგმანის ამომხტარი ფანჯარა",
+				"ამომხტარი ფანჯრის გაფართოება",
+				"ამომხტარი ფანჯრის ჩაკეცვა",
+				"გახსენი ლექსიკონი",
+				"ლექსიკონის დახურვა",
+				"ავტომატური თარგმანი"
+			],
+			"dictionaryHighlightLabels": "მონიშნეთ არჩეული სიტყვა",
+			"dictionaryLanguageLabels": ["ლექსიკონის ენა:", "ავტომატური"],
+			"dictionaryMessages": [
+				"ლექსიკონი",
+				"ძიება…",
+				"ამ სიტყვისთვის ჩანაწერი ვერ მოიძებნა.",
+				"ლექსიკონი მიუწვდომელია. სცადეთ ხელახლა.",
+				"სინონიმები",
+				"ანტონიმები",
+				"ითამაშეთ გამოთქმა",
+				"ვიქციონერი"
+			],
+			"dictionaryPanelSizes": [
+				"ჩაკეცილი",
+				"ნორმალური",
+				"გაფართოვდა"
+			],
+			"dictionarySideAlwaysLabels": "ყოველთვის გახსენით ლექსიკონი",
+			"dictionarySideLabels": "ლექსიკონის ჩვენება ამომხტარი ფანჯრის მარჯვნივ",
+			"dictionaryVisibilityLabels": ["თარგმანის ამომხტარის ჩვენება", "თარგმანის პანელში ჩვენება"]
+		},
+		mr: {
+			"ui": {
+				"auto": "शोधा",
+				"errors": {
+					"noText": "कोणताही मजकूर निवडलेला नाही",
+					"translation": "भाषांतर त्रुटी",
+					"connection": "कनेक्शन त्रुटी",
+					"rateLimit": "विनंत्यांची मर्यादा गाठली आहे. सेटिंग्जमध्ये भाषांतर सेवा बदला."
+				},
+				"tooltips": {
+					"listenTranslated": "अनुवादित मजकूर ऐका",
+					"listenOriginal": "मूळ मजकूर ऐका"
+				},
+				"themes": {
+					"blue": "निळा",
+					"dark": "गडद",
+					"light": "फिकट"
+				},
+				"bubble": {
+					"hideSite": "या साइटवर लपवा",
+					"hideGlobal": "जागतिक स्तरावर लपवा",
+					"closeTitle": "निवड बबल लपवा",
+					"translateTitle": "निवडलेल्या मजकुराचे भाषांतर करा",
+					"hideOn": "येथे लपवा"
+				},
+				"overlay": {
+					"title": "पूर्णस्क्रीन अनुवादक",
+					"sidePanelTitle": "भाषांतर पॅनेल",
+					"source": "स्त्रोत मजकूर",
+					"target": "अनुवादित मजकूर",
+					"translate": "भाषांतर करा",
+					"open": "फुलस्क्रीन",
+					"sidePanelOpen": "भाषांतर पॅनेल उघडा",
+					"sourceLangLabel": "स्रोत भाषा",
+					"targetLangLabel": "लक्ष्य भाषा"
+				},
+				"dragHandleLabel": "हलवा",
+				"settingsTitle": "सेटिंग्ज",
+				"settingsDefaultLabel": "डीफॉल्ट भाषांतर भाषा:",
+				"settingsToolLabel": "साधन भाषा:",
+				"navigator": "ब्राउझर भाषा",
+				"settingsThemeLabel": "थीम:",
+				"settingsBubbleLabel": "निवड बबल",
+				"settingsBlacklistLabel": "ब्लॅकलिस्ट",
+				"settingsBlacklistAdd": "ॲड",
+				"settingsBlacklistEmpty": "ब्लॉक केलेल्या साइट नाहीत.",
+				"settingsShortcutLabel": "शॉर्टकट:",
+				"settingsShortcutListening": "की दाबा...",
+				"settingsShortcutHelp": "क्लिक करा, नंतर Ctrl, Alt, Shift किंवा Cmd सह संयोजन दाबा.",
+				"settingsShortcutInvalid": "किमान Ctrl, Alt, Shift किंवा Cmd जोडा.",
+				"settingsShortcutSaved": "शॉर्टकट सेव्ह केला.",
+				"settingsShortcutReset": "शॉर्टकट रीसेट करा"
+			},
+			"files": [
+				"ओळखलेला मजकूर दाखवा",
+				"काढा",
+				"फाइल काढली; संपादित मजकूर ठेवला होता.",
+				"स्त्रोत मजकूर बदलला; फाइल टाकली नाही.",
+				"फाइल रिकामी आहे किंवा मजकूर ५०,००० वर्णांपेक्षा जास्त आहे.",
+				"15 MB पेक्षा लहान प्रतिमा निवडा.",
+				"प्रतिमा ओळख तयार करत आहे...",
+				"प्रतिमा वाचत आहे",
+				"या प्रतिमेमध्ये कोणताही मजकूर आढळला नाही.",
+				"प्रतिमा ओळखणे अयशस्वी. तुमचे कनेक्शन तपासा किंवा दुसरी साइट वापरून पहा.",
+				"फाइल आयात करा",
+				"पूर्वावलोकन बंद करा",
+				"मजकूर फायली 1 MB पेक्षा लहान असणे आवश्यक आहे.",
+				"ही फाइल वाचता आली नाही.",
+				"असमर्थित फाइल प्रकार.",
+				"भाषा",
+				"देखावा",
+				"शॉर्टकट",
+				"निवड बबल",
+				"पुन्हा प्रयत्न करा",
+				"भाषांतर पॅनेल",
+				"भाषांतर पॅनेल उघडा",
+				"सेटिंग्ज",
+				"बंद करा",
+				"मागे",
+				"भाषांची अदलाबदल करा",
+				"स्रोत मजकूर साफ करा",
+				"स्रोत कॉपी करा",
+				"भाषांतर कॉपी करा",
+				"श्रुतलेखन सुरू करा",
+				"ऐका",
+				"स्रोत क्रिया",
+				"आयात केलेल्या फायली",
+				"भाषांतर पॅनेलचा आकार बदला",
+				"श्रुतलेखन थांबवा",
+				"या ब्राउझरद्वारे व्हॉइस डिक्टेशन समर्थित नाही"
+			],
+			"keyboard": "तुमच्या कीबोर्डवरील मायक्रोफोन वापरा",
+			"error": "श्रुतलेखन अयशस्वी. मायक्रोफोन परवानगी तपासा",
+			"privacy": {
+				"title": "गोपनीयता",
+				"global": "ऑनलाइन भाषांतर आणि शब्दकोश लुकअप अवरोधित करा",
+				"trigger": "शब्दकोश शोध",
+				"click": "सिंगल क्लिक",
+				"dblclick": "डबल क्लिक करा",
+				"selection": "मजकूर निवड",
+				"off": "बंद",
+				"cache": "कॅशे कालावधी",
+				"clear": "कॅशे साफ करा",
+				"cleared": "कॅशे साफ केले",
+				"engine": "भाषांतर इंजिन",
+				"blocked": "ऑनलाइन भाषांतर अक्षम केले"
+			},
+			"grammar": [
+				"संज्ञा",
+				"क्रियापद",
+				"विशेषण",
+				"क्रियाविशेषण",
+				"सर्वनाम",
+				"पूर्वसर्ग",
+				"संयोग",
+				"इंटरजेक्शन",
+				"लेख",
+				"निर्धारक",
+				"योग्य संज्ञा",
+				"संख्या"
+			],
+			"aboutTranslations": [
+				"UTST बद्दल",
+				"मुक्त स्रोत प्रकल्प · Apache-2.0",
+				"साधने आणि अवलंबित्व",
+				"लायब्ररी",
+				"सेवा"
+			],
+			"communityTranslations": ["योगदान द्या", "समस्या आणि सूचना"],
+			"dictionaryExtraControls": [
+				"भाषांतर पॉपअप नेहमी विस्तृत करा",
+				"पॉपअप विस्तृत करा",
+				"पॉपअप संकुचित करा",
+				"शब्दकोश उघडा",
+				"शब्दकोश बंद करा",
+				"मशीन भाषांतर"
+			],
+			"dictionaryHighlightLabels": "निवडलेला शब्द हायलाइट करा",
+			"dictionaryLanguageLabels": ["शब्दकोश भाषा:", "स्वयंचलित"],
+			"dictionaryMessages": [
+				"शब्दकोश",
+				"शोधत आहे...",
+				"या शब्दासाठी कोणतीही नोंद आढळली नाही.",
+				"शब्दकोश अनुपलब्ध. पुन्हा प्रयत्न करा.",
+				"समानार्थी शब्द",
+				"विरुद्धार्थी शब्द",
+				"उच्चार खेळा",
+				"विक्शनरी"
+			],
+			"dictionaryPanelSizes": [
+				"संकुचित",
+				"सामान्य",
+				"विस्तारित"
+			],
+			"dictionarySideAlwaysLabels": "नेहमी शब्दकोश उघडा",
+			"dictionarySideLabels": "पॉपअपच्या उजवीकडे शब्दकोश दाखवा",
+			"dictionaryVisibilityLabels": ["भाषांतर पॉपअपमध्ये दर्शवा", "भाषांतर पॅनेलमध्ये दर्शवा"]
+		},
+		nb: {
+			"ui": {
+				"auto": "Oppdag",
+				"errors": {
+					"noText": "Ingen tekst er valgt",
+					"translation": "Oversettelsesfeil",
+					"connection": "Tilkoblingsfeil",
+					"rateLimit": "Grensen for forespørsler er nådd. Bytt oversettelsestjeneste i innstillingene."
+				},
+				"tooltips": {
+					"listenTranslated": "Lytt til oversatt tekst",
+					"listenOriginal": "Lytt til originaltekst"
+				},
+				"themes": {
+					"blue": "Blå",
+					"dark": "Mørk",
+					"light": "Lys"
+				},
+				"bubble": {
+					"hideSite": "Skjul på denne siden",
+					"hideGlobal": "Skjul globalt",
+					"closeTitle": "Skjul utvalgsboblen",
+					"translateTitle": "Oversett valgt tekst",
+					"hideOn": "Skjul på"
+				},
+				"overlay": {
+					"title": "Fullskjerm-oversetter",
+					"sidePanelTitle": "Oversettelsespanel",
+					"source": "Kildetekst",
+					"target": "Oversatt tekst",
+					"translate": "Oversett",
+					"open": "Fullskjerm",
+					"sidePanelOpen": "Åpne oversettelsespanelet",
+					"sourceLangLabel": "Kildespråk",
+					"targetLangLabel": "Målspråk"
+				},
+				"dragHandleLabel": "Flytte",
+				"settingsTitle": "Innstillinger",
+				"settingsDefaultLabel": "Standard oversettelsesspråk:",
+				"settingsToolLabel": "Verktøyspråk:",
+				"navigator": "Nettleserspråk",
+				"settingsThemeLabel": "Tema:",
+				"settingsBubbleLabel": "Utvalgsboble",
+				"settingsBlacklistLabel": "Svarteliste",
+				"settingsBlacklistAdd": "Legge til",
+				"settingsBlacklistEmpty": "Ingen blokkerte nettsteder.",
+				"settingsShortcutLabel": "Snarvei:",
+				"settingsShortcutListening": "Trykk på tastene...",
+				"settingsShortcutHelp": "Klikk og trykk deretter på en kombinasjon med Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutInvalid": "Legg til minst Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutSaved": "Snarveien er lagret.",
+				"settingsShortcutReset": "Tilbakestill snarvei"
+			},
+			"files": [
+				"Vis gjenkjent tekst",
+				"Fjerne",
+				"Fil fjernet; redigert tekst ble beholdt.",
+				"Kildeteksten endret seg; filen ble ikke satt inn.",
+				"Filen er tom eller teksten overskrider 50 000 tegn.",
+				"Velg et bilde som er mindre enn 15 MB.",
+				"Forbereder bildegjenkjenning …",
+				"Lese bilde",
+				"Ingen tekst funnet i dette bildet.",
+				"Bildegjenkjenning mislyktes. Sjekk tilkoblingen eller prøv et annet nettsted.",
+				"Importer en fil",
+				"Lukk forhåndsvisning",
+				"Tekstfiler må være mindre enn 1 MB.",
+				"Kunne ikke lese denne filen.",
+				"Ustøttet filtype.",
+				"Språk",
+				"Utseende",
+				"Snarvei",
+				"Utvalgsboble",
+				"Prøv på nytt",
+				"Oversettelsespanel",
+				"Åpne oversettelsespanelet",
+				"Innstillinger",
+				"Lukk",
+				"Tilbake",
+				"Bytt språk",
+				"Tydelig kildetekst",
+				"Kopier kilde",
+				"Kopier oversettelse",
+				"Start diktering",
+				"Lytte",
+				"Kildehandlinger",
+				"Importerte filer",
+				"Endre størrelse på oversettelsespanel",
+				"Stopp diktering",
+				"Stemmediktering støttes ikke av denne nettleseren"
+			],
+			"keyboard": "Bruk mikrofonen på tastaturet",
+			"error": "Diktering mislyktes. Sjekk mikrofontillatelsen",
+			"privacy": {
+				"title": "Privatliv",
+				"global": "Blokker online oversettelse og ordbokoppslag",
+				"trigger": "Ordbokoppslag",
+				"click": "Enkelt klikk",
+				"dblclick": "Dobbeltklikk",
+				"selection": "Tekstvalg",
+				"off": "Av",
+				"cache": "Hurtigbuffervarighet",
+				"clear": "Tøm hurtigbufferen",
+				"cleared": "Bufferen er tømt",
+				"engine": "Oversettelsesmotor",
+				"blocked": "Online oversettelse deaktivert"
+			},
+			"grammar": [
+				"substantiv",
+				"verb",
+				"adjektiv",
+				"adverb",
+				"pronomen",
+				"preposisjon",
+				"konjunksjon",
+				"interjeksjon",
+				"artikkel",
+				"bestemmer",
+				"eget substantiv",
+				"tall"
+			],
+			"aboutTranslations": [
+				"Om UTST",
+				"Åpen kildekode-prosjekt · Apache-2.0",
+				"Verktøy og avhengigheter",
+				"Biblioteker",
+				"Tjenester"
+			],
+			"communityTranslations": ["Medvirke", "Problemer og forslag"],
+			"dictionaryExtraControls": [
+				"Utvid alltid popup-vinduet for oversettelse",
+				"Utvid popup",
+				"Skjul popup",
+				"Åpne ordboken",
+				"Lukk ordboken",
+				"Maskinoversettelse"
+			],
+			"dictionaryHighlightLabels": "Merk det valgte ordet",
+			"dictionaryLanguageLabels": ["Ordbokspråk:", "Automatisk"],
+			"dictionaryMessages": [
+				"Ordbok",
+				"Søker …",
+				"Fant ingen oppføring for dette ordet.",
+				"Ordbok utilgjengelig. Prøv igjen.",
+				"Synonymer",
+				"Antonymer",
+				"Spill uttale",
+				"Wiktionary"
+			],
+			"dictionaryPanelSizes": [
+				"Sammenfoldet",
+				"Normal",
+				"Utvidet"
+			],
+			"dictionarySideAlwaysLabels": "Åpne alltid ordboken",
+			"dictionarySideLabels": "Vis ordboken til høyre for popup-vinduet",
+			"dictionaryVisibilityLabels": ["Vis i oversettelse popup", "Vis i oversettelsespanelet"]
+		},
+		ne: {
+			"ui": {
+				"auto": "पत्ता लगाउनुहोस्",
+				"errors": {
+					"noText": "कुनै पाठ चयन गरिएको छैन",
+					"translation": "अनुवाद त्रुटि",
+					"connection": "जडान त्रुटि",
+					"rateLimit": "अनुरोधको सीमा पुग्यो। सेटिङमा अनुवाद सेवा बदल्नुहोस्।"
+				},
+				"tooltips": {
+					"listenTranslated": "अनुवादित पाठ सुन्नुहोस्",
+					"listenOriginal": "मूल पाठ सुन्नुहोस्"
+				},
+				"themes": {
+					"blue": "निलो",
+					"dark": "अँध्यारो",
+					"light": "उज्यालो"
+				},
+				"bubble": {
+					"hideSite": "यस साइटमा लुकाउनुहोस्",
+					"hideGlobal": "विश्वव्यापी रूपमा लुकाउनुहोस्",
+					"closeTitle": "चयन बबल लुकाउनुहोस्",
+					"translateTitle": "चयन गरिएको पाठ अनुवाद गर्नुहोस्",
+					"hideOn": "यहाँ लुकाउनुहोस्"
+				},
+				"overlay": {
+					"title": "पूर्ण स्क्रिन अनुवादक",
+					"sidePanelTitle": "अनुवाद प्यानल",
+					"source": "स्रोत पाठ",
+					"target": "अनुवादित पाठ",
+					"translate": "अनुवाद गर्नुहोस्",
+					"open": "पूर्ण स्क्रिन",
+					"sidePanelOpen": "अनुवाद प्यानल खोल्नुहोस्",
+					"sourceLangLabel": "स्रोत भाषा",
+					"targetLangLabel": "लक्षित भाषा"
+				},
+				"dragHandleLabel": "सार्नुहोस्",
+				"settingsTitle": "सेटिङहरू",
+				"settingsDefaultLabel": "पूर्वनिर्धारित अनुवाद भाषा:",
+				"settingsToolLabel": "उपकरण भाषा:",
+				"navigator": "ब्राउजर भाषा",
+				"settingsThemeLabel": "विषयवस्तु:",
+				"settingsBubbleLabel": "चयन बबल",
+				"settingsBlacklistLabel": "कालोसूची",
+				"settingsBlacklistAdd": "थप्नुहोस्",
+				"settingsBlacklistEmpty": "कुनै ब्लक गरिएका साइटहरू छैनन्।",
+				"settingsShortcutLabel": "सर्टकट:",
+				"settingsShortcutListening": "कुञ्जीहरू थिच्नुहोस्...",
+				"settingsShortcutHelp": "क्लिक गर्नुहोस्, त्यसपछि Ctrl, Alt, Shift, वा Cmd सँग संयोजन थिच्नुहोस्।",
+				"settingsShortcutInvalid": "कम्तिमा Ctrl, Alt, Shift, वा Cmd थप्नुहोस्।",
+				"settingsShortcutSaved": "सर्टकट सुरक्षित गरियो।",
+				"settingsShortcutReset": "सर्टकट रिसेट गर्नुहोस्"
+			},
+			"files": [
+				"मान्यता प्राप्त पाठ देखाउनुहोस्",
+				"हटाउनुहोस्",
+				"फाइल हटाइयो; सम्पादित पाठ राखिएको थियो।",
+				"स्रोत पाठ परिवर्तन भयो; फाइल सम्मिलित गरिएको थिएन।",
+				"फाइल खाली छ वा पाठ 50,000 वर्णहरू भन्दा बढी छ।",
+				"१५ MB भन्दा सानो छवि छान्नुहोस्।",
+				"छवि पहिचान तयार गर्दै...",
+				"छवि पढ्दै",
+				"यो छविमा कुनै पाठ फेला परेन।",
+				"छवि पहिचान असफल भयो। आफ्नो जडान जाँच गर्नुहोस् वा अर्को साइट प्रयास गर्नुहोस्।",
+				"फाइल आयात गर्नुहोस्",
+				"पूर्वावलोकन बन्द गर्नुहोस्",
+				"पाठ फाइलहरू 1 MB भन्दा सानो हुनुपर्छ।",
+				"यो फाइल पढ्न सकिएन।",
+				"असमर्थित फाइल प्रकार।",
+				"भाषाहरू",
+				"उपस्थिति",
+				"सर्टकट",
+				"चयन बबल",
+				"पुन: प्रयास गर्नुहोस्",
+				"अनुवाद प्यानल",
+				"अनुवाद प्यानल खोल्नुहोस्",
+				"सेटिङहरू",
+				"बन्द गर्नुहोस्",
+				"पछाडि",
+				"भाषाहरू बदल्नुहोस्",
+				"स्रोत पाठ खाली गर्नुहोस्",
+				"स्रोत प्रतिलिपि गर्नुहोस्",
+				"अनुवाद प्रतिलिपि गर्नुहोस्",
+				"श्रुतिलेखन सुरु गर्नुहोस्",
+				"सुन्नुहोस्",
+				"स्रोत कार्यहरू",
+				"आयात गरिएका फाइलहरू",
+				"अनुवाद प्यानल रिसाइज गर्नुहोस्",
+				"डिक्टेशन बन्द गर्नुहोस्",
+				"भ्वाइस डिक्टेशन यस ब्राउजर द्वारा समर्थित छैन"
+			],
+			"keyboard": "आफ्नो किबोर्डमा माइक्रोफोन प्रयोग गर्नुहोस्",
+			"error": "डिक्टेशन असफल भयो। माइक्रोफोन अनुमति जाँच गर्नुहोस्",
+			"privacy": {
+				"title": "गोपनीयता",
+				"global": "अनलाइन अनुवाद र शब्दकोश लुकअपहरू रोक्नुहोस्",
+				"trigger": "शब्दकोश खोज",
+				"click": "एकल क्लिक",
+				"dblclick": "डबल क्लिक गर्नुहोस्",
+				"selection": "पाठ चयन",
+				"off": "बन्द",
+				"cache": "क्यास अवधि",
+				"clear": "क्यास खाली गर्नुहोस्",
+				"cleared": "क्यास खाली गरियो",
+				"engine": "अनुवाद इन्जिन",
+				"blocked": "अनलाइन अनुवाद असक्षम पारियो"
+			},
+			"grammar": [
+				"संज्ञा",
+				"क्रिया",
+				"विशेषण",
+				"क्रियाविशेषण",
+				"सर्वनाम",
+				"पूर्वसर्ग",
+				"संयोजन",
+				"अन्तरक्रिया",
+				"लेख",
+				"निर्धारक",
+				"उचित संज्ञा",
+				"संख्यात्मक"
+			],
+			"aboutTranslations": [
+				"UTST को बारेमा",
+				"खुला स्रोत परियोजना · Apache-2.0",
+				"उपकरण र निर्भरता",
+				"पुस्तकालयहरू",
+				"सेवाहरू"
+			],
+			"communityTranslations": ["योगदान गर्नुहोस्", "समस्या र सुझाव"],
+			"dictionaryExtraControls": [
+				"सधैं अनुवाद पपअप विस्तार गर्नुहोस्",
+				"पपअप विस्तार गर्नुहोस्",
+				"पपअप संक्षिप्त गर्नुहोस्",
+				"शब्दकोश खोल्नुहोस्",
+				"शब्दकोश बन्द गर्नुहोस्",
+				"मेसिन अनुवाद"
+			],
+			"dictionaryHighlightLabels": "चयन गरिएको शब्द हाइलाइट गर्नुहोस्",
+			"dictionaryLanguageLabels": ["शब्दकोश भाषा:", "स्वचालित"],
+			"dictionaryMessages": [
+				"शब्दकोश",
+				"खोज्दै…",
+				"यो शब्दको लागि कुनै प्रविष्टि फेला परेन।",
+				"शब्दकोश उपलब्ध छैन। पुन: प्रयास गर्नुहोस्।",
+				"समानार्थी शब्द",
+				"विपरित शब्दहरू",
+				"उच्चारण खेल्नुहोस्",
+				"विक्शनरी"
+			],
+			"dictionaryPanelSizes": [
+				"सङ्कुचित",
+				"सामान्य",
+				"विस्तार गरियो"
+			],
+			"dictionarySideAlwaysLabels": "सधैं शब्दकोश खोल्नुहोस्",
+			"dictionarySideLabels": "पपअपको दायाँमा शब्दकोश देखाउनुहोस्",
+			"dictionaryVisibilityLabels": ["अनुवाद पपअप मा देखाउनुहोस्", "अनुवाद प्यानलमा देखाउनुहोस्"]
+		},
+		ro: {
+			"ui": {
+				"auto": "Detecta",
+				"errors": {
+					"noText": "Niciun text selectat",
+					"translation": "Eroare de traducere",
+					"connection": "Eroare de conectare",
+					"rateLimit": "Limita de solicitări a fost atinsă. Schimbați motorul de traducere în setări."
+				},
+				"tooltips": {
+					"listenTranslated": "Ascultați textul tradus",
+					"listenOriginal": "Ascultați textul original"
+				},
+				"themes": {
+					"blue": "Albastru",
+					"dark": "Întuneric",
+					"light": "Luminoasă"
+				},
+				"bubble": {
+					"hideSite": "Ascunde-te pe acest site",
+					"hideGlobal": "Ascundeți la nivel global",
+					"closeTitle": "Ascunde balonul de selecție",
+					"translateTitle": "Traduceți textul selectat",
+					"hideOn": "Ascunde pe"
+				},
+				"overlay": {
+					"title": "Traducător cu ecran complet",
+					"sidePanelTitle": "Panoul de traducere",
+					"source": "Text sursă",
+					"target": "Text tradus",
+					"translate": "Traduce",
+					"open": "Ecran complet",
+					"sidePanelOpen": "Deschideți panoul de traducere",
+					"sourceLangLabel": "Limba sursă",
+					"targetLangLabel": "Limba țintă"
+				},
+				"dragHandleLabel": "Mişcare",
+				"settingsTitle": "Setări",
+				"settingsDefaultLabel": "Limba implicită de traducere:",
+				"settingsToolLabel": "Limbajul instrumentului:",
+				"navigator": "Limba browserului",
+				"settingsThemeLabel": "Temă:",
+				"settingsBubbleLabel": "Balon de selecție",
+				"settingsBlacklistLabel": "Lista neagră",
+				"settingsBlacklistAdd": "Adăuga",
+				"settingsBlacklistEmpty": "Fără site-uri blocate.",
+				"settingsShortcutLabel": "Comandă rapidă:",
+				"settingsShortcutListening": "Apăsați tastele...",
+				"settingsShortcutHelp": "Faceți clic, apoi apăsați o combinație cu Ctrl, Alt, Shift sau Cmd.",
+				"settingsShortcutInvalid": "Adăugați cel puțin Ctrl, Alt, Shift sau Cmd.",
+				"settingsShortcutSaved": "Scurtătură salvată.",
+				"settingsShortcutReset": "Resetați comanda rapidă"
+			},
+			"files": [
+				"Afișează textul recunoscut",
+				"Elimina",
+				"Fișier eliminat; textul editat a fost păstrat.",
+				"Textul sursă s-a schimbat; fisierul nu a fost introdus.",
+				"Fișierul este gol sau textul depășește 50.000 de caractere.",
+				"Alegeți o imagine mai mică de 15 MB.",
+				"Se pregătește recunoașterea imaginii...",
+				"Citirea imaginii",
+				"Nu a fost găsit niciun text în această imagine.",
+				"Recunoașterea imaginii a eșuat. Verificați-vă conexiunea sau încercați un alt site.",
+				"Importați un fișier",
+				"Închide previzualizarea",
+				"Fișierele text trebuie să fie mai mici de 1 MB.",
+				"Nu s-a putut citi acest fișier.",
+				"Tip de fișier neacceptat.",
+				"Limbi",
+				"Aspect",
+				"Comandă rapidă",
+				"Balon de selecție",
+				"Reîncercați",
+				"Panoul de traducere",
+				"Deschideți panoul de traducere",
+				"Setări",
+				"Închide",
+				"Înapoi",
+				"Schimbați limbile",
+				"Ștergeți textul sursă",
+				"Copiați sursa",
+				"Copiați traducerea",
+				"Începeți dictarea",
+				"Asculta",
+				"Acțiuni sursă",
+				"Fișiere importate",
+				"Redimensionați panoul de traducere",
+				"Opriți dictarea",
+				"Dictarea vocală nu este acceptată de acest browser"
+			],
+			"keyboard": "Folosiți microfonul de pe tastatură",
+			"error": "Dictarea a eșuat. Verificați permisiunea microfonului",
+			"privacy": {
+				"title": "Confidențialitate",
+				"global": "Blocați traducerea online și căutările din dicționar",
+				"trigger": "Dicţionar lookup",
+				"click": "Un singur clic",
+				"dblclick": "Faceți dublu clic",
+				"selection": "Selectarea textului",
+				"off": "Oprit",
+				"cache": "Durata cache",
+				"clear": "Goliți memoria cache",
+				"cleared": "Cache-ul a fost golit",
+				"engine": "Motor de traducere",
+				"blocked": "Traducerea online a fost dezactivată"
+			},
+			"grammar": [
+				"substantiv",
+				"verb",
+				"adjectiv",
+				"adverb",
+				"pronume",
+				"prepoziţie",
+				"conjuncţie",
+				"interjecţie",
+				"articol",
+				"determinant",
+				"substantiv propriu",
+				"numeral"
+			],
+			"aboutTranslations": [
+				"Despre UTST",
+				"Proiect open-source · Apache-2.0",
+				"Instrumente și dependențe",
+				"Biblioteci",
+				"Servicii"
+			],
+			"communityTranslations": ["Contribui", "Probleme și sugestii"],
+			"dictionaryExtraControls": [
+				"Extindeți întotdeauna fereastra pop-up de traducere",
+				"Extindeți pop-up",
+				"Restrângeți fereastra pop-up",
+				"Dicționar deschis",
+				"Închideți dicționarul",
+				"Traducere automată"
+			],
+			"dictionaryHighlightLabels": "Evidențiați cuvântul selectat",
+			"dictionaryLanguageLabels": ["Limba dicționarului:", "Automat"],
+			"dictionaryMessages": [
+				"Dicţionar",
+				"Se caută…",
+				"Nu a fost găsită nicio intrare pentru acest cuvânt.",
+				"Dicţionar unavailable. Încearcă din nou.",
+				"Sinonime",
+				"Antonime",
+				"Redați pronunția",
+				"Wikționar"
+			],
+			"dictionaryPanelSizes": [
+				"Restrâns",
+				"Normal",
+				"Extins"
+			],
+			"dictionarySideAlwaysLabels": "Deschideți întotdeauna dicționarul",
+			"dictionarySideLabels": "Afișați dicționarul în partea dreaptă a ferestrei pop-up",
+			"dictionaryVisibilityLabels": ["Afișați în fereastra pop-up de traducere", "Afișați în panoul de traducere"]
+		},
+		sk: {
+			"ui": {
+				"auto": "Zistiť",
+				"errors": {
+					"noText": "Nie je vybratý žiadny text",
+					"translation": "Chyba prekladu",
+					"connection": "Chyba pripojenia",
+					"rateLimit": "Dosiahli ste limit požiadaviek. V nastaveniach zmeňte prekladač."
+				},
+				"tooltips": {
+					"listenTranslated": "Vypočujte si preložený text",
+					"listenOriginal": "Vypočujte si pôvodný text"
+				},
+				"themes": {
+					"blue": "Modrá",
+					"dark": "Tmavý",
+					"light": "Svetlá"
+				},
+				"bubble": {
+					"hideSite": "Skryť na tejto stránke",
+					"hideGlobal": "Skryť globálne",
+					"closeTitle": "Skryť bublinu výberu",
+					"translateTitle": "Preložiť vybraný text",
+					"hideOn": "Skryť na"
+				},
+				"overlay": {
+					"title": "Prekladač na celú obrazovku",
+					"sidePanelTitle": "Panel prekladu",
+					"source": "Zdrojový text",
+					"target": "Preložený text",
+					"translate": "Preložiť",
+					"open": "Celá obrazovka",
+					"sidePanelOpen": "Otvoriť panel prekladu",
+					"sourceLangLabel": "Zdrojový jazyk",
+					"targetLangLabel": "Cieľový jazyk"
+				},
+				"dragHandleLabel": "Pohybujte sa",
+				"settingsTitle": "Nastavenia",
+				"settingsDefaultLabel": "Predvolený jazyk prekladu:",
+				"settingsToolLabel": "Jazyk nástroja:",
+				"navigator": "Jazyk prehliadača",
+				"settingsThemeLabel": "téma:",
+				"settingsBubbleLabel": "Bublina výberu",
+				"settingsBlacklistLabel": "Čierna listina",
+				"settingsBlacklistAdd": "Pridať",
+				"settingsBlacklistEmpty": "Žiadne blokované stránky.",
+				"settingsShortcutLabel": "skratka:",
+				"settingsShortcutListening": "Stlačte klávesy...",
+				"settingsShortcutHelp": "Kliknite a potom stlačte kombináciu s Ctrl, Alt, Shift alebo Cmd.",
+				"settingsShortcutInvalid": "Pridajte aspoň Ctrl, Alt, Shift alebo Cmd.",
+				"settingsShortcutSaved": "Skratka bola uložená.",
+				"settingsShortcutReset": "Obnoviť skratku"
+			},
+			"files": [
+				"Zobraziť rozpoznaný text",
+				"Odstrániť",
+				"Súbor bol odstránený; upravený text zostal zachovaný.",
+				"Zdrojový text sa zmenil; súbor nebol vložený.",
+				"Súbor je prázdny alebo text presahuje 50 000 znakov.",
+				"Vyberte obrázok menší ako 15 MB.",
+				"Pripravuje sa rozpoznávanie obrázkov…",
+				"Čítajúci obrázok",
+				"Na tomto obrázku sa nenašiel žiadny text.",
+				"Rozpoznanie obrázka zlyhalo. Skontrolujte pripojenie alebo skúste inú stránku.",
+				"Importovať súbor",
+				"Zavrieť ukážku",
+				"Textové súbory musia byť menšie ako 1 MB.",
+				"Tento súbor sa nepodarilo prečítať.",
+				"Nepodporovaný typ súboru.",
+				"Jazyky",
+				"Vzhľad",
+				"Skratka",
+				"Bublina výberu",
+				"Skúste to znova",
+				"Panel prekladu",
+				"Otvoriť panel prekladu",
+				"Nastavenia",
+				"Zavrieť",
+				"Späť",
+				"Vymeňte jazyky",
+				"Vymazať zdrojový text",
+				"Kopírovať zdroj",
+				"Kopírovať preklad",
+				"Začnite diktovať",
+				"Počúvaj",
+				"Akcie zdroja",
+				"Importované súbory",
+				"Zmena veľkosti panela prekladu",
+				"Zastavte diktát",
+				"Tento prehliadač nepodporuje hlasové diktovanie"
+			],
+			"keyboard": "Použite mikrofón na klávesnici",
+			"error": "Diktovanie zlyhalo. Skontrolujte povolenie mikrofónu",
+			"privacy": {
+				"title": "Ochrana osobných údajov",
+				"global": "Blokujte online preklady a vyhľadávanie v slovníkoch",
+				"trigger": "Vyhľadávanie v slovníku",
+				"click": "Jediným kliknutím",
+				"dblclick": "Dvakrát kliknite",
+				"selection": "Výber textu",
+				"off": "Vypnuté",
+				"cache": "Trvanie vyrovnávacej pamäte",
+				"clear": "Vymazať vyrovnávaciu pamäť",
+				"cleared": "Vyrovnávacia pamäť bola vymazaná",
+				"engine": "Prekladový nástroj",
+				"blocked": "Online preklad je zakázaný"
+			},
+			"grammar": [
+				"podstatné meno",
+				"sloveso",
+				"prídavné meno",
+				"príslovka",
+				"zámeno",
+				"predložka",
+				"konjunkcia",
+				"citoslovcia",
+				"článok",
+				"determinant",
+				"vlastné podstatné meno",
+				"číslovka"
+			],
+			"aboutTranslations": [
+				"O UTST",
+				"Open-source projekt · Apache-2.0",
+				"Nástroje a závislosti",
+				"Knižnice",
+				"Služby"
+			],
+			"communityTranslations": ["Prispieť", "Problémy a návrhy"],
+			"dictionaryExtraControls": [
+				"Vždy rozbaľte kontextové okno prekladu",
+				"Rozbaliť kontextové okno",
+				"Zbaliť vyskakovacie okno",
+				"Otvorte slovník",
+				"Zavrieť slovník",
+				"Strojový preklad"
+			],
+			"dictionaryHighlightLabels": "Zvýraznite vybrané slovo",
+			"dictionaryLanguageLabels": ["Jazyk slovníka:", "Automaticky"],
+			"dictionaryMessages": [
+				"Slovník",
+				"Hľadá sa…",
+				"Pre toto slovo sa nenašiel žiadny záznam.",
+				"Slovník nie je k dispozícii. Skúste to znova.",
+				"Synonymá",
+				"Antonymá",
+				"Hrať výslovnosť",
+				"Wikislovník"
+			],
+			"dictionaryPanelSizes": [
+				"Zbalené",
+				"Normálne",
+				"Rozšírené"
+			],
+			"dictionarySideAlwaysLabels": "Vždy otvorte slovník",
+			"dictionarySideLabels": "Zobraziť slovník napravo od kontextového okna",
+			"dictionaryVisibilityLabels": ["Zobraziť v kontextovom okne prekladu", "Zobraziť na paneli prekladu"]
+		},
+		sr: {
+			"ui": {
+				"auto": "Детецт",
+				"errors": {
+					"noText": "Није изабран ниједан текст",
+					"translation": "Грешка у преводу",
+					"connection": "Грешка у вези",
+					"rateLimit": "Достигнуто је ограничење захтева. Промените преводилац у подешавањима."
+				},
+				"tooltips": {
+					"listenTranslated": "Слушајте преведени текст",
+					"listenOriginal": "Слушајте оригинални текст"
+				},
+				"themes": {
+					"blue": "Плава",
+					"dark": "Дарк",
+					"light": "Светла"
+				},
+				"bubble": {
+					"hideSite": "Сакриј се на овом сајту",
+					"hideGlobal": "Сакриј глобално",
+					"closeTitle": "Сакриј облачић за избор",
+					"translateTitle": "Преведите изабрани текст",
+					"hideOn": "Сакриј на"
+				},
+				"overlay": {
+					"title": "Преводилац преко целог екрана",
+					"sidePanelTitle": "Табла за превод",
+					"source": "Изворни текст",
+					"target": "Преведени текст",
+					"translate": "Преведи",
+					"open": "Фуллсцреен",
+					"sidePanelOpen": "Отворите таблу за превод",
+					"sourceLangLabel": "Изворни језик",
+					"targetLangLabel": "Циљни језик"
+				},
+				"dragHandleLabel": "Помери се",
+				"settingsTitle": "Подешавања",
+				"settingsDefaultLabel": "Подразумевани језик превода:",
+				"settingsToolLabel": "Језик алата:",
+				"navigator": "Језик претраживача",
+				"settingsThemeLabel": "Тема:",
+				"settingsBubbleLabel": "Селецтион Буббле",
+				"settingsBlacklistLabel": "Црна листа",
+				"settingsBlacklistAdd": "Додај",
+				"settingsBlacklistEmpty": "Нема блокираних сајтова.",
+				"settingsShortcutLabel": "Пречица:",
+				"settingsShortcutListening": "Притисните тастере...",
+				"settingsShortcutHelp": "Кликните, а затим притисните комбинацију са Цтрл, Алт, Схифт или Цмд.",
+				"settingsShortcutInvalid": "Додајте најмање Цтрл, Алт, Схифт или Цмд.",
+				"settingsShortcutSaved": "Пречица је сачувана.",
+				"settingsShortcutReset": "Ресетујте пречицу"
+			},
+			"files": [
+				"Прикажи препознати текст",
+				"Уклони",
+				"Фајл уклоњен; сачуван је уређен текст.",
+				"Изворни текст је промењен; датотека није уметнута.",
+				"Датотека је празна или текст прелази 50.000 знакова.",
+				"Изаберите слику мању од 15 МБ.",
+				"Припрема препознавања слике…",
+				"Читање слике",
+				"На овој слици није пронађен текст.",
+				"Препознавање слике није успело. Проверите своју везу или покушајте са другом веб локацијом.",
+				"Увезите датотеку",
+				"Затвори преглед",
+				"Текстуалне датотеке морају бити мање од 1 МБ.",
+				"Није могуће прочитати ову датотеку.",
+				"Неподржани тип датотеке.",
+				"Језици",
+				"Изглед",
+				"Пречица",
+				"Селецтион Буббле",
+				"Покушајте поново",
+				"Табла за превод",
+				"Отворите таблу за превод",
+				"Подешавања",
+				"Затвори",
+				"Назад",
+				"Замени језике",
+				"Обришите изворни текст",
+				"Копирај извор",
+				"Копирај превод",
+				"Започните диктат",
+				"Слушај",
+				"Изворне акције",
+				"Увезене датотеке",
+				"Промените величину панела за превод",
+				"Зауставите диктат",
+				"Овај прегледач не подржава диктирање гласом"
+			],
+			"keyboard": "Користите микрофон на тастатури",
+			"error": "Диктат није успео. Проверите дозволу за микрофон",
+			"privacy": {
+				"title": "Приватност",
+				"global": "Блокирајте онлајн превођење и тражење речника",
+				"trigger": "Прегледање речника",
+				"click": "Један клик",
+				"dblclick": "Двапут кликните",
+				"selection": "Избор текста",
+				"off": "Офф",
+				"cache": "Трајање кеша",
+				"clear": "Обриши кеш меморију",
+				"cleared": "Кеш је обрисан",
+				"engine": "Транслатион енгине",
+				"blocked": "Превод на мрежи је онемогућен"
+			},
+			"grammar": [
+				"именица",
+				"глагол",
+				"придев",
+				"прилог",
+				"заменица",
+				"предлог",
+				"коњункција",
+				"домет",
+				"чланак",
+				"детерминатор",
+				"властита именица",
+				"број"
+			],
+			"aboutTranslations": [
+				"О пројекту UTST",
+				"Пројекат отвореног кода · Апацхе-2.0",
+				"Алати и зависности",
+				"Библиотеке",
+				"Услуге"
+			],
+			"communityTranslations": ["Допринесите", "Питања и предлози"],
+			"dictionaryExtraControls": [
+				"Увек прошири искачући прозор за превод",
+				"Прошири искачући прозор",
+				"Скупи искачући прозор",
+				"Отворите речник",
+				"Затвори речник",
+				"Машинско превођење"
+			],
+			"dictionaryHighlightLabels": "Означите изабрану реч",
+			"dictionaryLanguageLabels": ["Језик речника:", "Аутоматски"],
+			"dictionaryMessages": [
+				"Речник",
+				"Тражи се…",
+				"Није пронађен унос за ову реч.",
+				"Речник није доступан. Покушајте поново.",
+				"Синоними",
+				"Антоними",
+				"Пусти изговор",
+				"Викиречник"
+			],
+			"dictionaryPanelSizes": [
+				"Скупљено",
+				"Нормално",
+				"Проширено"
+			],
+			"dictionarySideAlwaysLabels": "Увек отворите речник",
+			"dictionarySideLabels": "Прикажи речник десно од искачућег прозора",
+			"dictionaryVisibilityLabels": ["Прикажи у искачућем прозору за превод", "Прикажи у табли за превод"]
+		},
+		sv: {
+			"ui": {
+				"auto": "Identifiera språk",
+				"errors": {
+					"noText": "Ingen text har valts",
+					"translation": "Översättningsfel",
+					"connection": "Anslutningsfel",
+					"rateLimit": "Gränsen för förfrågningar har nåtts. Byt översättningstjänst i inställningarna."
+				},
+				"tooltips": {
+					"listenTranslated": "Lyssna på översatt text",
+					"listenOriginal": "Lyssna på originaltexten"
+				},
+				"themes": {
+					"blue": "Blå",
+					"dark": "Mörk",
+					"light": "Ljus"
+				},
+				"bubble": {
+					"hideSite": "Dölj på den här webbplatsen",
+					"hideGlobal": "Dölj överallt",
+					"closeTitle": "Dölj urvalsbubblan",
+					"translateTitle": "Översätt vald text",
+					"hideOn": "Dölj på"
+				},
+				"overlay": {
+					"title": "Helskärmsöversättare",
+					"sidePanelTitle": "Översättningspanel",
+					"source": "Källtext",
+					"target": "Översatt text",
+					"translate": "Översätt",
+					"open": "Helskärm",
+					"sidePanelOpen": "Öppna översättningspanelen",
+					"sourceLangLabel": "Källspråk",
+					"targetLangLabel": "Målspråk"
+				},
+				"dragHandleLabel": "Flytta",
+				"settingsTitle": "Inställningar",
+				"settingsDefaultLabel": "Standardöversättningsspråk:",
+				"settingsToolLabel": "Verktygsspråk:",
+				"navigator": "Webbläsarens språk",
+				"settingsThemeLabel": "Tema:",
+				"settingsBubbleLabel": "Urvalsbubbla",
+				"settingsBlacklistLabel": "Svartlista",
+				"settingsBlacklistAdd": "Lägg till",
+				"settingsBlacklistEmpty": "Inga blockerade webbplatser.",
+				"settingsShortcutLabel": "Genväg:",
+				"settingsShortcutListening": "Tryck på tangenterna...",
+				"settingsShortcutHelp": "Klicka och tryck sedan på en kombination med Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutInvalid": "Lägg till åtminstone Ctrl, Alt, Shift eller Cmd.",
+				"settingsShortcutSaved": "Genvägen sparad.",
+				"settingsShortcutReset": "Återställ genväg"
+			},
+			"files": [
+				"Visa igenkänd text",
+				"Ta bort",
+				"Filen togs bort; redigerad text behölls.",
+				"Källtexten ändrades; filen infogades inte.",
+				"Filen är tom eller så överstiger texten 50 000 tecken.",
+				"Välj en bild som är mindre än 15 MB.",
+				"Förbereder bildigenkänning...",
+				"Läsbild",
+				"Ingen text hittades i denna bild.",
+				"Bildigenkänning misslyckades. Kontrollera din anslutning eller försök med en annan webbplats.",
+				"Importera en fil",
+				"Stäng förhandsvisning",
+				"Textfiler måste vara mindre än 1 MB.",
+				"Det gick inte att läsa den här filen.",
+				"Filtyp som inte stöds.",
+				"Språk",
+				"Utseende",
+				"Genväg",
+				"Urvalsbubbla",
+				"Försöka igen",
+				"Översättningspanel",
+				"Öppna översättningspanelen",
+				"Inställningar",
+				"Stäng",
+				"Tillbaka",
+				"Byt språk",
+				"Tydlig källtext",
+				"Kopiera källa",
+				"Kopiera översättning",
+				"Börja diktering",
+				"Lyssna",
+				"Källåtgärder",
+				"Importerade filer",
+				"Ändra storlek på översättningspanelen",
+				"Sluta diktera",
+				"Röstdiktering stöds inte av den här webbläsaren"
+			],
+			"keyboard": "Använd mikrofonen på tangentbordet",
+			"error": "Diktering misslyckades. Kontrollera mikrofonbehörighet",
+			"privacy": {
+				"title": "Privatliv",
+				"global": "Blockera onlineöversättningar och uppslag i ordbok",
+				"trigger": "Uppslag i ordbok",
+				"click": "Ett enda klick",
+				"dblclick": "Dubbelklicka",
+				"selection": "Textval",
+				"off": "Av",
+				"cache": "Cachevaraktighet",
+				"clear": "Rensa cache",
+				"cleared": "Cache rensad",
+				"engine": "Översättningsmotor",
+				"blocked": "Onlineöversättning inaktiverad"
+			},
+			"grammar": [
+				"substantiv",
+				"verb",
+				"adjektiv",
+				"adverb",
+				"pronomen",
+				"preposition",
+				"samband",
+				"interjektion",
+				"artikel",
+				"bestämmare",
+				"egennamn",
+				"siffra"
+			],
+			"aboutTranslations": [
+				"Om UTST",
+				"Projekt med öppen källkod · Apache-2.0",
+				"Verktyg och beroenden",
+				"Bibliotek",
+				"Tjänster"
+			],
+			"communityTranslations": ["Medverka", "Frågor och förslag"],
+			"dictionaryExtraControls": [
+				"Utöka alltid översättningspopupen",
+				"Expandera popup",
+				"Komprimera popup",
+				"Öppna ordboken",
+				"Stäng ordboken",
+				"Maskinöversättning"
+			],
+			"dictionaryHighlightLabels": "Markera det valda ordet",
+			"dictionaryLanguageLabels": ["Ordboksspråk:", "Automatisk"],
+			"dictionaryMessages": [
+				"Ordbok",
+				"Söker…",
+				"Ingen post hittades för detta ord.",
+				"Ordboken är inte tillgänglig. Försök igen.",
+				"Synonymer",
+				"Antonymer",
+				"Spela uttal",
+				"Wiktionary"
+			],
+			"dictionaryPanelSizes": [
+				"Hopfälld",
+				"Normal",
+				"Utökad"
+			],
+			"dictionarySideAlwaysLabels": "Öppna alltid ordboken",
+			"dictionarySideLabels": "Visa ordboken till höger om popup-fönstret",
+			"dictionaryVisibilityLabels": ["Visa i översättningsrutan", "Visa i översättningspanelen"]
+		},
+		th: {
+			"ui": {
+				"auto": "ตรวจจับ",
+				"errors": {
+					"noText": "ไม่ได้เลือกข้อความ",
+					"translation": "ข้อผิดพลาดในการแปล",
+					"connection": "ข้อผิดพลาดในการเชื่อมต่อ",
+					"rateLimit": "ถึงขีดจำกัดคำขอแล้ว โปรดเปลี่ยนบริการแปลภาษาในการตั้งค่า"
+				},
+				"tooltips": {
+					"listenTranslated": "ฟังข้อความที่แปล",
+					"listenOriginal": "ฟังข้อความต้นฉบับ"
+				},
+				"themes": {
+					"blue": "สีฟ้า",
+					"dark": "มืด",
+					"light": "สว่าง"
+				},
+				"bubble": {
+					"hideSite": "ซ่อนอยู่ในไซต์นี้",
+					"hideGlobal": "ซ่อนทั่วโลก",
+					"closeTitle": "ซ่อนลูกโป่งการเลือก",
+					"translateTitle": "แปลข้อความที่เลือก",
+					"hideOn": "ซ่อนใน"
+				},
+				"overlay": {
+					"title": "นักแปลแบบเต็มหน้าจอ",
+					"sidePanelTitle": "แผงการแปล",
+					"source": "ข้อความต้นฉบับ",
+					"target": "ข้อความที่แปล",
+					"translate": "แปล",
+					"open": "เต็มจอ",
+					"sidePanelOpen": "เปิดแผงการแปล",
+					"sourceLangLabel": "ภาษาต้นฉบับ",
+					"targetLangLabel": "ภาษาเป้าหมาย"
+				},
+				"dragHandleLabel": "เคลื่อนไหว",
+				"settingsTitle": "การตั้งค่า",
+				"settingsDefaultLabel": "ภาษาการแปลเริ่มต้น:",
+				"settingsToolLabel": "ภาษาเครื่องมือ:",
+				"navigator": "ภาษาของเบราว์เซอร์",
+				"settingsThemeLabel": "ธีม:",
+				"settingsBubbleLabel": "ฟองเลือก",
+				"settingsBlacklistLabel": "บัญชีดำ",
+				"settingsBlacklistAdd": "เพิ่ม",
+				"settingsBlacklistEmpty": "ไม่มีไซต์ที่ถูกบล็อก",
+				"settingsShortcutLabel": "ทางลัด:",
+				"settingsShortcutListening": "กดปุ่ม...",
+				"settingsShortcutHelp": "คลิก จากนั้นกดร่วมกับ Ctrl, Alt, Shift หรือ Cmd",
+				"settingsShortcutInvalid": "เพิ่มอย่างน้อย Ctrl, Alt, Shift หรือ Cmd",
+				"settingsShortcutSaved": "บันทึกทางลัดแล้ว",
+				"settingsShortcutReset": "รีเซ็ตทางลัด"
+			},
+			"files": [
+				"แสดงข้อความที่ได้รับการยอมรับ",
+				"ลบ",
+				"ลบไฟล์แล้ว; ข้อความที่แก้ไขถูกเก็บไว้",
+				"ข้อความต้นฉบับเปลี่ยนไป ไม่ได้แทรกไฟล์",
+				"ไฟล์ว่างเปล่าหรือข้อความยาวเกิน 50,000 ตัวอักษร",
+				"เลือกรูปภาพที่มีขนาดเล็กกว่า 15 MB",
+				"กำลังเตรียมการจดจำรูปภาพ...",
+				"กำลังอ่านภาพ",
+				"ไม่พบข้อความในภาพนี้",
+				"การจดจำรูปภาพล้มเหลว ตรวจสอบการเชื่อมต่อของคุณหรือลองไซต์อื่น",
+				"นำเข้าไฟล์",
+				"ปิดการแสดงตัวอย่าง",
+				"ไฟล์ข้อความต้องมีขนาดเล็กกว่า 1 MB",
+				"ไม่สามารถอ่านไฟล์นี้ได้",
+				"ประเภทไฟล์ที่ไม่รองรับ",
+				"ภาษา",
+				"รูปร่าง",
+				"ทางลัด",
+				"ฟองเลือก",
+				"ลองอีกครั้ง",
+				"แผงการแปล",
+				"เปิดแผงการแปล",
+				"การตั้งค่า",
+				"ปิด",
+				"กลับ",
+				"สลับภาษา",
+				"ล้างข้อความต้นฉบับ",
+				"คัดลอกแหล่งที่มา",
+				"คัดลอกคำแปล",
+				"เริ่มเขียนตามคำบอก",
+				"ฟัง",
+				"การกระทำแหล่งที่มา",
+				"ไฟล์ที่นำเข้า",
+				"ปรับขนาดแผงการแปล",
+				"หยุดการเขียนตามคำบอก",
+				"เบราว์เซอร์นี้ไม่รองรับการเขียนตามคำบอกด้วยเสียง"
+			],
+			"keyboard": "ใช้ไมโครโฟนบนคีย์บอร์ดของคุณ",
+			"error": "การเขียนตามคำบอกล้มเหลว ตรวจสอบการอนุญาตไมโครโฟน",
+			"privacy": {
+				"title": "ความเป็นส่วนตัว",
+				"global": "บล็อกการแปลออนไลน์และการค้นหาพจนานุกรม",
+				"trigger": "ค้นหาพจนานุกรม",
+				"click": "คลิกเพียงครั้งเดียว",
+				"dblclick": "ดับเบิลคลิก",
+				"selection": "การเลือกข้อความ",
+				"off": "ปิด",
+				"cache": "ระยะเวลาแคช",
+				"clear": "ล้างแคช",
+				"cleared": "ล้างแคชแล้ว",
+				"engine": "เครื่องมือการแปล",
+				"blocked": "การแปลออนไลน์ถูกปิดใช้งาน"
+			},
+			"grammar": [
+				"คำนาม",
+				"กริยา",
+				"คุณศัพท์",
+				"คำวิเศษณ์",
+				"สรรพนาม",
+				"บุพบท",
+				"ร่วม",
+				"คำอุทาน",
+				"บทความ",
+				"กำหนด",
+				"คำนามที่เหมาะสม",
+				"ตัวเลข"
+			],
+			"aboutTranslations": [
+				"เกี่ยวกับ UTST",
+				"โครงการโอเพ่นซอร์ส · Apache-2.0",
+				"เครื่องมือและการพึ่งพา",
+				"ห้องสมุด",
+				"บริการ"
+			],
+			"communityTranslations": ["มีส่วนช่วย", "ประเด็นและข้อเสนอแนะ"],
+			"dictionaryExtraControls": [
+				"ขยายป๊อปอัปการแปลเสมอ",
+				"ขยายป๊อปอัป",
+				"ยุบป๊อปอัป",
+				"เปิดพจนานุกรม",
+				"ปิดพจนานุกรม",
+				"การแปลด้วยเครื่อง"
+			],
+			"dictionaryHighlightLabels": "ไฮไลท์คำที่เลือก",
+			"dictionaryLanguageLabels": ["ภาษาพจนานุกรม:", "อัตโนมัติ"],
+			"dictionaryMessages": [
+				"พจนานุกรม",
+				"กำลังค้นหา...",
+				"ไม่พบรายการสำหรับคำนี้",
+				"พจนานุกรมไม่พร้อมใช้งาน ลองอีกครั้ง",
+				"คำพ้องความหมาย",
+				"คำตรงข้าม",
+				"เล่นการออกเสียง",
+				"วิกิพจนานุกรม"
+			],
+			"dictionaryPanelSizes": [
+				"ย่อแล้ว",
+				"ปกติ",
+				"ขยายแล้ว"
+			],
+			"dictionarySideAlwaysLabels": "เปิดพจนานุกรมเสมอ",
+			"dictionarySideLabels": "แสดงพจนานุกรมทางด้านขวาของป๊อปอัป",
+			"dictionaryVisibilityLabels": ["แสดงในป๊อปอัปการแปล", "แสดงในแผงการแปล"]
+		},
+		ug: {
+			"ui": {
+				"auto": "بايقاش",
+				"errors": {
+					"noText": "ھېچقانداق تېكىست تاللانمىدى",
+					"translation": "تەرجىمە خاتالىقى",
+					"connection": "ئۇلىنىش خاتالىقى",
+					"rateLimit": "تەلەپ سانى چەككە يەتتى. تەڭشەكلەردىن تەرجىمە مۇلازىمىتىنى ئۆزگەرتىڭ."
+				},
+				"tooltips": {
+					"listenTranslated": "تەرجىمە قىلىنغان تېكىستنى ئاڭلاڭ",
+					"listenOriginal": "ئەسلى تېكىستنى ئاڭلاڭ"
+				},
+				"themes": {
+					"blue": "كۆك",
+					"dark": "قاراڭغۇ",
+					"light": "يورۇق"
+				},
+				"bubble": {
+					"hideSite": "بۇ تور بېكەتكە يوشۇرۇڭ",
+					"hideGlobal": "دۇنيا مىقياسىدا يوشۇرۇڭ",
+					"closeTitle": "تاللاش كۆپۈكىنى يوشۇرۇش",
+					"translateTitle": "تاللانغان تېكىستنى تەرجىمە قىلىڭ",
+					"hideOn": "يوشۇرۇش"
+				},
+				"overlay": {
+					"title": "تولۇق ئېكران تەرجىمانى",
+					"sidePanelTitle": "تەرجىمە تاختىسى",
+					"source": "مەنبە تېكىست",
+					"target": "تەرجىمە قىلىنغان تېكىست",
+					"translate": "تەرجىمە",
+					"open": "تولۇق ئېكران",
+					"sidePanelOpen": "تەرجىمە تاختىسىنى ئېچىڭ",
+					"sourceLangLabel": "مەنبە تىلى",
+					"targetLangLabel": "نىشانلىق تىل"
+				},
+				"dragHandleLabel": "يۆتكەڭ",
+				"settingsTitle": "تەڭشەك",
+				"settingsDefaultLabel": "كۆڭۈلدىكى تەرجىمە تىلى:",
+				"settingsToolLabel": "قورال تىلى:",
+				"navigator": "توركۆرگۈ تىلى",
+				"settingsThemeLabel": "تېما:",
+				"settingsBubbleLabel": "تاللاش كۆپۈكى",
+				"settingsBlacklistLabel": "قارا تىزىملىك",
+				"settingsBlacklistAdd": "قوش",
+				"settingsBlacklistEmpty": "چەكلەنگەن تور بېكەتلەر يوق.",
+				"settingsShortcutLabel": "تېزلەتمە:",
+				"settingsShortcutListening": "كۇنۇپكىلارنى بېسىڭ ...",
+				"settingsShortcutHelp": "چېكىڭ ، ئاندىن Ctrl ، Alt ، Shift ياكى Cmd بىلەن بىرلەشتۈرۈشنى بېسىڭ.",
+				"settingsShortcutInvalid": "كەم دېگەندە Ctrl ، Alt ، Shift ياكى Cmd نى قوشۇڭ.",
+				"settingsShortcutSaved": "تېزلەتمە ساقلاندى.",
+				"settingsShortcutReset": "تېزلەتمە"
+			},
+			"files": [
+				"ئېتىراپ قىلىنغان تېكىستنى كۆرسىتىش",
+				"ئۆچۈرۈڭ",
+				"ھۆججەت ئۆچۈرۈلدى; تەھرىرلەنگەن تېكىست ساقلاندى.",
+				"ئەسلى تېكىست ئۆزگەردى; ھۆججەت قىستۇرۇلمىدى.",
+				"ھۆججەت قۇرۇق ياكى تېكىست 50 مىڭ ھەرپتىن ئېشىپ كەتتى.",
+				"15 MB دىن كىچىك رەسىمنى تاللاڭ.",
+				"رەسىم تونۇشنى تەييارلاش…",
+				"رەسىم ئوقۇش",
+				"بۇ رەسىمدە تېكست تېپىلمىدى.",
+				"رەسىم تونۇش مەغلۇب بولدى. ئۇلىنىشىڭىزنى تەكشۈرۈڭ ياكى باشقا بېكەتنى سىناپ بېقىڭ.",
+				"ھۆججەت ئەكىرىڭ",
+				"ئالدىن كۆرۈشنى تاقاڭ",
+				"تېكىست ھۆججەتلىرى چوقۇم 1 MB دىن كىچىك بولۇشى كېرەك.",
+				"بۇ ھۆججەتنى ئوقۇيالمىدى.",
+				"قوللىمايدىغان ھۆججەت تىپى.",
+				"تىللار",
+				"كۆرۈنۈش",
+				"تېزلەتمە",
+				"تاللاش كۆپۈكى",
+				"قايتا سىناڭ",
+				"تەرجىمە تاختىسى",
+				"تەرجىمە تاختىسىنى ئېچىڭ",
+				"تەڭشەك",
+				"تاقاش",
+				"قايتىش",
+				"تىل ئالماشتۇرۇش",
+				"مەنبە تېكىستىنى تازىلاش",
+				"مەنبەنى كۆچۈرۈڭ",
+				"تەرجىمىنى كۆچۈرۈڭ",
+				"بۇيرۇقنى باشلاڭ",
+				"ئاڭلاڭ",
+				"مەنبە ھەرىكەت",
+				"ئىمپورت قىلىنغان ھۆججەتلەر",
+				"تەرجىمە تاختىسىنىڭ چوڭ-كىچىكلىكى",
+				"بۇيرۇقنى توختىتىڭ",
+				"ئاۋازلىق بۇيرۇقنى بۇ توركۆرگۈ قوللىمايدۇ"
+			],
+			"keyboard": "كۇنۇپكا تاختىڭىزدىكى مىكروفوننى ئىشلىتىڭ",
+			"error": "دىكتاتۇرا مەغلۇب بولدى. مىكروفون ئىجازەتنامىسىنى تەكشۈرۈڭ",
+			"privacy": {
+				"title": "مەخپىيەتلىك",
+				"global": "توردىكى تەرجىمە ۋە لۇغەت ئىزدەشنى چەكلەڭ",
+				"trigger": "لۇغەت ئىزدەش",
+				"click": "يەككە چېكىڭ",
+				"dblclick": "قوش چېكىڭ",
+				"selection": "تېكىست تاللاش",
+				"off": "Off",
+				"cache": "كەش مۇددىتى",
+				"clear": "غەملەكنى تازىلاڭ",
+				"cleared": "غەملەك تازىلاندى",
+				"engine": "تەرجىمە ماتورى",
+				"blocked": "توردا تەرجىمە قىلىش چەكلەنگەن"
+			},
+			"grammar": [
+				"ئىسىم",
+				"پېئىل",
+				"سۈپەت",
+				"adverb",
+				"ئالماش",
+				"preposition",
+				"تۇتاشتۇرۇش",
+				"ئارىلىشىش",
+				"ماقالە",
+				"determiner",
+				"مۇۋاپىق ئىسىم",
+				"رەقەم"
+			],
+			"aboutTranslations": [
+				"UTST ھەققىدە",
+				"ئوچۇق كود تۈرى · Apache-2.0",
+				"قورال ۋە تايىنىشچانلىقى",
+				"كۈتۈپخانىلار",
+				"مۇلازىمەتلەر"
+			],
+			"communityTranslations": ["تۆھپە قوشۇڭ", "مەسىلىلەر ۋە تەكلىپلەر"],
+			"dictionaryExtraControls": [
+				"تەرجىمە كۆزنىكىنى ھەمىشە كېڭەيتىڭ",
+				"قاڭقىش كۆزنىكىنى كېڭەيتىڭ",
+				"سەكرىمە كۆزنەك",
+				"لۇغەتنى ئېچىڭ",
+				"لۇغەتنى تاقاش",
+				"ماشىنا تەرجىمىسى"
+			],
+			"dictionaryHighlightLabels": "تاللانغان سۆزنى گەۋدىلەندۈرۈڭ",
+			"dictionaryLanguageLabels": ["لۇغەت تىلى:", "ئاپتوماتىك"],
+			"dictionaryMessages": [
+				"لۇغەت",
+				"ئىزدەش…",
+				"بۇ سۆزگە ھېچقانداق مەزمۇن تېپىلمىدى.",
+				"لۇغەتنى ئىشلەتكىلى بولمايدۇ. قايتا سىناڭ.",
+				"مەنىداش سۆزلەر",
+				"Antonyms",
+				"تەلەپپۇزنى ئويناڭ",
+				"Wiktionary"
+			],
+			"dictionaryPanelSizes": [
+				"يىغىلغان",
+				"نورمال",
+				"كېڭەيتىلدى"
+			],
+			"dictionarySideAlwaysLabels": "لۇغەتنى ھەمىشە ئېچىڭ",
+			"dictionarySideLabels": "قاڭقىش كۆزنىكىنىڭ ئوڭ تەرىپىگە لۇغەت كۆرسەت",
+			"dictionaryVisibilityLabels": ["تەرجىمە كۆزنىكىدە كۆرسىتىڭ", "تەرجىمە تاختىسىدا كۆرسىتىڭ"]
+		},
+		"zh-TW": {
+			"ui": {
+				"auto": "偵測語言",
+				"errors": {
+					"noText": "未選擇任何文字",
+					"translation": "翻譯錯誤",
+					"connection": "連線錯誤",
+					"rateLimit": "已達請求次數上限。請在設定中切換翻譯引擎。"
+				},
+				"tooltips": {
+					"listenTranslated": "朗讀譯文",
+					"listenOriginal": "朗讀原文"
+				},
+				"themes": {
+					"blue": "藍色的",
+					"dark": "深色",
+					"light": "淺色"
+				},
+				"bubble": {
+					"hideSite": "隱藏在本網站上",
+					"hideGlobal": "全域隱藏",
+					"closeTitle": "隱藏選擇氣泡",
+					"translateTitle": "翻譯選定的文本",
+					"hideOn": "在此網站隱藏"
+				},
+				"overlay": {
+					"title": "全螢幕翻譯器",
+					"sidePanelTitle": "翻譯面板",
+					"source": "原始文字",
+					"target": "翻譯文字",
+					"translate": "翻譯",
+					"open": "全螢幕",
+					"sidePanelOpen": "打開翻譯面板",
+					"sourceLangLabel": "原始語言",
+					"targetLangLabel": "目標語言"
+				},
+				"dragHandleLabel": "移動",
+				"settingsTitle": "設定",
+				"settingsDefaultLabel": "預設翻譯語言：",
+				"settingsToolLabel": "工具語言：",
+				"navigator": "瀏覽器語言",
+				"settingsThemeLabel": "主題：",
+				"settingsBubbleLabel": "選擇氣泡",
+				"settingsBlacklistLabel": "黑名單",
+				"settingsBlacklistAdd": "添加",
+				"settingsBlacklistEmpty": "沒有被封鎖的網站。",
+				"settingsShortcutLabel": "捷徑：",
+				"settingsShortcutListening": "按鍵...",
+				"settingsShortcutHelp": "按一下，然後按 Ctrl、Alt、Shift 或 Cmd 組合鍵。",
+				"settingsShortcutInvalid": "至少添加 Ctrl、Alt、Shift 或 Cmd。",
+				"settingsShortcutSaved": "快捷方式已儲存。",
+				"settingsShortcutReset": "重置快捷方式"
+			},
+			"files": [
+				"顯示識別的文字",
+				"消除",
+				"文件已刪除；編輯後的文字被保留。",
+				"來源文字已更改；文件未插入。",
+				"文件為空或文字超過 50,000 個字元。",
+				"選擇小於 15 MB 的影像。",
+				"準備影像辨識...",
+				"讀圖",
+				"在此圖像中未找到任何文字。",
+				"影像辨識失敗。檢查您的連線或嘗試其他網站。",
+				"導入文件",
+				"關閉預覽",
+				"文字檔案必須小於 1 MB。",
+				"無法讀取該檔案。",
+				"不支援的文件類型。",
+				"語言",
+				"外貌",
+				"捷徑",
+				"選擇氣泡",
+				"重試",
+				"翻譯面板",
+				"打開翻譯面板",
+				"設定",
+				"關閉",
+				"返回",
+				"交換語言",
+				"清除來源文字",
+				"複製來源",
+				"複製翻譯",
+				"開始聽寫",
+				"聽",
+				"來源行動",
+				"導入的文件",
+				"調整翻譯面板的大小",
+				"停止聽寫",
+				"該瀏覽器不支援語音聽寫"
+			],
+			"keyboard": "使用鍵盤上的麥克風",
+			"error": "聽寫失敗。檢查麥克風權限",
+			"privacy": {
+				"title": "隱私",
+				"global": "阻止線上翻譯和字典查找",
+				"trigger": "字典查找",
+				"click": "點選",
+				"dblclick": "按兩下",
+				"selection": "文字選擇",
+				"off": "離開",
+				"cache": "快取持續時間",
+				"clear": "清除快取",
+				"cleared": "快取已清除",
+				"engine": "翻譯引擎",
+				"blocked": "線上翻譯已停用"
+			},
+			"grammar": [
+				"名詞",
+				"動詞",
+				"形容詞",
+				"副詞",
+				"代名詞",
+				"介詞",
+				"連接詞",
+				"欹",
+				"文章",
+				"限定詞",
+				"專有名詞",
+				"數位"
+			],
+			"aboutTranslations": [
+				"關於UTST",
+				"開源專案·Apache-2.0",
+				"工具和依賴項",
+				"圖書館",
+				"服務"
+			],
+			"communityTranslations": ["貢獻", "問題與建議"],
+			"dictionaryExtraControls": [
+				"始終展開翻譯彈出窗口",
+				"展開彈出視窗",
+				"折疊彈出窗口",
+				"打開字典",
+				"關閉字典",
+				"機器翻譯"
+			],
+			"dictionaryHighlightLabels": "突出顯示所選單字",
+			"dictionaryLanguageLabels": ["字典語言：", "自動的"],
+			"dictionaryMessages": [
+				"字典",
+				"正在尋找...",
+				"找不到該字的條目。",
+				"字典不可用。再試一次。",
+				"同義詞",
+				"反義詞",
+				"播放發音",
+				"維基詞典"
+			],
+			"dictionaryPanelSizes": [
+				"已收合",
+				"一般",
+				"已展開"
+			],
+			"dictionarySideAlwaysLabels": "總是打開字典",
+			"dictionarySideLabels": "在彈出視窗右側顯示字典",
+			"dictionaryVisibilityLabels": ["在翻譯彈出視窗中顯示", "在翻譯面板中顯示"]
+		}
+	};
+	var regional = {
+		"fr-CA": "fr",
+		"es-419": "es",
+		"pt-BR": "pt"
+	};
+	function extendLabels(table, key) {
+		for (const [code, data] of Object.entries(additional)) table[code] = data[key];
+	}
+	function localeKey(code = "en") {
+		return code.toLowerCase() === "zh-tw" ? "zh-TW" : code.toLowerCase().split("-")[0];
+	}
 	var keys = [
 		"Show recognized text",
 		"Remove",
@@ -2208,7 +6006,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		"Stop dictation",
 		"Voice dictation is not supported by this browser"
 	];
-	var translations = {
+	var translations$1 = {
 		"en": [
 			"Show recognized text",
 			"Remove",
@@ -2932,6 +6730,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			"הכתבה קולית אינה נתמכת על ידי דפדפן זה"
 		]
 	};
+	var fileLocales = translations$1;
 	var keyboardDictationMessages = {
 		en: "Use the microphone on your keyboard",
 		fr: "Utiliser le micro du clavier",
@@ -2976,7 +6775,15 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	};
 	function fileMessage(language, message) {
 		const index = keys.indexOf(message);
-		return index < 0 ? message : (translations[language] || translations.en)[index];
+		return index < 0 ? message : (translations$1[language] || translations$1.en)[index];
+	}
+	extendLabels(fileLocales, "files");
+	extendLabels(keyboardDictationMessages, "keyboard");
+	extendLabels(dictationErrorMessages, "error");
+	for (const [code, base] of Object.entries(regional)) {
+		fileLocales[code] = fileLocales[base];
+		keyboardDictationMessages[code] = keyboardDictationMessages[base];
+		dictationErrorMessages[code] = dictationErrorMessages[base];
 	}
 	function createSelectionController({ windowRef, documentRef, selectionBubble, selectionBubbleClose, selectionBubbleAction, bubbleCloseMenu, bubbleHideSiteButton, bubbleHideGlobalButton, translationBox, fullscreenOverlay, selectionBubbleEnabledCheckbox, bubbleBlacklistInput, bubbleBlacklistAddButton, bubbleBlacklistList, margin, eventPathContains, loadSelectionBubbleEnabled, loadBubbleBlacklist, saveSelectionBubbleEnabled, saveBubbleBlacklist, getLanguageState, onTranslateSelection, setTimer, clearTimer }) {
 		let selectionBubbleUpdateTimer = null;
@@ -3088,6 +6895,17 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const active = getDeepActiveElement();
 			if (isToolElement(active)) return null;
 			return getInputSelectionContext(active) || getDocumentSelectionContext(active);
+		}
+		function clearPageSelection(text) {
+			const active = getDeepActiveElement();
+			if (isSelectableTextInput(active) && !isToolElement(active)) {
+				const { selectionStart, selectionEnd } = active;
+				if (active.value.slice(selectionStart, selectionEnd).trim() === text) active.setSelectionRange(selectionEnd, selectionEnd);
+				return;
+			}
+			const selection = active?.getRootNode()?.getSelection?.() || windowRef.getSelection();
+			if (!selection?.rangeCount || isToolElement(selection.anchorNode)) return;
+			if (selection.toString().trim() === text) selection.removeAllRanges();
 		}
 		function hideBubbleCloseMenu() {
 			if (!bubbleCloseMenu) return;
@@ -3379,6 +7197,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			bindSelectionEvents,
 			disableSelectionBubbleForCurrentSite,
 			getSelectionContext,
+			clearPageSelection,
 			hideBubbleCloseMenu,
 			hideSelectionBubble,
 			isFullscreenOpen,
@@ -4951,38 +8770,62 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const name = displayNames.of(code);
 			if (name) names.add(name);
 		} catch {}
-		const aliases = [...names];
+		const aliases = [...new Set(Array.from(names, normalizeLanguageSearch))];
 		languageAliasCache.set(code, aliases);
 		return aliases;
 	}
-	function filterLanguageOptions(options, search) {
-		const query = String(search || "").trim();
-		if (!query) return options;
-		const normalizedQuery = normalizeLanguageSearch(query);
-		if (normalizedQuery.length <= 3) {
-			const matchingCode = options.filter((option) => normalizeLanguageSearch(option.code) === normalizedQuery);
-			if (matchingCode.length) return matchingCode;
+	var indexReady = false;
+	var indexing;
+	function warmLanguageAliases(view) {
+		if (indexing) return indexing;
+		const codes = Object.keys(googleTranslateLanguages);
+		const schedule = (callback) => view.requestIdleCallback ? view.requestIdleCallback(callback, { timeout: 100 }) : view.setTimeout(callback, 10);
+		indexing = new Promise((resolve) => {
+			function batch() {
+				for (let i = 0; i < 6 && codes.length; i++) getLanguageAliases(codes.pop());
+				if (codes.length) schedule(batch);
+				else {
+					indexReady = true;
+					resolve();
+				}
+			}
+			schedule(batch);
+		});
+		return indexing;
+	}
+	function fuzzyLanguageMatches(options, query) {
+		const pairs = new Set();
+		for (let i = 1; i < query.length; i++) pairs.add(query.slice(i - 1, i + 1));
+		function sharesPair(name) {
+			for (let i = 1; i < name.length; i++) if (pairs.has(name.slice(i - 1, i + 1))) return true;
+			return false;
 		}
-		const direct = [], aliasMatches = [], rest = [];
-		for (const option of options) if (normalizeLanguageSearch(option.name).includes(normalizedQuery) || normalizeLanguageSearch(option.code).includes(normalizedQuery)) direct.push(option);
-		else if (getLanguageAliases(option.code).some((name) => normalizeLanguageSearch(name).includes(normalizedQuery))) aliasMatches.push(option);
-		else rest.push(option);
-		if (normalizedQuery.length < 3) return [...direct, ...aliasMatches];
-		const fuzzy = new entry_default(rest.map((option) => ({
+		return new entry_default(options.map((option) => ({
 			option,
-			names: [option.name, ...getLanguageAliases(option.code)]
-		})), {
+			names: [normalizeLanguageSearch(option.name), ...getLanguageAliases(option.code)].filter(sharesPair)
+		})).filter((item) => item.names.length), {
 			keys: ["names"],
 			threshold: .3,
 			ignoreLocation: true,
-			ignoreDiacritics: true,
 			minMatchCharLength: 3
-		});
-		return [
-			...direct,
-			...aliasMatches,
-			...fuzzy.search(query).map((result) => result.item.option)
-		];
+		}).search(query).map((result) => result.item.option);
+	}
+	function matchLanguageNames(options, query, cachedOnly) {
+		const direct = [], aliases = [];
+		for (const option of options) if (normalizeLanguageSearch(option.name).includes(query) || option.code.toLowerCase().includes(query)) direct.push(option);
+		else if ((cachedOnly ? languageAliasCache.get(option.code) : getLanguageAliases(option.code))?.some((name) => name.includes(query))) aliases.push(option);
+		return [...direct, ...aliases];
+	}
+	function filterLanguageOptions(options, search, { allowFuzzy = true, cachedOnly = false } = {}) {
+		const query = normalizeLanguageSearch(search).trim();
+		if (!query) return options;
+		if (query.length <= 3) {
+			const matchingCode = options.filter((option) => option.code.toLowerCase() === query);
+			if (matchingCode.length) return matchingCode;
+		}
+		const matches = matchLanguageNames(options, query, cachedOnly);
+		if (matches.length || cachedOnly || !allowFuzzy || query.length < 4) return matches;
+		return fuzzyLanguageMatches(options, query);
 	}
 	function createLanguagePanels({ windowRef, documentRef, root, fullscreenSourceLangSelect, fullscreenTargetLangSelect, fullscreenSourceLangCurrent, fullscreenTargetLangCurrent, fullscreenSourceLangSearch, fullscreenTargetLangSearch, fullscreenSourceLangGrid, fullscreenTargetLangGrid, fullscreenSourceLangPanel, fullscreenTargetLangPanel, fullscreenSourceLangTrigger, fullscreenTargetLangTrigger, getDefaultTargetLanguage, getLanguageLabel, getNavigatorPlaceholder, getPanelThemeStyles, applyLanguageGridSelection, updateLanguageGridCurrentLabel, onFullscreenLanguageSelection, eventPathContains, createChangeEvent }) {
 		const inlineLanguagePanels = [];
@@ -5008,11 +8851,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (selectEl.querySelector("option[value=\"auto\"]")) return "auto";
 			return firstUsableOption ? firstUsableOption.value : getDefaultTargetLanguage();
 		}
-		function getLanguageGridOptions(selectEl, customOptions) {
-			if (customOptions && customOptions.length) return customOptions.map(({ value, label }) => ({
-				code: value,
-				name: label
-			}));
+		function getLanguageGridOptions(selectEl) {
 			return Array.from(selectEl.options).filter((option) => !option.disabled && option.value).map((option) => ({
 				code: option.value,
 				name: option.textContent || getLanguageLabel(option.value)
@@ -5034,27 +8873,62 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 transition:background 0.15s ease, border 0.15s ease;
             ">${escapeHtml(option.name)}</button>`;
 		}
-		function bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
-			gridEl.querySelectorAll("button").forEach((btn) => {
-				btn.addEventListener("click", () => {
-					const code = btn.getAttribute("data-code");
-					if (!code || !Array.from(selectEl.options).some((option) => option.value === code)) return;
-					applyLanguageGridSelection(code, selectEl);
-					updateLanguageGridCurrentLabel(currentLabelEl, code);
-					renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
-					if (panelEl) panelEl.style.display = "none";
-					if (selectEl === fullscreenTargetLangSelect || selectEl === fullscreenSourceLangSelect) onFullscreenLanguageSelection();
+		const grids = new WeakMap();
+		function filterGrid(gridEl, searchEl) {
+			const grid = grids.get(gridEl);
+			if (!grid) return;
+			windowRef.clearTimeout(grid.timer);
+			const query = searchEl?.value || "";
+			const matches = filterLanguageOptions(grid.options, query, {
+				allowFuzzy: false,
+				cachedOnly: !indexReady
+			});
+			const show = (entries) => {
+				gridEl.replaceChildren(...entries.map((option) => grid.buttons.get(option.code)));
+				gridEl.scrollTop = 0;
+			};
+			show(matches);
+			if (indexReady && !matches.length && normalizeLanguageSearch(query).trim().length >= 4) grid.timer = windowRef.setTimeout(() => show(filterLanguageOptions(grid.options, query)), 120);
+		}
+		function bindGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl) {
+			searchEl?.addEventListener("focus", () => {
+				if (indexReady) return;
+				warmLanguageAliases(windowRef).then(() => {
+					if (searchEl.value && panelEl.style.display !== "none") filterGrid(gridEl, searchEl);
 				});
 			});
+			searchEl?.addEventListener("input", () => filterGrid(gridEl, searchEl));
+			gridEl.addEventListener("click", (event) => {
+				const code = event.target.closest("button[data-code]")?.dataset.code;
+				if (!code || !grids.get(gridEl).buttons.has(code)) return;
+				if (selectEl === fullscreenTargetLangSelect || selectEl === fullscreenSourceLangSelect) {
+					applyLanguageGridSelection(code, selectEl);
+					updateLanguageGridCurrentLabel(currentLabelEl, code);
+					panelEl.style.display = "none";
+					onFullscreenLanguageSelection();
+				} else {
+					selectEl.value = code;
+					selectEl.dispatchEvent(createChangeEvent());
+					hideInlinePanels();
+				}
+			});
 		}
-		function renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions) {
+		function renderLanguageGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl) {
 			if (!gridEl || !selectEl) return;
+			const previous = grids.get(gridEl);
+			if (previous) windowRef.clearTimeout(previous.timer);
+			else bindGrid(gridEl, searchEl, selectEl, currentLabelEl, panelEl);
 			const style = getPanelThemeStyles();
 			applyLanguagePanelContainerTheme(panelEl, searchEl);
-			const query = (searchEl && searchEl.value || "").toLowerCase();
 			const current = getLanguageGridCurrentValue(selectEl);
-			setStyledHtml(gridEl, filterLanguageOptions(getLanguageGridOptions(selectEl, customOptions), query).map((option) => buildLanguageGridButton(option, current, style)).join(""));
-			bindLanguageGridButtons(gridEl, searchEl, selectEl, currentLabelEl, panelEl, customOptions);
+			const options = getLanguageGridOptions(selectEl);
+			setStyledHtml(gridEl, options.map((option) => buildLanguageGridButton(option, current, style)).join(""));
+			const buttons = new Map(Array.from(gridEl.children, (button) => [button.dataset.code, button]));
+			grids.set(gridEl, {
+				options,
+				buttons
+			});
+			if (searchEl?.value) filterGrid(gridEl, searchEl);
 			updateLanguageGridCurrentLabel(currentLabelEl, current);
 		}
 		function renderInlineLanguageGridForTheme(panel, selectEl) {
@@ -5063,10 +8937,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const gridEl = panel.querySelector(".inlineLangGrid");
 			if (!gridEl) return;
 			if (!(panel.style.display === "block" || gridEl.childElementCount > 0)) return;
-			renderLanguageGrid(gridEl, searchEl, selectEl, null, panel, Array.from(selectEl.options).filter((o) => !o.disabled).map((o) => ({
-				value: o.value,
-				label: o.textContent || o.value
-			})));
+			renderLanguageGrid(gridEl, searchEl, selectEl, null, panel);
 		}
 		function refreshLanguagePanelsTheme({ afterContainers, afterFullscreen } = {}) {
 			applyLanguagePanelContainerTheme(fullscreenSourceLangPanel, fullscreenSourceLangSearch);
@@ -5083,17 +8954,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			});
 		}
 		function refreshInlineLanguagePlaceholders() {
-			inlineLanguagePanels.forEach(({ panel }) => {
+			inlineLanguagePanels.forEach(({ panel, syncLabel }) => {
+				syncLabel();
 				const searchEl = panel.querySelector(".inlineLangSearch");
 				if (searchEl) searchEl.placeholder = getNavigatorPlaceholder();
-			});
-		}
-		function bindFullscreenLanguageSearchControls() {
-			if (fullscreenSourceLangSearch) fullscreenSourceLangSearch.addEventListener("input", () => {
-				renderLanguageGrid(fullscreenSourceLangGrid, fullscreenSourceLangSearch, fullscreenSourceLangSelect, fullscreenSourceLangCurrent, fullscreenSourceLangPanel);
-			});
-			if (fullscreenTargetLangSearch) fullscreenTargetLangSearch.addEventListener("input", () => {
-				renderLanguageGrid(fullscreenTargetLangGrid, fullscreenTargetLangSearch, fullscreenTargetLangSelect, fullscreenTargetLangCurrent, fullscreenTargetLangPanel);
 			});
 		}
 		function togglePanel(panelEl) {
@@ -5184,7 +9048,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			});
 			return panel;
 		}
-		function attachInlineLanguagePanel(selectEl) {
+		function attachInlineLanguagePanel(selectEl, getLabel = () => "") {
 			if (!selectEl) return;
 			const panel = buildInlinePanel(selectEl);
 			const picker = documentRef.createElement("div");
@@ -5197,7 +9061,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			panel.id = `${selectEl.id}Menu`;
 			trigger.setAttribute("aria-controls", panel.id);
 			const syncLabel = () => {
-				trigger.setAttribute("aria-label", selectEl.selectedOptions[0]?.textContent || getNavigatorPlaceholder());
+				const value = selectEl.selectedOptions[0]?.textContent || getNavigatorPlaceholder();
+				trigger.setAttribute("aria-label", [getLabel(), value].filter(Boolean).join(", "));
 				trigger.setAttribute("aria-expanded", String(panel.style.display === "block"));
 			};
 			for (const label of [...selectEl.labels || []]) label.htmlFor = trigger.id;
@@ -5205,27 +9070,15 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			picker.append(selectEl, trigger);
 			selectEl.tabIndex = -1;
 			selectEl.setAttribute("aria-hidden", "true");
-			inlineLanguagePanels.find((entry) => entry.panel === panel).trigger = trigger;
+			Object.assign(inlineLanguagePanels.find((entry) => entry.panel === panel), {
+				trigger,
+				syncLabel
+			});
 			syncLabel();
 			selectEl.addEventListener("change", syncLabel);
 			trigger.addEventListener("focus", syncLabel);
 			const searchEl = panel.querySelector(".inlineLangSearch");
 			const gridEl = panel.querySelector(".inlineLangGrid");
-			function render() {
-				const opts = Array.from(selectEl.options).filter((o) => !o.disabled).map((o) => ({
-					value: o.value,
-					label: o.textContent || o.value
-				}));
-				renderLanguageGrid(gridEl, searchEl, selectEl, null, panel, opts);
-				gridEl.querySelectorAll("button").forEach((btn) => {
-					btn.addEventListener("click", () => {
-						selectEl.value = btn.getAttribute("data-code");
-						selectEl.dispatchEvent(createChangeEvent());
-						hideInlinePanels();
-					});
-				});
-			}
-			if (searchEl) searchEl.addEventListener("input", render);
 			const openInlinePanel = (e) => {
 				e.preventDefault();
 				e.stopPropagation();
@@ -5235,7 +9088,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					panel.style.display = "none";
 					return;
 				}
-				render();
+				renderLanguageGrid(gridEl, searchEl, selectEl, null, panel);
 				panel.style.display = "block";
 				positionInlinePanel(panel, trigger);
 				syncLabel();
@@ -5278,7 +9131,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		}
 		return {
 			attachInlineLanguagePanel,
-			bindFullscreenLanguageSearchControls,
 			bindFullscreenPanelTriggers,
 			closeLanguagePanelsFromOutside,
 			hideInlinePanels,
@@ -5547,9 +9399,157 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			setButtonIconStroke
 		};
 	}
-	function formatDictionaryHeading(title, language) {
-		return `${title}${language === "fr" ? " :" : ["zh", "ja"].includes(language) ? "：" : ":"}`;
+	function hideNotice(container) {
+		container.hidden = true;
+		container.replaceChildren();
 	}
+	function showNotice(container, message, language, { action, onDismiss } = {}) {
+		if (!message) return hideNotice(container);
+		const doc = container.ownerDocument;
+		const text = doc.createElement("span");
+		text.className = "utst-notice-text";
+		text.textContent = message;
+		const close = doc.createElement("button");
+		close.type = "button";
+		close.className = "utst-notice-close";
+		close.title = fileMessage(language, "Close");
+		close.setAttribute("aria-label", close.title);
+		close.addEventListener("click", () => {
+			hideNotice(container);
+			onDismiss?.();
+		});
+		container.classList.add("utst-notice");
+		container.replaceChildren(text);
+		if (action) container.append(action);
+		container.append(close);
+		container.hidden = false;
+	}
+	function usesMobileEditors(view) {
+		return view?.matchMedia?.("(pointer: coarse), (max-width: 640px)").matches;
+	}
+	function supportsNativeTextHighlights(documentRef) {
+		const view = documentRef.defaultView;
+		const probe = documentRef.createElement("div");
+		probe.contentEditable = "plaintext-only";
+		return probe.contentEditable === "plaintext-only" && !!view?.CSS?.highlights && !!view.Highlight;
+	}
+	function textNodePosition(element, offset) {
+		const walker = element.ownerDocument.createTreeWalker(element, 4);
+		let node;
+		let remaining = Math.max(0, offset);
+		let last = null;
+		while (node = walker.nextNode()) {
+			last = node;
+			if (remaining <= node.data.length) return [node, remaining];
+			remaining -= node.data.length;
+		}
+		return last ? [last, last.data.length] : [element, 0];
+	}
+	function textRange(element, start, end) {
+		if (!element || element.tagName === "TEXTAREA") return null;
+		const range = element.ownerDocument.createRange();
+		range.setStart(...textNodePosition(element, start));
+		range.setEnd(...textNodePosition(element, end));
+		return range;
+	}
+	function upgradeTextEditor(element) {
+		const documentRef = element.ownerDocument;
+		const view = documentRef.defaultView;
+		const editor = element.tagName === "TEXTAREA" ? documentRef.createElement("div") : element;
+		if (editor !== element) {
+			for (const attr of element.attributes) editor.setAttribute(attr.name, attr.value);
+			editor.textContent = element.value;
+			element.replaceWith(editor);
+		}
+		editor.contentEditable = "plaintext-only";
+		editor.classList.add("utst-highlight-editor");
+		editor.setAttribute("role", "textbox");
+		editor.setAttribute("aria-multiline", "true");
+		editor.style.whiteSpace = "pre-wrap";
+		editor.style.overflowWrap = "anywhere";
+		editor.style.overflowY = "auto";
+		const selection = () => editor.getRootNode().getSelection?.() || view.getSelection();
+		function selectionOffset(end) {
+			const selected = selection();
+			if (!selected?.rangeCount) return 0;
+			const range = selected.getRangeAt(0);
+			const node = end ? range.endContainer : range.startContainer;
+			if (!editor.contains(node)) return 0;
+			const prefix = documentRef.createRange();
+			prefix.selectNodeContents(editor);
+			prefix.setEnd(node, end ? range.endOffset : range.startOffset);
+			return prefix.toString().length;
+		}
+		Object.defineProperties(editor, {
+			value: {
+				get: () => editor.textContent,
+				set: (value) => {
+					editor.textContent = String(value ?? "");
+				}
+			},
+			selectionStart: { get: () => selectionOffset(false) },
+			selectionEnd: { get: () => selectionOffset(true) }
+		});
+		editor.setSelectionRange = (start, end) => {
+			const range = textRange(editor, start, end);
+			const selected = selection();
+			selected.removeAllRanges();
+			selected.addRange(range);
+		};
+		editor.select = () => editor.setSelectionRange(0, editor.value.length);
+		let previousSelection = "";
+		documentRef.addEventListener("selectionchange", () => {
+			if (editor.getRootNode().activeElement !== editor) return;
+			const start = editor.selectionStart;
+			const end = editor.selectionEnd;
+			const key = `${start}:${end}`;
+			if (start !== end && key !== previousSelection) editor.dispatchEvent(new view.Event("select", { bubbles: true }));
+			previousSelection = key;
+		});
+		return editor;
+	}
+	var dictionaryLanguageLabels = {
+		en: ["Dictionary language:", "Automatic"],
+		fr: ["Langue du dictionnaire :", "Automatique"],
+		es: ["Idioma del diccionario:", "Automático"],
+		de: ["Wörterbuchsprache:", "Automatisch"],
+		it: ["Lingua del dizionario:", "Automatico"],
+		pt: ["Idioma do dicionário:", "Automático"],
+		ru: ["Язык словаря:", "Автоматически"],
+		zh: ["词典语言：", "自动"],
+		ja: ["辞書の言語：", "自動"],
+		ar: ["لغة القاموس:", "تلقائي"],
+		hi: ["शब्दकोश की भाषा:", "स्वचालित"],
+		ko: ["사전 언어:", "자동"],
+		tr: ["Sözlük dili:", "Otomatik"],
+		nl: ["Woordenboektaal:", "Automatisch"],
+		pl: ["Język słownika:", "Automatycznie"],
+		id: ["Bahasa kamus:", "Otomatis"],
+		vi: ["Ngôn ngữ từ điển:", "Tự động"],
+		uk: ["Мова словника:", "Автоматично"],
+		he: ["שפת המילון:", "אוטומטי"]
+	};
+	var dictionaryHighlightLabels = {
+		en: "Highlight the selected word",
+		fr: "Surligner le mot sélectionné",
+		es: "Resaltar la palabra seleccionada",
+		de: "Ausgewähltes Wort hervorheben",
+		it: "Evidenzia la parola selezionata",
+		pt: "Destacar a palavra selecionada",
+		ru: "Подсвечивать выбранное слово",
+		zh: "突出显示选中的单词",
+		ja: "選択した単語を強調表示",
+		ar: "تمييز الكلمة المحددة",
+		hi: "चुने गए शब्द को हाइलाइट करें",
+		ko: "선택한 단어 강조 표시",
+		tr: "Seçilen kelimeyi vurgula",
+		nl: "Geselecteerd woord markeren",
+		pl: "Wyróżnij wybrane słowo",
+		id: "Sorot kata yang dipilih",
+		vi: "Tô sáng từ được chọn",
+		uk: "Виділяти вибране слово",
+		he: "הדגשת המילה שנבחרה"
+	};
 	var dictionarySideAlwaysLabels = {
 		en: "Always open the dictionary",
 		fr: "Toujours ouvrir le dictionnaire",
@@ -5962,8 +9962,1711 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		uk: "Показувати словник праворуч від вікна",
 		he: "הצגת המילון מימין לחלונית"
 	};
+	var dictionaryPanelSizes = {
+		en: [
+			"Collapsed",
+			"Normal",
+			"Expanded"
+		],
+		fr: [
+			"Replié",
+			"Normal",
+			"Agrandi"
+		],
+		es: [
+			"Contraído",
+			"Normal",
+			"Ampliado"
+		],
+		de: [
+			"Eingeklappt",
+			"Normal",
+			"Vergrößert"
+		],
+		it: [
+			"Ridotto",
+			"Normale",
+			"Espanso"
+		],
+		pt: [
+			"Recolhido",
+			"Normal",
+			"Expandido"
+		],
+		ru: [
+			"Свёрнут",
+			"Обычный",
+			"Развёрнут"
+		],
+		zh: [
+			"已收起",
+			"正常",
+			"已展开"
+		],
+		ja: [
+			"折りたたみ",
+			"通常",
+			"拡大"
+		],
+		ar: [
+			"مطوي",
+			"عادي",
+			"موسّع"
+		],
+		hi: [
+			"समेटा हुआ",
+			"सामान्य",
+			"विस्तृत"
+		],
+		ko: [
+			"접힘",
+			"기본",
+			"확장됨"
+		],
+		tr: [
+			"Daraltılmış",
+			"Normal",
+			"Genişletilmiş"
+		],
+		nl: [
+			"Ingeklapt",
+			"Normaal",
+			"Uitgeklapt"
+		],
+		pl: [
+			"Zwinięty",
+			"Normalny",
+			"Powiększony"
+		],
+		id: [
+			"Diciutkan",
+			"Normal",
+			"Diperluas"
+		],
+		vi: [
+			"Thu gọn",
+			"Bình thường",
+			"Mở rộng"
+		],
+		uk: [
+			"Згорнуто",
+			"Звичайний",
+			"Розгорнуто"
+		],
+		he: [
+			"מכווץ",
+			"רגיל",
+			"מורחב"
+		]
+	};
+	extendLabels(dictionaryLanguageLabels, "dictionaryLanguageLabels");
+	extendLabels(dictionaryHighlightLabels, "dictionaryHighlightLabels");
+	extendLabels(dictionarySideAlwaysLabels, "dictionarySideAlwaysLabels");
+	extendLabels(dictionaryExtraControls, "dictionaryExtraControls");
+	extendLabels(dictionaryMessages, "dictionaryMessages");
+	extendLabels(dictionaryVisibilityLabels, "dictionaryVisibilityLabels");
+	extendLabels(dictionarySideLabels, "dictionarySideLabels");
+	extendLabels(dictionaryPanelSizes, "dictionaryPanelSizes");
+	var sites = new Set(`
+af am an ang ar ast ay az bcl be bew bg bjn blk bn br btm ca chr ckb co cs csb cy da de diq dv el en
+eo es et eu fa fi fj fo fr fy ga gd gl gn gom gor gu guw gv ha he hi hif hr hsb hu hy ia id ie ig io
+is it iu ja jbo jv ka kaa kbd kcg kk kl km kn ko ks ku kw ky la lb li lmo ln lo lt lv mad mg mi min
+mk ml mn mni mnw mr ms mt my na nah nds ne nia nl nn no oc om or pa pl pnb ps pt qu ro roa-rup ru rw
+sa sat scn sd sg sh shn shy si simple sk skr sl sm so sq sr ss st su sv sw ta tcy te tg th ti tk tl
+tn tpi tr ts tt ug uk ur uz vec vi vo wa wo yi yue zgh zh zh-min-nan zu
+`.trim().split(/\s+/));
+	var aliases$1 = new Map([
+		["iw", "he"],
+		["jw", "jv"],
+		["nb", "no"],
+		["fil", "tl"],
+		["nan", "zh-min-nan"]
+	]);
+	function wiktionaryEdition(language) {
+		const tag = String(language || "").toLowerCase().replaceAll("_", "-");
+		if (sites.has(tag)) return tag;
+		if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(tag)) return "en";
+		const base = tag.split("-")[0];
+		return aliases$1.get(base) || (sites.has(base) ? base : "en");
+	}
 	function isDictionaryWord(text) {
 		return typeof text === "string" && text.length <= 80 && /^[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*$/u.test(text);
+	}
+	function normalizeDictionaryWord(word, language = "auto") {
+		const code = String(language || "auto").toLowerCase().split("-")[0];
+		if (![
+			"fr",
+			"it",
+			"ca",
+			"auto"
+		].includes(code)) return word;
+		const prefixes = code === "it" ? /^(?:l|d|all|dall|dell|nell|sull|un)['’]/iu : code === "ca" ? /^(?:l|d|s|n|m|t)['’]/iu : /^(?:l|d|j|m|n|s|t|c|qu|lorsqu|puisqu|jusqu|quoiqu)['’]/iu;
+		return String(word).replace(prefixes, "");
+	}
+	var segmenters = new Map();
+	var scripts$1 = [
+		[/\p{Script=Han}/u, "zh"],
+		[/[\p{Script=Hiragana}\p{Script=Katakana}ー]/u, "ja"],
+		[/\p{Script=Thai}/u, "th"],
+		[/\p{Script=Lao}/u, "lo"],
+		[/\p{Script=Khmer}/u, "km"],
+		[/\p{Script=Myanmar}/u, "my"]
+	];
+	var unspaced = scripts$1.map(([pattern]) => pattern.source).join("|");
+	var letters = String.raw`(?:(?!${unspaced})[\p{L}\p{M}])+`;
+	var wordPattern = new RegExp(`${letters}(?:['’-]${letters})*`, "gu");
+	function segmentLanguage(character, language, text) {
+		const script = scripts$1.find(([pattern]) => pattern.test(character))?.[1];
+		if (script !== "zh") return script;
+		if (/^ja(?:-|$)/i.test(language) || language === "auto" && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return "ja";
+		return /^zh-(TW|HK|Hant)/i.test(language) ? "zh-Hant" : "zh";
+	}
+	function characterStart(text, index) {
+		return index > 0 && /[\uDC00-\uDFFF]/.test(text[index]) ? index - 1 : index;
+	}
+	function segmentedRange(text, index, locale) {
+		if (typeof Intl.Segmenter !== "function") {
+			const word = text.slice(index).match(/^.\p{M}*/u)?.[0];
+			return isDictionaryWord(word) ? {
+				word,
+				start: index,
+				end: index + word.length
+			} : null;
+		}
+		if (!segmenters.has(locale)) segmenters.set(locale, new Intl.Segmenter(locale, { granularity: "word" }));
+		const part = segmenters.get(locale).segment(text).containing(index);
+		if (!part?.isWordLike || !isDictionaryWord(part.segment)) return null;
+		return {
+			word: part.segment,
+			start: part.index,
+			end: part.index + part.segment.length
+		};
+	}
+	function normalizedRange(raw, end, language) {
+		const word = normalizeDictionaryWord(raw, language);
+		return isDictionaryWord(word) ? {
+			start: end - word.length,
+			end,
+			word
+		} : null;
+	}
+	function wordRangeAtOffset(text, offset, language = "auto") {
+		if (typeof text !== "string" || !text || !Number.isInteger(offset) || offset < 0 || offset > text.length) return null;
+		const index = characterStart(text, Math.min(offset, text.length - 1));
+		const locale = segmentLanguage(String.fromCodePoint(text.codePointAt(index)), language, text);
+		if (locale) return segmentedRange(text, index, locale);
+		for (const match of text.matchAll(wordPattern)) {
+			const end = match.index + match[0].length;
+			if (index < match.index) return null;
+			if (index >= end) continue;
+			return normalizedRange(match[0], end, language);
+		}
+		return null;
+	}
+	function clickedOffset(element, text, start, event) {
+		if (!event?.detail || !start || element.tagName === "TEXTAREA") return start;
+		const previous = characterStart(text, start - 1);
+		if (!scripts$1.some(([pattern]) => pattern.test(text.slice(previous, start)))) return start;
+		const rect = textRange(element, previous, start).getBoundingClientRect();
+		return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom ? previous : start;
+	}
+	function editorWordRange(element, text, offsets, language, event, selectionOnly) {
+		if (!offsets || !Number.isInteger(offsets.start) || !Number.isInteger(offsets.end)) return null;
+		const { start, end } = offsets;
+		const selected = text.slice(start, end);
+		if (selectionOnly || scripts$1.some(([pattern]) => pattern.test(selected))) return normalizedRange(selected.trim(), start + selected.trimEnd().length, language);
+		return wordRangeAtOffset(text, clickedOffset(element, text, start, event), language);
+	}
+	function dictionaryLanguage(source, word) {
+		const code = String(source || "auto").toLowerCase().split(/[-_]/)[0];
+		if (code !== "auto") return code;
+		if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(word)) return "ja";
+		return /^\p{Script=Han}+$/u.test(word) ? "zh" : "auto";
+	}
+	async function traditionalTitle(word, getJson) {
+		if (!isDictionaryWord(word) || !/^\p{Script=Han}+$/u.test(word)) return null;
+		const html = (await getJson("https://zh.wiktionary.org/w/api.php?action=parse&format=json&formatversion=2&contentmodel=wikitext&prop=text&variant=zh-hant&text=" + encodeURIComponent(word)))?.parse?.text;
+		const title = typeof html === "string" && /<p>\s*(\p{Script=Han}{1,80})\s*<\/p>/u.exec(html)?.[1];
+		return title && title !== word && isDictionaryWord(title) ? title : null;
+	}
+	function dictionaryExample(sense, spelling) {
+		const examples = Array.isArray(sense.examples) ? sense.examples : [];
+		const example = examples.find((item) => spelling && typeof item?.text === "string" && item.text.includes(spelling)) || examples[0];
+		return {
+			example: example?.text || "",
+			exampleOffsets: example?.bold_text_offsets || [],
+			exampleReference: typeof example?.ref === "string" ? example.ref : ""
+		};
+	}
+	function japaneseExample(entries) {
+		for (const entry of entries) for (const meaning of entry.meanings) {
+			const definition = meaning.definitions.find((item) => /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(item.example));
+			if (definition) return {
+				...entry,
+				meanings: [{
+					...meaning,
+					definitions: [definition]
+				}]
+			};
+		}
+		return null;
+	}
+	function cleanPinyin(value) {
+		if (typeof value !== "string") return "";
+		const pinyin = value.replace(/\s*\([^()]*\)\s*$/, "").trim().normalize("NFC");
+		return /^[\p{Script=Latin}\p{M}][\p{Script=Latin}\p{M} '’·-]{0,159}$/u.test(pinyin) ? pinyin : "";
+	}
+	function unqualifiedPinyin(records) {
+		for (const record of records) {
+			if (!Array.isArray(record?.sounds)) continue;
+			for (const sound of record.sounds) {
+				if (sound?.tags?.length !== 1 || sound.tags[0] !== "Pinyin") continue;
+				const pinyin = cleanPinyin(sound.zh_pron);
+				if (pinyin) return { pinyin };
+			}
+		}
+		return null;
+	}
+	function mandarinReading(records, ipa = "") {
+		if (!Array.isArray(records)) return null;
+		for (const record of records) {
+			if (!Array.isArray(record?.sounds)) continue;
+			const sounds = record.sounds.filter((sound) => Array.isArray(sound?.tags) && sound.tags.includes("Mandarin"));
+			const phonetic = sounds.find((sound) => typeof sound.ipa === "string" && sound.ipa && (!ipa || sound.ipa === ipa))?.ipa;
+			if (ipa && !phonetic) continue;
+			for (const sound of sounds) {
+				if (!sound.tags.includes("Pinyin")) continue;
+				const pinyin = cleanPinyin(sound.zh_pron);
+				if (pinyin) return {
+					pinyin,
+					phonetic
+				};
+			}
+		}
+		return ipa ? null : unqualifiedPinyin(records);
+	}
+	function pagePinyin(text) {
+		return cleanPinyin((text.split(/^==(?!=)/m).find((value) => /^\s*(?:漢語|汉语|\{\{zh\}\})\s*==/.test(value))?.match(/\{\{zh-pron\s*\|([^{}]*)\}\}/)?.[1])?.match(/(?:^|\|)\s*m\s*=\s*([^|\n]+)/)?.[1]);
+	}
+	function lemmaTitle(value) {
+		return value.replace(/([\p{Script=Cyrillic}])\u0301/gu, "$1").normalize("NFC");
+	}
+	function taggedForm(sense) {
+		return Array.isArray(sense?.tags) && sense.tags.some((tag) => tag === "form of" || tag === "form-of");
+	}
+	function freeDictionaryLemma(sense) {
+		const gloss = sense?.definition;
+		if (typeof gloss !== "string" || gloss.length > 300) return null;
+		if (!(taggedForm(sense) || Array.isArray(sense.subsenses) && sense.subsenses.some(taggedForm)) && !/^(?:inflection|plural|conjugation|singular) of /i.test(gloss)) return null;
+		const match = /\bof\s+([\p{L}\p{M}’'-]+)(?:\s*\([^()]*\))?[:.]?$/iu.exec(gloss.trim());
+		return match ? lemmaTitle(match[1]) : null;
+	}
+	var languages = {
+		da: "{{=da=}}",
+		sv: "svenska",
+		fi: "suomi",
+		cs: "čeština",
+		de: "{{sprache|deutsch}}",
+		el: "{{-el-}}",
+		es: "{{lengua|es}}",
+		fr: "{{langue|fr}}",
+		id: "{{bahasa|id}}",
+		it: "{{-it-}}",
+		ja: "{{l|ja}}",
+		ko: "한국어",
+		ku: "{{ziman|ku}}",
+		ms: "bahasamelayu",
+		nl: "{{=nld=}}",
+		pl: "{{językpolski}}",
+		pt: "{{-pt-}}",
+		ru: "{{-ru-}}",
+		th: "ภาษาไทย",
+		tr: "türkçe",
+		vi: "{{-vi-}}",
+		zh: "{{zh}}"
+	};
+	var parts = new Map([
+		["adj", [
+			"adjektiivi",
+			"adjectif",
+			"adjetivo",
+			"adjective",
+			"adjektiv",
+			"прил",
+			"agg",
+			"adjetivo",
+			"adjc",
+			"a",
+			"přídavné",
+			"επίθετο",
+			"형용사",
+			"przymiotnik",
+			"sıfat",
+			"形容詞",
+			"形容词",
+			"形容動詞",
+			"rengdêr",
+			"adjektif",
+			"tính",
+			"คำคุณศัพท์"
+		]],
+		["noun", [
+			"substantiivi",
+			"nom",
+			"sustantivo",
+			"noun",
+			"substantiv",
+			"сущ",
+			"sost",
+			"substantivo",
+			"noun",
+			"n",
+			"podstatné",
+			"ουσιαστικό",
+			"명사",
+			"rzeczownik",
+			"isim",
+			"ad",
+			"名詞",
+			"名词",
+			"navdêr",
+			"danh",
+			"คำนาม"
+		]],
+		["verb", [
+			"verbi",
+			"verbe",
+			"verbo",
+			"verb",
+			"гл",
+			"v",
+			"sloveso",
+			"ρήμα",
+			"동사",
+			"czasownik",
+			"fiil",
+			"動詞",
+			"动词",
+			"lêker",
+			"động",
+			"คำกริยา"
+		]],
+		["adv", [
+			"adverbi",
+			"adverbe",
+			"adverbio",
+			"adverb",
+			"нареч",
+			"avv",
+			"advérbio",
+			"příslovce",
+			"επίρρημα",
+			"부사",
+			"przysłówek",
+			"zarf",
+			"副詞",
+			"副词",
+			"hoker"
+		]],
+		["pron", [
+			"pronom",
+			"pronombre",
+			"pronoun",
+			"pronomen",
+			"мест",
+			"pron"
+		]],
+		["prep", [
+			"préposition",
+			"preposición",
+			"preposition",
+			"präposition",
+			"предл",
+			"prep"
+		]],
+		["conj", [
+			"conjonction",
+			"conjunción",
+			"conjunction",
+			"konjunktion",
+			"союз",
+			"cong"
+		]],
+		["intj", [
+			"interjection",
+			"interjección",
+			"interjektion",
+			"межд",
+			"inter"
+		]]
+	].flatMap(([code, names]) => [code, ...names].map((name) => [name, code])));
+	function partCode(name) {
+		return parts.get(String(name).trim().toLowerCase());
+	}
+	function collect(group, key, values) {
+		for (const value of values) {
+			const word = value.trim().normalize("NFC");
+			if (/^[\p{L}\p{M}][\p{L}\p{M} ’'‐-]{0,79}$/u.test(word)) group[key].add(word);
+		}
+	}
+	function collectList(group, line, section, language) {
+		const links = line.matchAll(/\[\[([^|#\]:\[]+)(?:[#|][^\]]*)?\]\]/g);
+		collect(group, section, Array.from(links, (link) => link[1]));
+		for (const match of line.matchAll(/\{\{(?:l|link|m|lien)\|([^{}]+)\}\}/gi)) {
+			const [first, second] = match[1].split("|").map((value) => value.trim());
+			if (first === language && second) collect(group, section, [second]);
+			else if (second === language) collect(group, section, [first]);
+		}
+	}
+	function collectLine(group, line, section, edition, language) {
+		if (section && /^[*#:]/.test(line)) collectList(group, line, section, language);
+		for (const match of line.matchAll(/\{\{(sinónimos?|antónimos?|syn|ant|synonyms?|antonyms?)\s*\|([^{}]+)\}\}/gi)) {
+			const values = match[2].split("|");
+			if (match[1].toLowerCase().includes("ó") ? edition !== "es" : values.shift().trim() !== language) continue;
+			collect(group, /^s/i.test(match[1]) ? "synonyms" : "antonyms", values);
+		}
+	}
+	function languageHeading(edition, title, language) {
+		const compact = title.replace(/\s/g, "").toLowerCase();
+		if (edition === "zh") return [
+			"漢語",
+			"汉语",
+			languages.zh
+		].includes(compact);
+		if (edition === "de" || edition === "pl") return compact.includes(languages[edition]);
+		if (Object.hasOwn(languages, edition)) return compact === languages[edition];
+		if (compact === "{{-" + language + "-}}" || compact === "{{l|" + language + "}}") return true;
+		try {
+			return compact === new Intl.DisplayNames([edition], { type: "language" }).of(language).replace(/\s/g, "").toLowerCase();
+		} catch {
+			return language === "en" && title === "English";
+		}
+	}
+	var sectionNames = new Map([["synonyms", [
+		"synonyymit",
+		"synonymer",
+		"synonymes",
+		"synonyms",
+		"синонимы",
+		"synonyme",
+		"-sin-",
+		"-syn-",
+		"synonyma",
+		"συνώνυμα",
+		"-sinonim-",
+		"sinonim",
+		"sinônimo",
+		"sinônimos",
+		"sinónimos",
+		"synonimy",
+		"유의어",
+		"동의어",
+		"類義語",
+		"同義語",
+		"近義詞",
+		"同義詞",
+		"近义词",
+		"eş anlamlılar",
+		"eş anlamlı sözcükler",
+		"hevmaneyên",
+		"đồng nghĩa",
+		"คำพ้องความ"
+	]], ["antonyms", [
+		"vastakohta",
+		"vastakohdat",
+		"antonymer",
+		"antonymes",
+		"antonyms",
+		"антонимы",
+		"gegenwörter",
+		"-ant-",
+		"antonyma",
+		"αντώνυμα",
+		"-antonim-",
+		"antonim",
+		"antônimo",
+		"antônimos",
+		"antónimos",
+		"antonimy",
+		"반의어",
+		"対義語",
+		"反意語",
+		"反義詞",
+		"反义词",
+		"zıt anlamlılar",
+		"karşıt anlamlılar",
+		"dijmane",
+		"trái nghĩa",
+		"คำตรงข้าม"
+	]]].flatMap(([key, names]) => names.map((name) => [name, key])));
+	function relationSection(title) {
+		const name = title.toLowerCase().replace(/^\{\{(?:s\|)?/, "").replace(/}}$/, "").trim();
+		return sectionNames.get(name);
+	}
+	function headingPart(title) {
+		const name = title.toLowerCase().replace(/^-/, "").replace(/^\{\{(?:(?:s|wortart)\||-)?/, "");
+		if (name.startsWith("kata ")) return {
+			sifat: "adj",
+			kerja: "verb",
+			nama: "noun"
+		}[name.slice(5)];
+		return partCode(name.split(/[ |}-]/)[0]);
+	}
+	function readHeading(state, title, depth) {
+		state.section = null;
+		if (depth === state.languageDepth) {
+			state.active = languageHeading(state.edition, title, state.language);
+			state.group = null;
+			return;
+		}
+		if (!state.active) return;
+		state.section = relationSection(title);
+		if (state.section) return;
+		const part = headingPart(title);
+		if (part) {
+			state.group = {
+				part,
+				synonyms: new Set(),
+				antonyms: new Set()
+			};
+			state.groups.push(state.group);
+			state.depth = depth;
+		} else if (depth <= state.depth) state.group = null;
+	}
+	function templateHeading(line, edition) {
+		if (edition === "ru") return /^\{\{(сущ|гл|прил|нареч|мест|предл|союз|межд)\s+ru\b/i.exec(line)?.[1];
+		if ([
+			"it",
+			"id",
+			"nl",
+			"da"
+		].includes(edition)) return /^\{\{(-[a-z]+-)[|}]/i.exec(line)?.[1];
+		if (edition === "pl") return /^''([\p{L}]+)/u.exec(line)?.[1] || /^\{\{([^|{}]+)\}\}$/.exec(line)?.[1];
+		if (edition === "de") return /^\{\{([^|{}]+)\}\}$/.exec(line)?.[1];
+	}
+	function parseContent(state, line) {
+		const template = templateHeading(line, state.edition);
+		if (template) {
+			if (template === "-pron-") state.section = null;
+			else if (headingPart(template)) readHeading(state, template, state.languageDepth + 1);
+			else state.section = relationSection(template);
+			return;
+		}
+		if (!state.group) return;
+		const inline = state.edition === "ko" && /^\*\s*(유의어|동의어|반의어)\s*:/.exec(line);
+		const swedish = state.edition === "sv" && /^:\s*\{\{(synonymer|antonymer)\|/.exec(line);
+		const label = inline || swedish;
+		const section = label ? relationSection(label[1]) : state.section;
+		collectLine(state.group, line, section, state.edition, state.language);
+	}
+	function parseRelations(text, edition, language) {
+		const state = {
+			edition,
+			language,
+			groups: [],
+			languageDepth: ["ru", "pt"].includes(edition) ? 1 : 2
+		};
+		for (const raw of text.split(/\r?\n/)) {
+			const line = raw.trim();
+			const heading = /^(={1,6})([^=].*?)\1$/.exec(line);
+			if (heading) readHeading(state, heading[2].trim(), heading[1].length);
+			else if (["nl", "da"].includes(edition) && /^\{\{=[a-z]+=\}\}$/.test(line)) readHeading(state, line, 2);
+			else if (state.active) parseContent(state, line);
+		}
+		return state.groups;
+	}
+	function fetchPage(word, language, request, edition) {
+		const url = "https://" + edition + ".wiktionary.org/w/index.php?title=" + encodeURIComponent(word) + "&action=raw";
+		return new Promise((resolve) => {
+			const skip = () => resolve(null);
+			request({
+				url,
+				method: "GET",
+				anonymous: true,
+				timeout: 3500,
+				onload({ status, responseText }) {
+					if (status === 404) return resolve({
+						edition,
+						groups: []
+					});
+					if (status !== 200 || typeof responseText !== "string" || responseText.length > 5e5) return skip();
+					if (edition === "zh") {
+						const redirect = /^\s*#(?:redirect|重定向|重新導向)\s*\[\[(\p{Script=Han}{1,80})\]\]/iu.exec(responseText)?.[1];
+						if (redirect) return resolve({
+							edition,
+							redirect,
+							groups: []
+						});
+					}
+					resolve({
+						edition,
+						pinyin: edition === "zh" ? pagePinyin(responseText) : "",
+						groups: parseRelations(responseText, edition, language)
+					});
+				},
+				onabort: skip,
+				onerror: skip,
+				ontimeout: skip
+			});
+		}).catch(() => null);
+	}
+	async function fetchRelations(word, language, request) {
+		const edition = wiktionaryEdition(language);
+		const page = await fetchPage(word, language, request, edition);
+		if (page?.redirect && page.redirect !== word) return fetchPage(page.redirect, language, request, edition);
+		if (page && edition !== "en" && !Object.hasOwn(languages, edition) && !page.groups.length) return fetchPage(word, language, request, "en");
+		return page;
+	}
+	function mergeWords(existing, words) {
+		return [...new Set([...existing || [], ...words])];
+	}
+	function applyRelations(entry, data, counts = new Map()) {
+		if (!data) return entry;
+		const meanings = entry.meanings.map((meaning) => {
+			const part = partCode(meaning.partOfSpeech);
+			const index = counts.get(part) || 0;
+			counts.set(part, index + 1);
+			const group = data.groups.filter((item) => item.part === part)[index];
+			if (!group || !(group.synonyms.size || group.antonyms.size)) return meaning;
+			return {
+				...meaning,
+				synonyms: mergeWords(meaning.synonyms, group.synonyms),
+				antonyms: mergeWords(meaning.antonyms, group.antonyms)
+			};
+		});
+		if (meanings.every((item, index) => item === entry.meanings[index])) return entry;
+		return {
+			...entry,
+			meanings,
+			relationEdition: data.edition
+		};
+	}
+	var WIKTAPI_EDITIONS = new Set([
+		"cs",
+		"de",
+		"el",
+		"en",
+		"es",
+		"fr",
+		"id",
+		"it",
+		"ja",
+		"ko",
+		"ku",
+		"ms",
+		"nl",
+		"pl",
+		"pt",
+		"ru",
+		"th",
+		"tr",
+		"vi",
+		"zh"
+	]);
+	function wiktEditions(source, target) {
+		const editions = [source.toLowerCase().split("-")[0], target.toLowerCase().split("-")[0]].filter((code) => WIKTAPI_EDITIONS.has(code));
+		return editions.length ? [...new Set(editions)] : ["en"];
+	}
+	function definitions(entry) {
+		return entry.meanings.flatMap((meaning) => meaning.definitions);
+	}
+	function richness(entry) {
+		return definitions(entry).reduce((score, item) => {
+			if (item.isInflection) return score;
+			return score + 2 + Number(Boolean(item.example)) + Number(item.definition.length > 35);
+		}, 0);
+	}
+	function combineEditions(native, localized, translate) {
+		if (!localized || native.definitionLanguage === localized.definitionLanguage) return native;
+		const [main, other] = !translate || richness(localized) > richness(native) ? [localized, native] : [native, localized];
+		const known = new Set(definitions(main).map((item) => item.definition));
+		const meanings = other.meanings.map((meaning) => ({
+			...meaning,
+			definitions: meaning.definitions.filter((item) => item.example || !known.has(item.definition))
+		})).filter((meaning) => meaning.definitions.length);
+		return {
+			...main,
+			phonetic: native.phonetic || localized.phonetic,
+			pinyin: native.pinyin || localized.pinyin,
+			alternate: meanings.length ? {
+				...other,
+				meanings
+			} : null
+		};
+	}
+	function addWiktDetails(entry, full) {
+		const records = Array.isArray(full?.entries) ? full.entries : [];
+		entry.phonetic = records.flatMap((record) => record?.sounds || []).find((sound) => typeof sound?.ipa === "string" && sound.ipa.trim())?.ipa;
+		if (entry.sourceLanguage === "zh") {
+			const reading = mandarinReading(records);
+			if (reading) Object.assign(entry, reading);
+		}
+		const senses = records.flatMap((record) => record?.senses || []).filter((sense) => Array.isArray(sense?.tags) && sense.tags.includes("form-of"));
+		for (const item of definitions(entry).filter((definition) => definition.isInflection)) {
+			const lemma = (senses.find((sense) => Array.isArray(sense.glosses) && sense.glosses.join("; ") === item.definition) || (senses.length === 1 ? senses[0] : null))?.form_of?.[0]?.word;
+			if (typeof lemma === "string" && lemma.toLowerCase() !== entry.word.toLowerCase()) item.lemma = lemma;
+		}
+	}
+	var strings = (values) => Array.isArray(values) ? values.filter((value) => typeof value === "string" && value.trim()) : [];
+	function summarizeSenses(senses) {
+		const groups = new Map();
+		for (const sense of senses) {
+			const definition = strings(sense?.english_definitions).join(", ");
+			if (!definition) continue;
+			const tag = strings(sense.parts_of_speech)[0] || "";
+			const partOfSpeech = tag.match(/\b(verb|adjective|adverb|noun|pronoun|conjunction|interjection)\b/i)?.[0].toLowerCase() || tag;
+			if (!groups.has(partOfSpeech)) groups.set(partOfSpeech, {
+				partOfSpeech,
+				definitions: []
+			});
+			groups.get(partOfSpeech).definitions.push({
+				definition,
+				antonyms: strings(sense.antonyms)
+			});
+		}
+		return [...groups.values()];
+	}
+	function matchEntry(item, word) {
+		if (!Array.isArray(item?.japanese) || !Array.isArray(item.senses)) return null;
+		const forms = item.japanese.filter((form) => typeof form?.word === "string" || typeof form?.reading === "string");
+		const form = forms.find((form) => form.word === word || form.reading === word) || forms[0];
+		if (!form) return null;
+		const headword = strings([form.word, form.reading])[0];
+		const meanings = summarizeSenses(item.senses);
+		if (!meanings.length || !headword) return null;
+		return {
+			word: headword,
+			source: "jisho",
+			sourceLanguage: "ja",
+			definitionLanguage: "en",
+			meanings,
+			phonetic: form.reading !== headword ? strings([form.reading])[0] : "",
+			jlpt: strings(item.jlpt).find((tag) => /^jlpt-n[1-5]$/i.test(tag))?.toUpperCase().replace("-", " "),
+			dictionaries: ["jmdict", "jmnedict"].filter((key) => item.attribution?.[key] === true)
+		};
+	}
+	function parseJisho(data, word) {
+		if (!data) return [];
+		if (data.meta?.status !== 200 || !Array.isArray(data.data)) throw new Error("Invalid Jisho response");
+		const entries = data.data.map((item) => matchEntry(item, word)).filter(Boolean);
+		const exact = entries.filter((entry) => entry.word === word || entry.phonetic === word);
+		if (exact.length) return exact.slice(0, 3);
+		return entries.slice(0, 1).filter((entry) => !entry.word.startsWith(word) && !entry.phonetic?.startsWith(word));
+	}
+	var labels$1 = {
+		"ar": {
+			"quota": "تم الوصول إلى حصة MyMemory. قم بالتبديل إلى Google في الإعدادات أو حاول مرة أخرى لاحقًا.",
+			"tooLong": "يقبل MyMemory ما يصل إلى 1000 حرف لكل ترجمة في UTST. قم بتقصير النص أو قم بالتبديل إلى Google.",
+			"pair": "MyMemory لا يدعم هذا الزوج اللغوي. اختر لغات مختلفة أو قم بالتبديل إلى Google.",
+			"rejected": "رفض MyMemory هذا الطلب. التحقق من النص واللغات.",
+			"unavailable": "MyMemory غير متاح مؤقتًا. حاول مرة أخرى لاحقًا.",
+			"invalid": "قام MyMemory بإرجاع استجابة غير صالحة.",
+			"dictionaryEngine": "محرك ترجمة القاموس",
+			"disabled": "معطل في إعدادات الخصوصية",
+			"tools": "أدوات الجهات الخارجية",
+			"toolsWarning": "قد يؤدي تعطيل هذه الأدوات إلى تقييد بعض ميزات UTST أو إيقافها.",
+			"etymology": "أصل الكلمة",
+			"sources": "مصادر القاموس",
+			"noSources": "جميع المصادر معطّلة. فعّل أحدها في الإعدادات ← القاموس."
+		},
+		"be": {
+			"quota": "Дасягнута квота MyMemory. Пераключыцеся на Google у наладах або паўтарыце спробу пазней.",
+			"tooLong": "MyMemory прымае да 1000 знакаў на пераклад у UTST. Скароціце тэкст або пераключыцеся на Google.",
+			"pair": "MyMemory не падтрымлівае гэтую моўную пару. Выберыце іншыя мовы або пераключыцеся на Google.",
+			"rejected": "MyMemory адхіліў гэты запыт. Праверце тэкст і мовы.",
+			"unavailable": "MyMemory часова недаступная. Паўтарыце спробу пазней.",
+			"invalid": "MyMemory вярнула няправільны адказ.",
+			"dictionaryEngine": "Механізм перакладу слоўніка",
+			"disabled": "Адключана ў наладах прыватнасці",
+			"tools": "Староннія інструменты",
+			"toolsWarning": "Калі выключыць гэтыя інструменты, некаторыя функцыі UTST могуць працаваць з абмежаваннямі або стаць недаступнымі.",
+			"etymology": "Этымалогія",
+			"sources": "Крыніцы слоўніка",
+			"noSources": "Усе крыніцы выключаны. Уключыце адну ў раздзеле «Налады → Слоўнік»."
+		},
+		"bg": {
+			"quota": "Квотата MyMemory е достигната. Превключете към Google в настройките или опитайте отново по-късно.",
+			"tooLong": "MyMemory приема до 1000 знака на превод в UTST. Съкратете текста или превключете към Google.",
+			"pair": "MyMemory не поддържа тази езикова двойка. Изберете различни езици или превключете към Google.",
+			"rejected": "MyMemory отхвърли тази заявка. Проверете текста и езиците.",
+			"unavailable": "MyMemory е временно недостъпен. Опитайте отново по-късно.",
+			"invalid": "MyMemory върна невалиден отговор.",
+			"dictionaryEngine": "Механизъм за превод на речници",
+			"disabled": "Деактивирано в настройките за поверителност",
+			"tools": "Инструменти на трети страни",
+			"toolsWarning": "Ако изключите тези инструменти, някои функции на UTST може да работят ограничено или да станат недостъпни.",
+			"etymology": "Етимология",
+			"sources": "Източници на речника",
+			"noSources": "Всички източници са изключени. Включете един от Настройки → Речник."
+		},
+		"ckb": {
+			"quota": "کۆتای MyMemory گەیشتە. لە ڕێکخستنەکاندا بگۆڕە بۆ گووگڵ یان دواتر هەوڵبدەرەوە.",
+			"tooLong": "MyMemory تا 1000 پیت بۆ هەر وەرگێڕانێک لە UTST وەرئەگرێت. دەقەکە کورت بکەرەوە یان بگۆڕە بۆ گووگڵ.",
+			"pair": "MyMemory پشتگیری ئەم جووتە زمانە ناکات. زمانی جیاواز هەڵبژێرە یان بگۆڕە بۆ گووگڵ.",
+			"rejected": "MyMemory ئەم داواکارییەی ڕەتکردەوە. دەق و زمانەکان بپشکنە.",
+			"unavailable": "MyMemory بۆ ماوەیەکی کاتی بەردەست نییە. دواتر هەوڵبدەرەوە.",
+			"invalid": "MyMemory وەڵامێکی نادروستی گەڕاندەوە.",
+			"dictionaryEngine": "بزوێنەری وەرگێڕانی فەرهەنگ",
+			"disabled": "لە ڕێکخستنەکانی پاراستنی نهێنیدا لەکارخراوە",
+			"tools": "ئامرازەکانی لایەنی سێیەم",
+			"toolsWarning": "ناچالاککردنی ئەم ئامرازانە لەوانەیە هەندێک تایبەتمەندیی UTST سنووردار یان ناچالاک بکات.",
+			"etymology": "ڕەچەڵەکی وشە",
+			"sources": "سەرچاوەکانی فەرهەنگ",
+			"noSources": "هەموو سەرچاوەکان ناچالاکن. یەکێکیان لە ڕێکخستنەکان ← فەرهەنگ چالاک بکە."
+		},
+		"cs": {
+			"quota": "Byla dosažena kvóta MyMemory. Přepněte na Google v Nastavení nebo to zkuste znovu později.",
+			"tooLong": "MyMemory přijímá až 1000 znaků na překlad v UTST. Zkraťte text nebo přepněte na Google.",
+			"pair": "MyMemory nepodporuje tento jazykový pár. Vyberte jiné jazyky nebo přepněte na Google.",
+			"rejected": "MyMemory tento požadavek odmítla. Zkontrolujte text a jazyky.",
+			"unavailable": "MyMemory je dočasně nedostupná. Zkuste to znovu později.",
+			"invalid": "MyMemory vrátila neplatnou odpověď.",
+			"dictionaryEngine": "Slovníkový překladový engine",
+			"disabled": "Vypnuto v nastavení soukromí",
+			"tools": "Nástroje třetích stran",
+			"toolsWarning": "Vypnutím těchto nástrojů můžete omezit nebo znemožnit používání některých funkcí UTST.",
+			"etymology": "Etymologie",
+			"sources": "Zdroje slovníku",
+			"noSources": "Všechny zdroje jsou vypnuté. Zapněte některý v nabídce Nastavení → Slovník."
+		},
+		"da": {
+			"quota": "MyMemory-kvoten er nået. Skift til Google i Indstillinger, eller prøv igen senere.",
+			"tooLong": "MyMemory accepterer op til 1000 tegn pr. oversættelse i UTST. Forkort teksten eller skift til Google.",
+			"pair": "MyMemory understøtter ikke dette sprogpar. Vælg andre sprog, eller skift til Google.",
+			"rejected": "MyMemory afviste denne anmodning. Tjek tekst og sprog.",
+			"unavailable": "MyMemory er midlertidigt utilgængelig. Prøv igen senere.",
+			"invalid": "MyMemory returnerede et ugyldigt svar.",
+			"dictionaryEngine": "Ordbogsoversættelsesmaskine",
+			"disabled": "Deaktiveret i privatlivsindstillinger",
+			"tools": "Tredjepartsværktøjer",
+			"toolsWarning": "Hvis du slår disse værktøjer fra, kan nogle funktioner i UTST blive begrænsede eller utilgængelige.",
+			"etymology": "Etymologi",
+			"sources": "Ordbogskilder",
+			"noSources": "Alle kilder er slået fra. Slå en til under Indstillinger → Ordbog."
+		},
+		"de": {
+			"quota": "MyMemory-Kontingent erreicht. Wechseln Sie in den Einstellungen zu Google oder versuchen Sie es später noch einmal.",
+			"tooLong": "MyMemory akzeptiert bis zu 1000 Zeichen pro Übersetzung in UTST. Kürzen Sie den Text oder wechseln Sie zu Google.",
+			"pair": "MyMemory unterstützt dieses Sprachpaar nicht. Wählen Sie andere Sprachen oder wechseln Sie zu Google.",
+			"rejected": "MyMemory hat diese Anfrage abgelehnt. Überprüfen Sie den Text und die Sprachen.",
+			"unavailable": "MyMemory ist vorübergehend nicht verfügbar. Versuchen Sie es später noch einmal.",
+			"invalid": "MyMemory hat eine ungültige Antwort zurückgegeben.",
+			"dictionaryEngine": "Wörterbuch-Übersetzungsmaschine",
+			"disabled": "In den Datenschutzeinstellungen deaktiviert",
+			"tools": "Drittanbieter-Tools",
+			"toolsWarning": "Wenn Sie diese Tools deaktivieren, stehen einige UTST-Funktionen nur eingeschränkt oder gar nicht zur Verfügung.",
+			"etymology": "Wortherkunft",
+			"sources": "Wörterbuchquellen",
+			"noSources": "Alle Quellen sind deaktiviert. Aktiviere eine Quelle unter Einstellungen → Wörterbuch."
+		},
+		"el": {
+			"quota": "Συμπληρώθηκε το όριο MyMemory. Μεταβείτε στο Google στις Ρυθμίσεις ή δοκιμάστε ξανά αργότερα.",
+			"tooLong": "Το MyMemory δέχεται έως και 1000 χαρακτήρες ανά μετάφραση στο UTST. Συντομεύστε το κείμενο ή μεταβείτε στο Google.",
+			"pair": "Το MyMemory δεν υποστηρίζει αυτό το ζεύγος γλωσσών. Επιλέξτε διαφορετικές γλώσσες ή μεταβείτε στο Google.",
+			"rejected": "Το MyMemory απέρριψε αυτό το αίτημα. Ελέγξτε το κείμενο και τις γλώσσες.",
+			"unavailable": "Το MyMemory δεν είναι προσωρινά διαθέσιμο. Δοκιμάστε ξανά αργότερα.",
+			"invalid": "Το MyMemory επέστρεψε μια μη έγκυρη απάντηση.",
+			"dictionaryEngine": "Μηχανή μετάφρασης λεξικού",
+			"disabled": "Απενεργοποιήθηκε στις ρυθμίσεις απορρήτου",
+			"tools": "Εργαλεία τρίτων",
+			"toolsWarning": "Αν απενεργοποιήσετε αυτά τα εργαλεία, ορισμένες λειτουργίες του UTST ενδέχεται να περιοριστούν ή να μην είναι διαθέσιμες.",
+			"etymology": "Ετυμολογία",
+			"sources": "Πηγές λεξικού",
+			"noSources": "Όλες οι πηγές είναι απενεργοποιημένες. Ενεργοποιήστε μία στις Ρυθμίσεις → Λεξικό."
+		},
+		"eo": {
+			"quota": "MyMemory-kvoto atingita. Ŝanĝu al Google en Agordoj aŭ provu denove poste.",
+			"tooLong": "MyMemory akceptas ĝis 1000 signojn per traduko en UTST. Mallongigu la tekston aŭ ŝanĝu al Guglo.",
+			"pair": "MyMemory ne subtenas ĉi tiun lingvoparon. Elektu malsamajn lingvojn aŭ ŝanĝu al Guglo.",
+			"rejected": "MyMemory malakceptis ĉi tiun peton. Kontrolu la tekston kaj lingvojn.",
+			"unavailable": "MyMemory estas provizore nedisponebla. Provu denove poste.",
+			"invalid": "MyMemory resendis nevalidan respondon.",
+			"dictionaryEngine": "Vortara tradukmotoro",
+			"disabled": "Malŝaltita en privateca agordo",
+			"tools": "Iloj de triaj liverantoj",
+			"toolsWarning": "Se vi malŝaltas ĉi tiujn ilojn, iuj funkcioj de UTST eble estos limigitaj aŭ ne plu disponeblaj.",
+			"etymology": "Etimologio",
+			"sources": "Fontoj de la vortaro",
+			"noSources": "Ĉiuj fontoj estas malŝaltitaj. Ŝaltu unu en Agordoj → Vortaro."
+		},
+		"es": {
+			"quota": "Cuota de MyMemory alcanzada. Cambie a Google en Configuración o vuelva a intentarlo más tarde.",
+			"tooLong": "MyMemory acepta hasta 1000 caracteres por traducción en UTST. Acorta el texto o cambia a Google.",
+			"pair": "MyMemory no admite este par de idiomas. Elija diferentes idiomas o cambie a Google.",
+			"rejected": "MyMemory rechazó esta solicitud. Consulta el texto y los idiomas.",
+			"unavailable": "MyMemory no está disponible temporalmente. Vuelve a intentarlo más tarde.",
+			"invalid": "MyMemory devolvió una respuesta no válida.",
+			"dictionaryEngine": "Motor de traducción de diccionarios",
+			"disabled": "Deshabilitado en la configuración de privacidad",
+			"tools": "Herramientas de terceros",
+			"toolsWarning": "Desactivar estas herramientas puede limitar algunas funciones de UTST o impedir que funcionen.",
+			"etymology": "Etimología",
+			"sources": "Fuentes del diccionario",
+			"noSources": "Todas las fuentes están desactivadas. Activa una en Configuración → Diccionario."
+		},
+		"fi": {
+			"quota": "MyMemory-kiintiö saavutettu. Vaihda Googleen asetuksista tai yritä myöhemmin uudelleen.",
+			"tooLong": "MyMemory hyväksyy jopa 1 000 merkkiä käännöstä kohden UTST:ssa. Lyhennä tekstiä tai vaihda Googleen.",
+			"pair": "MyMemory ei tue tätä kieliparia. Valitse eri kieliä tai vaihda Googleen.",
+			"rejected": "MyMemory hylkäsi tämän pyynnön. Tarkista teksti ja kielet.",
+			"unavailable": "MyMemory ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.",
+			"invalid": "MyMemory palautti virheellisen vastauksen.",
+			"dictionaryEngine": "Sanakirjan käännöskone",
+			"disabled": "Poistettu tietosuoja-asetuksista",
+			"tools": "Kolmannen osapuolen työkalut",
+			"toolsWarning": "Jos poistat nämä työkalut käytöstä, jotkin UTST:n toiminnot voivat toimia rajoitetusti tai lakata toimimasta.",
+			"etymology": "Etymologia",
+			"sources": "Sanakirjan lähteet",
+			"noSources": "Kaikki lähteet ovat poissa käytöstä. Ota lähde käyttöön kohdassa Asetukset → Sanakirja."
+		},
+		"fil": {
+			"quota": "Naabot na ang quota ng MyMemory. Lumipat sa Google sa Mga Setting o subukang muli sa ibang pagkakataon.",
+			"tooLong": "Tumatanggap ang MyMemory ng hanggang 1000 character bawat pagsasalin sa UTST. Paikliin ang text o lumipat sa Google.",
+			"pair": "Hindi sinusuportahan ng MyMemory ang pares ng wikang ito. Pumili ng iba't ibang wika o lumipat sa Google.",
+			"rejected": "Tinanggihan ng MyMemory ang kahilingang ito. Suriin ang teksto at mga wika.",
+			"unavailable": "Pansamantalang hindi available ang MyMemory. Subukan ulit mamaya.",
+			"invalid": "Nagbalik ang MyMemory ng di-wastong tugon.",
+			"dictionaryEngine": "Engine ng pagsasalin ng diksyunaryo",
+			"disabled": "Naka-disable sa mga setting ng privacy",
+			"tools": "Mga tool ng third party",
+			"toolsWarning": "Kapag na-off ang mga tool na ito, maaaring malimitahan o hindi na gumana ang ilang feature ng UTST.",
+			"etymology": "Pinagmulan ng salita",
+			"sources": "Mga sanggunian ng diksyunaryo",
+			"noSources": "Naka-off ang lahat ng sanggunian. Mag-on ng isa sa Mga Setting → Diksyunaryo."
+		},
+		"fr": {
+			"quota": "Quota MyMemory atteint. Passez à Google dans les paramètres ou réessayez plus tard.",
+			"tooLong": "UTST limite chaque traduction MyMemory à 1 000 caractères. Raccourcissez le texte ou passez à Google.",
+			"pair": "MyMemory ne prend pas en charge cette combinaison de langues. Changez de langues ou passez à Google.",
+			"rejected": "MyMemory a refusé la demande. Vérifiez le texte et les langues.",
+			"unavailable": "MyMemory est temporairement indisponible. Réessayez plus tard.",
+			"invalid": "La réponse de MyMemory est invalide.",
+			"dictionaryEngine": "Moteur de traduction du dictionnaire",
+			"disabled": "Désactivé dans les paramètres de confidentialité",
+			"tools": "Outils tiers",
+			"toolsWarning": "Désactiver ces outils peut limiter certaines fonctionnalités d’UTST ou les rendre indisponibles.",
+			"etymology": "Étymologie",
+			"sources": "Sources du dictionnaire",
+			"noSources": "Toutes les sources sont désactivées. Activez-en une dans Paramètres → Dictionnaire."
+		},
+		"he": {
+			"quota": "הגעת למכסת MyMemory. עבור ל-Google בהגדרות או נסה שוב מאוחר יותר.",
+			"tooLong": "MyMemory מקבל עד 1000 תווים לכל תרגום ב-UTST. קצר את הטקסט או עבור לגוגל.",
+			"pair": "MyMemory אינו תומך בצמד שפות זה. בחר שפות שונות או עבור ל-Google.",
+			"rejected": "MyMemory דחתה בקשה זו. בדוק את הטקסט והשפות.",
+			"unavailable": "MyMemory אינו זמין באופן זמני. נסה שוב מאוחר יותר.",
+			"invalid": "MyMemory החזירה תגובה לא חוקית.",
+			"dictionaryEngine": "מנוע תרגום מילון",
+			"disabled": "מושבת בהגדרות הפרטיות",
+			"tools": "כלים של צד שלישי",
+			"toolsWarning": "השבתת הכלים האלה עלולה להגביל חלק מהתכונות של UTST או להשבית אותן.",
+			"etymology": "מקור המילה",
+			"sources": "מקורות המילון",
+			"noSources": "כל המקורות מושבתים. יש להפעיל מקור בהגדרות ← מילון."
+		},
+		"hi": {
+			"quota": "MyMemory कोटा पूरा हो गया. सेटिंग्स में Google पर स्विच करें या बाद में पुनः प्रयास करें।",
+			"tooLong": "MyMemory UTST में प्रति अनुवाद 1000 वर्ण तक स्वीकार करता है। टेक्स्ट को छोटा करें या Google पर स्विच करें।",
+			"pair": "MyMemory इस भाषा युग्म का समर्थन नहीं करता. अलग-अलग भाषाएँ चुनें या Google पर स्विच करें।",
+			"rejected": "MyMemory ने इस अनुरोध को अस्वीकार कर दिया. पाठ और भाषाओं की जाँच करें.",
+			"unavailable": "MyMemory अस्थायी रूप से अनुपलब्ध है. बाद में पुन: प्रयास।",
+			"invalid": "MyMemory ने एक अमान्य प्रतिक्रिया दी.",
+			"dictionaryEngine": "शब्दकोश अनुवाद इंजन",
+			"disabled": "गोपनीयता सेटिंग्स में अक्षम",
+			"tools": "तृतीय-पक्ष के टूल",
+			"toolsWarning": "इन टूल को बंद करने से UTST की कुछ सुविधाएँ सीमित हो सकती हैं या काम करना बंद कर सकती हैं।",
+			"etymology": "शब्द की उत्पत्ति",
+			"sources": "शब्दकोश के स्रोत",
+			"noSources": "सभी स्रोत बंद हैं। सेटिंग्स → शब्दकोश में कोई एक स्रोत चालू करें।"
+		},
+		"hr": {
+			"quota": "Dosegnuta je kvota MyMemory. Prijeđite na Google u postavkama ili pokušajte ponovno kasnije.",
+			"tooLong": "MyMemory prihvaća do 1000 znakova po prijevodu u UTST. Skratite tekst ili se prebacite na Google.",
+			"pair": "MyMemory ne podržava ovaj jezični par. Odaberite druge jezike ili se prebacite na Google.",
+			"rejected": "MyMemory je odbio ovaj zahtjev. Provjerite tekst i jezike.",
+			"unavailable": "MyMemory je privremeno nedostupan. Pokušajte ponovno kasnije.",
+			"invalid": "MyMemory je vratila nevažeći odgovor.",
+			"dictionaryEngine": "Motor za prevođenje rječnika",
+			"disabled": "Onemogućeno u postavkama privatnosti",
+			"tools": "Alati trećih strana",
+			"toolsWarning": "Ako isključite ove alate, neke funkcije UTST-a mogu biti ograničene ili nedostupne.",
+			"etymology": "Etimologija",
+			"sources": "Izvori rječnika",
+			"noSources": "Svi su izvori isključeni. Uključite jedan u odjeljku Postavke → Rječnik."
+		},
+		"hu": {
+			"quota": "Elérte a MyMemory kvótát. Váltson a Google-ra a Beállításokban, vagy próbálja újra később.",
+			"tooLong": "A MyMemory fordításonként legfeljebb 1000 karaktert fogad el UTST-ben. Rövidítse le a szöveget, vagy váltson a Google-ra.",
+			"pair": "A MyMemory nem támogatja ezt a nyelvpárt. Válasszon másik nyelvet, vagy váltson a Google-ra.",
+			"rejected": "A MyMemory elutasította ezt a kérést. Ellenőrizze a szöveget és a nyelveket.",
+			"unavailable": "A MyMemory átmenetileg nem érhető el. Próbálja újra később.",
+			"invalid": "A MyMemory érvénytelen választ adott vissza.",
+			"dictionaryEngine": "Szótár fordító motor",
+			"disabled": "Letiltva az adatvédelmi beállításokban",
+			"tools": "Külső eszközök",
+			"toolsWarning": "Az eszközök kikapcsolásával az UTST egyes funkciói korlátozottan vagy egyáltalán nem érhetők el.",
+			"etymology": "Szóeredet",
+			"sources": "Szótárforrások",
+			"noSources": "Minden forrás ki van kapcsolva. Kapcsoljon be egyet a Beállítások → Szótár menüben."
+		},
+		"id": {
+			"quota": "Kuota MyMemory telah tercapai. Beralih ke Google di Setelan atau coba lagi nanti.",
+			"tooLong": "MyMemory menerima hingga 1000 karakter per terjemahan dalam UTST. Persingkat teks atau beralih ke Google.",
+			"pair": "MyMemory tidak mendukung pasangan bahasa ini. Pilih bahasa lain atau beralih ke Google.",
+			"rejected": "MyMemory menolak permintaan ini. Periksa teks dan bahasanya.",
+			"unavailable": "MyMemory untuk sementara tidak tersedia. Coba lagi nanti.",
+			"invalid": "MyMemory mengembalikan respons yang tidak valid.",
+			"dictionaryEngine": "Mesin terjemahan kamus",
+			"disabled": "Dinonaktifkan dalam pengaturan privasi",
+			"tools": "Alat pihak ketiga",
+			"toolsWarning": "Menonaktifkan alat ini dapat membatasi atau menonaktifkan beberapa fitur UTST.",
+			"etymology": "Etimologi",
+			"sources": "Sumber kamus",
+			"noSources": "Semua sumber dinonaktifkan. Aktifkan salah satu di Pengaturan → Kamus."
+		},
+		"it": {
+			"quota": "Quota MyMemory raggiunta. Passa a Google in Impostazioni o riprova più tardi.",
+			"tooLong": "MyMemory accetta fino a 1000 caratteri per traduzione in UTST. Accorcia il testo o passa a Google.",
+			"pair": "MyMemory non supporta questa combinazione linguistica. Scegli lingue diverse o passa a Google.",
+			"rejected": "MyMemory ha rifiutato questa richiesta. Controlla il testo e le lingue.",
+			"unavailable": "MyMemory è temporaneamente non disponibile. Riprova più tardi.",
+			"invalid": "MyMemory ha restituito una risposta non valida.",
+			"dictionaryEngine": "Motore di traduzione del dizionario",
+			"disabled": "Disabilitato nelle impostazioni sulla privacy",
+			"tools": "Strumenti di terze parti",
+			"toolsWarning": "Disattivando questi strumenti, alcune funzioni di UTST potrebbero essere limitate o non disponibili.",
+			"etymology": "Etimologia",
+			"sources": "Fonti del dizionario",
+			"noSources": "Tutte le fonti sono disattivate. Attivane una in Impostazioni → Dizionario."
+		},
+		"ja": {
+			"quota": "MyMemory クォータに達しました。 [設定] で Google に切り替えるか、後でもう一度試してください。",
+			"tooLong": "MyMemory は、UTST で翻訳ごとに最大 1000 文字を受け入れます。テキストを短くするか、Google に切り替えてください。",
+			"pair": "MyMemory はこの言語ペアをサポートしていません。別の言語を選択するか、Google に切り替えてください。",
+			"rejected": "MyMemory はこのリクエストを拒否しました。テキストと言語を確認してください。",
+			"unavailable": "MyMemory は一時的に利用できません。後でもう一度試してください。",
+			"invalid": "MyMemory が無効な応答を返しました。",
+			"dictionaryEngine": "辞書翻訳エンジン",
+			"disabled": "プライバシー設定で無効になっています",
+			"tools": "サードパーティ製ツール",
+			"toolsWarning": "これらのツールを無効にすると、UTST の一部の機能が制限されたり、使えなくなったりする場合があります。",
+			"etymology": "語源",
+			"sources": "辞書の提供元",
+			"noSources": "すべての提供元が無効です。「設定 → 辞書」で提供元を有効にしてください。"
+		},
+		"ka": {
+			"quota": "MyMemory-ის კვოტა მიღწეულია. გადართეთ Google-ზე პარამეტრებიდან ან სცადეთ მოგვიანებით.",
+			"tooLong": "MyMemory იღებს 1000-მდე სიმბოლოს თითო თარგმანზე UTST-ში. შეამცირეთ ტექსტი ან გადართეთ Google-ზე.",
+			"pair": "MyMemory არ უჭერს მხარს ამ ენების წყვილს. აირჩიეთ სხვადასხვა ენა ან გადაერთეთ Google-ზე.",
+			"rejected": "MyMemory-მა უარყო ეს მოთხოვნა. შეამოწმეთ ტექსტი და ენები.",
+			"unavailable": "MyMemory დროებით მიუწვდომელია. სცადეთ მოგვიანებით.",
+			"invalid": "MyMemory-მა დააბრუნა არასწორი პასუხი.",
+			"dictionaryEngine": "ლექსიკონის მთარგმნელობითი ძრავა",
+			"disabled": "გამორთულია კონფიდენციალურობის პარამეტრებში",
+			"tools": "მესამე მხარის ხელსაწყოები",
+			"toolsWarning": "ამ ხელსაწყოების გამორთვის შემთხვევაში UTST-ის ზოგიერთი ფუნქცია შეიძლება შეიზღუდოს ან მიუწვდომელი გახდეს.",
+			"etymology": "ეტიმოლოგია",
+			"sources": "ლექსიკონის წყაროები",
+			"noSources": "ყველა წყარო გამორთულია. ჩართეთ ერთ-ერთი მენიუში პარამეტრები → ლექსიკონი."
+		},
+		"ko": {
+			"quota": "MyMemory 할당량에 도달했습니다. 설정에서 Google로 전환하거나 나중에 다시 시도하세요.",
+			"tooLong": "MyMemory는 UTST로 번역당 최대 1000자를 허용합니다. 텍스트를 줄이거나 Google로 전환하세요.",
+			"pair": "MyMemory는 이 언어 쌍을 지원하지 않습니다. 다른 언어를 선택하거나 Google로 전환하세요.",
+			"rejected": "MyMemory가 이 요청을 거부했습니다. 텍스트와 언어를 확인하세요.",
+			"unavailable": "MyMemory를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.",
+			"invalid": "MyMemory가 잘못된 응답을 반환했습니다.",
+			"dictionaryEngine": "사전 번역 엔진",
+			"disabled": "개인 정보 보호 설정에서 비활성화됨",
+			"tools": "타사 도구",
+			"toolsWarning": "이 도구를 끄면 UTST의 일부 기능이 제한되거나 작동하지 않을 수 있습니다.",
+			"etymology": "어원",
+			"sources": "사전 출처",
+			"noSources": "모든 출처가 꺼져 있습니다. 설정 → 사전에서 출처를 하나 이상 켜세요."
+		},
+		"mr": {
+			"quota": "MyMemory कोटा गाठला. सेटिंग्जमध्ये Google वर स्विच करा किंवा नंतर पुन्हा प्रयत्न करा.",
+			"tooLong": "MyMemory UTST मध्ये प्रति भाषांतर 1000 वर्णांपर्यंत स्वीकारते. मजकूर लहान करा किंवा Google वर स्विच करा.",
+			"pair": "MyMemory या भाषेच्या जोडीला समर्थन देत नाही. भिन्न भाषा निवडा किंवा Google वर स्विच करा.",
+			"rejected": "MyMemory ने ही विनंती नाकारली. मजकूर आणि भाषा तपासा.",
+			"unavailable": "MyMemory तात्पुरते अनुपलब्ध आहे. नंतर पुन्हा प्रयत्न करा.",
+			"invalid": "MyMemory ने अवैध प्रतिसाद परत केला.",
+			"dictionaryEngine": "शब्दकोश अनुवाद इंजिन",
+			"disabled": "गोपनीयता सेटिंग्जमध्ये अक्षम केले",
+			"tools": "तृतीय पक्षाची साधने",
+			"toolsWarning": "ही साधने बंद केल्यास UTST ची काही वैशिष्ट्ये मर्यादित होऊ शकतात किंवा काम करणे थांबवू शकतात.",
+			"etymology": "शब्दाची व्युत्पत्ती",
+			"sources": "शब्दकोशाचे स्रोत",
+			"noSources": "सर्व स्रोत बंद आहेत. सेटिंग्ज → शब्दकोश येथे एक स्रोत सुरू करा."
+		},
+		"nb": {
+			"quota": "MyMemory-kvoten er nådd. Bytt til Google i Innstillinger eller prøv igjen senere.",
+			"tooLong": "MyMemory godtar opptil 1000 tegn per oversettelse i UTST. Forkort teksten eller bytt til Google.",
+			"pair": "MyMemory støtter ikke dette språkparet. Velg andre språk eller bytt til Google.",
+			"rejected": "MyMemory avviste denne forespørselen. Sjekk teksten og språkene.",
+			"unavailable": "MyMemory er midlertidig utilgjengelig. Prøv igjen senere.",
+			"invalid": "MyMemory returnerte et ugyldig svar.",
+			"dictionaryEngine": "Oversettelsesmotor for ordbok",
+			"disabled": "Deaktivert i personverninnstillingene",
+			"tools": "Tredjepartsverktøy",
+			"toolsWarning": "Hvis du slår av disse verktøyene, kan enkelte funksjoner i UTST bli begrenset eller utilgjengelige.",
+			"etymology": "Etymologi",
+			"sources": "Ordbokkilder",
+			"noSources": "Alle kildene er slått av. Slå på en under Innstillinger → Ordbok."
+		},
+		"ne": {
+			"quota": "MyMemory कोटा पुग्यो। सेटिङहरूमा Google मा स्विच गर्नुहोस् वा पछि फेरि प्रयास गर्नुहोस्।",
+			"tooLong": "MyMemory ले UTST मा प्रति अनुवाद 1000 वर्ण सम्म स्वीकार गर्दछ। पाठ छोटो पार्नुहोस् वा Google मा स्विच गर्नुहोस्।",
+			"pair": "MyMemory ले यो भाषा जोडीलाई समर्थन गर्दैन। विभिन्न भाषाहरू छनौट गर्नुहोस् वा Google मा स्विच गर्नुहोस्।",
+			"rejected": "MyMemory ले यो अनुरोध अस्वीकार गर्यो। पाठ र भाषाहरू जाँच गर्नुहोस्।",
+			"unavailable": "MyMemory अस्थायी रूपमा अनुपलब्ध छ। पछि फेरि प्रयास गर्नुहोस्।",
+			"invalid": "MyMemory ले एउटा अवैध प्रतिक्रिया फर्कायो।",
+			"dictionaryEngine": "शब्दकोश अनुवाद इन्जिन",
+			"disabled": "गोपनीयता सेटिङहरूमा असक्षम पारियो",
+			"tools": "तेस्रो पक्षका उपकरणहरू",
+			"toolsWarning": "यी उपकरणहरू बन्द गर्दा UTST का केही सुविधाहरू सीमित हुन वा काम गर्न छोड्न सक्छन्।",
+			"etymology": "शब्दको उत्पत्ति",
+			"sources": "शब्दकोशका स्रोतहरू",
+			"noSources": "सबै स्रोतहरू बन्द छन्। सेटिङहरू → शब्दकोशमा एउटा स्रोत खोल्नुहोस्।"
+		},
+		"nl": {
+			"quota": "MyMemory-quotum bereikt. Schakel over naar Google via Instellingen of probeer het later opnieuw.",
+			"tooLong": "MyMemory accepteert maximaal 1000 tekens per vertaling in UTST. Kort de tekst in of schakel over naar Google.",
+			"pair": "MyMemory ondersteunt dit talenpaar niet. Kies andere talen of stap over naar Google.",
+			"rejected": "MyMemory heeft dit verzoek afgewezen. Controleer de tekst en talen.",
+			"unavailable": "MyMemory is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+			"invalid": "MyMemory heeft een ongeldig antwoord geretourneerd.",
+			"dictionaryEngine": "Woordenboekvertaalmachine",
+			"disabled": "Uitgeschakeld in privacy-instellingen",
+			"tools": "Hulpmiddelen van derden",
+			"toolsWarning": "Als je deze hulpmiddelen uitschakelt, werken sommige functies van UTST mogelijk minder goed of helemaal niet.",
+			"etymology": "Woordherkomst",
+			"sources": "Woordenboekbronnen",
+			"noSources": "Alle bronnen zijn uitgeschakeld. Schakel een bron in via Instellingen → Woordenboek."
+		},
+		"pl": {
+			"quota": "Osiągnięto limit MyMemory. Przejdź na Google w Ustawieniach lub spróbuj ponownie później.",
+			"tooLong": "MyMemory akceptuje do 1000 znaków na tłumaczenie w UTST. Skróć tekst lub przejdź do Google.",
+			"pair": "MyMemory nie obsługuje tej pary językowej. Wybierz inny język lub przełącz się na Google.",
+			"rejected": "MyMemory odrzuciło to żądanie. Sprawdź tekst i języki.",
+			"unavailable": "Usługa MyMemory jest chwilowo niedostępna. Spróbuj ponownie później.",
+			"invalid": "MyMemory zwróciło nieprawidłową odpowiedź.",
+			"dictionaryEngine": "Silnik tłumaczenia słownika",
+			"disabled": "Wyłączone w ustawieniach prywatności",
+			"tools": "Narzędzia innych firm",
+			"toolsWarning": "Wyłączenie tych narzędzi może ograniczyć działanie niektórych funkcji UTST lub je wyłączyć.",
+			"etymology": "Etymologia",
+			"sources": "Źródła słownika",
+			"noSources": "Wszystkie źródła są wyłączone. Włącz jedno w sekcji Ustawienia → Słownik."
+		},
+		"pt": {
+			"quota": "Cota MyMemory atingida. Mude para o Google em Configurações ou tente novamente mais tarde.",
+			"tooLong": "MyMemory aceita até 1.000 caracteres por tradução em UTST. Encurte o texto ou mude para o Google.",
+			"pair": "MyMemory não suporta este par de idiomas. Escolha idiomas diferentes ou mude para o Google.",
+			"rejected": "MyMemory rejeitou este pedido. Verifique o texto e os idiomas.",
+			"unavailable": "MyMemory está temporariamente indisponível. Tente novamente mais tarde.",
+			"invalid": "MyMemory retornou uma resposta inválida.",
+			"dictionaryEngine": "Mecanismo de tradução de dicionário",
+			"disabled": "Desativado nas configurações de privacidade",
+			"tools": "Ferramentas de terceiros",
+			"toolsWarning": "Desativar estas ferramentas pode limitar ou impedir o funcionamento de alguns recursos do UTST.",
+			"etymology": "Etimologia",
+			"sources": "Fontes do dicionário",
+			"noSources": "Todas as fontes estão desativadas. Ative uma em Configurações → Dicionário."
+		},
+		"ro": {
+			"quota": "Cota MyMemory a fost atinsă. Comutați la Google în Setări sau încercați din nou mai târziu.",
+			"tooLong": "MyMemory acceptă până la 1000 de caractere per traducere în UTST. Scurtați textul sau comutați la Google.",
+			"pair": "MyMemory nu acceptă această pereche de limbi. Alegeți diferite limbi sau comutați la Google.",
+			"rejected": "MyMemory a respins această solicitare. Verificați textul și limbile.",
+			"unavailable": "MyMemory este temporar indisponibilă. Încercați din nou mai târziu.",
+			"invalid": "MyMemory a returnat un răspuns nevalid.",
+			"dictionaryEngine": "Motor de traducere dicţionar",
+			"disabled": "Dezactivat în setările de confidențialitate",
+			"tools": "Instrumente terțe",
+			"toolsWarning": "Dezactivarea acestor instrumente poate limita sau dezactiva unele funcții UTST.",
+			"etymology": "Etimologie",
+			"sources": "Sursele dicționarului",
+			"noSources": "Toate sursele sunt dezactivate. Activează una în Setări → Dicționar."
+		},
+		"ru": {
+			"quota": "Достигнута квота MyMemory. Переключитесь на Google в настройках или повторите попытку позже.",
+			"tooLong": "MyMemory принимает до 1000 символов на перевод в формате UTST. Сократите текст или переключитесь на Google.",
+			"pair": "MyMemory не поддерживает эту языковую пару. Выберите другие языки или переключитесь на Google.",
+			"rejected": "MyMemory отклонил этот запрос. Проверьте текст и языки.",
+			"unavailable": "MyMemory временно недоступен. Повторите попытку позже.",
+			"invalid": "MyMemory вернул неверный ответ.",
+			"dictionaryEngine": "Механизм перевода словарей",
+			"disabled": "Отключено в настройках конфиденциальности",
+			"tools": "Сторонние инструменты",
+			"toolsWarning": "Если отключить эти инструменты, некоторые функции UTST могут работать с ограничениями или стать недоступными.",
+			"etymology": "Этимология",
+			"sources": "Источники словаря",
+			"noSources": "Все источники отключены. Включите хотя бы один в разделе «Настройки → Словарь»."
+		},
+		"sk": {
+			"quota": "Kvóta MyMemory bola dosiahnutá. Prepnite na Google v Nastaveniach alebo to skúste znova neskôr.",
+			"tooLong": "MyMemory akceptuje až 1 000 znakov na preklad v UTST. Skráťte text alebo prepnite na Google.",
+			"pair": "MyMemory nepodporuje tento jazykový pár. Vyberte si iné jazyky alebo prepnite na Google.",
+			"rejected": "MyMemory túto žiadosť zamietla. Skontrolujte text a jazyky.",
+			"unavailable": "MyMemory je dočasne nedostupná. Skúste to znova neskôr.",
+			"invalid": "MyMemory vrátila neplatnú odpoveď.",
+			"dictionaryEngine": "Nástroj na preklad slovníka",
+			"disabled": "Zakázané v nastaveniach ochrany osobných údajov",
+			"tools": "Nástroje tretích strán",
+			"toolsWarning": "Vypnutím týchto nástrojov môžete obmedziť alebo znemožniť používanie niektorých funkcií UTST.",
+			"etymology": "Etymológia",
+			"sources": "Zdroje slovníka",
+			"noSources": "Všetky zdroje sú vypnuté. Zapnite niektorý v ponuke Nastavenia → Slovník."
+		},
+		"sr": {
+			"quota": "Достигнута је квота MyMemory. Пребаците се на Google у подешавањима или покушајте поново касније.",
+			"tooLong": "MyMemory прихвата до 1000 знакова по преводу у УТСТ. Скратите текст или пређите на Google.",
+			"pair": "MyMemory не подржава овај језички пар. Изаберите различите језике или пређите на Google.",
+			"rejected": "MyMemory је одбио овај захтев. Проверите текст и језике.",
+			"unavailable": "MyMemory је привремено недоступан. Покушајте поново касније.",
+			"invalid": "MyMemory је вратио неважећи одговор.",
+			"dictionaryEngine": "Машина за превођење речника",
+			"disabled": "Онемогућено у подешавањима приватности",
+			"tools": "Алатке трећих страна",
+			"toolsWarning": "Ако искључите ове алатке, неке функције UTST-а могу бити ограничене или недоступне.",
+			"etymology": "Етимологија",
+			"sources": "Извори речника",
+			"noSources": "Сви извори су искључени. Укључите један у одељку Подешавања → Речник."
+		},
+		"sv": {
+			"quota": "MyMemory-kvoten uppnådd. Byt till Google i Inställningar eller försök igen senare.",
+			"tooLong": "MyMemory accepterar upp till 1000 tecken per översättning i UTST. Förkorta texten eller byt till Google.",
+			"pair": "MyMemory stöder inte detta språkpar. Välj andra språk eller byt till Google.",
+			"rejected": "MyMemory avvisade denna begäran. Kontrollera texten och språken.",
+			"unavailable": "MyMemory är tillfälligt otillgängligt. Försök igen senare.",
+			"invalid": "MyMemory returnerade ett ogiltigt svar.",
+			"dictionaryEngine": "Översättningsmotor för ordbok",
+			"disabled": "Inaktiverad i sekretessinställningar",
+			"tools": "Verktyg från tredje part",
+			"toolsWarning": "Om du stänger av dessa verktyg kan vissa funktioner i UTST begränsas eller sluta fungera.",
+			"etymology": "Etymologi",
+			"sources": "Ordbokskällor",
+			"noSources": "Alla källor är avstängda. Aktivera en under Inställningar → Ordbok."
+		},
+		"en": {
+			"quota": "MyMemory quota reached. Switch to Google in Settings or try again later.",
+			"tooLong": "MyMemory accepts up to 1000 characters per translation in UTST. Shorten the text or switch to Google.",
+			"pair": "MyMemory does not support this language pair. Choose different languages or switch to Google.",
+			"rejected": "MyMemory rejected this request. Check the text and languages.",
+			"unavailable": "MyMemory is temporarily unavailable. Try again later.",
+			"invalid": "MyMemory returned an invalid response.",
+			"dictionaryEngine": "Dictionary translation engine",
+			"disabled": "Disabled in privacy settings",
+			"tools": "Third-party tools",
+			"toolsWarning": "Disabling these tools may limit or disable some UTST features.",
+			"etymology": "Etymology",
+			"sources": "Dictionary sources",
+			"noSources": "All sources are off. Enable a source in Settings → Dictionary."
+		},
+		"th": {
+			"quota": "ถึงโควต้า MyMemory แล้ว เปลี่ยนไปใช้ Google ในการตั้งค่าหรือลองอีกครั้งในภายหลัง",
+			"tooLong": "MyMemory ยอมรับอักขระได้สูงสุด 1,000 ตัวต่อการแปลใน UTST ย่อข้อความหรือเปลี่ยนไปใช้ Google",
+			"pair": "MyMemory ไม่รองรับคู่ภาษานี้ เลือกภาษาอื่นหรือเปลี่ยนไปใช้ Google",
+			"rejected": "MyMemory ปฏิเสธคำขอนี้ ตรวจสอบข้อความและภาษา",
+			"unavailable": "MyMemory ไม่สามารถใช้งานได้ชั่วคราว ลองอีกครั้งในภายหลัง",
+			"invalid": "MyMemory ส่งคืนการตอบกลับที่ไม่ถูกต้อง",
+			"dictionaryEngine": "เครื่องมือแปลพจนานุกรม",
+			"disabled": "ปิดการใช้งานในการตั้งค่าความเป็นส่วนตัว",
+			"tools": "เครื่องมือของบุคคลที่สาม",
+			"toolsWarning": "การปิดเครื่องมือเหล่านี้อาจทำให้บางฟีเจอร์ของ UTST ทำงานได้จำกัดหรือใช้งานไม่ได้",
+			"etymology": "ที่มาของคำ",
+			"sources": "แหล่งข้อมูลพจนานุกรม",
+			"noSources": "แหล่งข้อมูลทั้งหมดถูกปิดอยู่ โปรดเปิดอย่างน้อยหนึ่งแหล่งในการตั้งค่า → พจนานุกรม"
+		},
+		"tr": {
+			"quota": "MyMemory kotasına ulaşıldı. Ayarlar'dan Google'a geçin veya daha sonra tekrar deneyin.",
+			"tooLong": "MyMemory, UTST'de çeviri başına en fazla 1000 karakter kabul eder. Metni kısaltın veya Google'a geçin.",
+			"pair": "MyMemory bu dil çiftini desteklemiyor. Farklı diller seçin veya Google'a geçin.",
+			"rejected": "MyMemory bu isteği reddetti. Metni ve dilleri kontrol edin.",
+			"unavailable": "MyMemory geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
+			"invalid": "MyMemory geçersiz bir yanıt döndürdü.",
+			"dictionaryEngine": "Sözlük çeviri motoru",
+			"disabled": "Gizlilik ayarlarında devre dışı bırakıldı",
+			"tools": "Üçüncü taraf araçları",
+			"toolsWarning": "Bu araçları kapatırsanız bazı UTST özellikleri kısıtlanabilir veya kullanılamayabilir.",
+			"etymology": "Köken",
+			"sources": "Sözlük kaynakları",
+			"noSources": "Tüm kaynaklar kapalı. Ayarlar → Sözlük bölümünden bir kaynak açın."
+		},
+		"ug": {
+			"quota": "MyMemory نورمىسىغا يەتتى. تەڭشەكتىكى Google غا ئالماشتۇرۇڭ ياكى كېيىن قايتا سىناڭ.",
+			"tooLong": "MyMemory UTST دىكى ھەر بىر تەرجىمىگە 1000 ھەرپنى قوبۇل قىلىدۇ. تېكىستنى قىسقارتىڭ ياكى گۇگۇلغا ئالماشتۇرۇڭ.",
+			"pair": "MyMemory بۇ تىل جۈپتىنى قوللىمايدۇ. ئوخشىمىغان تىللارنى تاللاڭ ياكى Google غا ئالماشتۇرۇڭ.",
+			"rejected": "MyMemory بۇ تەلەپنى رەت قىلدى. تېكىست ۋە تىللارنى تەكشۈرۈڭ.",
+			"unavailable": "MyMemory نى ۋاقتىنچە ئىشلەتكىلى بولمايدۇ. كېيىن قايتا سىناڭ.",
+			"invalid": "MyMemory ئىناۋەتسىز جاۋاب قايتۇردى.",
+			"dictionaryEngine": "لۇغەت تەرجىمە ماتورى",
+			"disabled": "مەخپىيەتلىك تەڭشىكىدە چەكلەنگەن",
+			"tools": "ئۈچىنچى تەرەپ قوراللىرى",
+			"toolsWarning": "بۇ قوراللارنى چەكلىسىڭىز، UTST نىڭ بەزى ئىقتىدارلىرى چەكلىنىشى ياكى ئىشلىمەسلىكى مۇمكىن.",
+			"etymology": "سۆزنىڭ كېلىپ چىقىشى",
+			"sources": "لۇغەت مەنبەلىرى",
+			"noSources": "بارلىق مەنبەلەر چەكلەنگەن. تەڭشەكلەر ← لۇغەتتىن بىر مەنبەنى قوزغىتىڭ."
+		},
+		"uk": {
+			"quota": "Досягнуто квоти MyMemory. Перейдіть до Google у налаштуваннях або повторіть спробу пізніше.",
+			"tooLong": "MyMemory приймає до 1000 символів на переклад у UTST. Скоротіть текст або перейдіть на Google.",
+			"pair": "MyMemory не підтримує цю мовну пару. Виберіть інші мови або перейдіть на Google.",
+			"rejected": "MyMemory відхилив цей запит. Перевірте текст і мови.",
+			"unavailable": "MyMemory тимчасово недоступний. Повторіть спробу пізніше.",
+			"invalid": "MyMemory повернула недійсну відповідь.",
+			"dictionaryEngine": "Механізм перекладу словника",
+			"disabled": "Вимкнено в налаштуваннях конфіденційності",
+			"tools": "Сторонні інструменти",
+			"toolsWarning": "Якщо вимкнути ці інструменти, деякі функції UTST можуть працювати з обмеженнями або стати недоступними.",
+			"etymology": "Етимологія",
+			"sources": "Джерела словника",
+			"noSources": "Усі джерела вимкнено. Увімкніть одне в розділі «Налаштування → Словник»."
+		},
+		"vi": {
+			"quota": "Đã đạt đến hạn ngạch MyMemory. Chuyển sang Google trong Cài đặt hoặc thử lại sau.",
+			"tooLong": "MyMemory chấp nhận tối đa 1000 ký tự cho mỗi bản dịch trong UTST. Rút ngắn văn bản hoặc chuyển sang Google.",
+			"pair": "MyMemory không hỗ trợ cặp ngôn ngữ này. Chọn ngôn ngữ khác hoặc chuyển sang Google.",
+			"rejected": "MyMemory đã từ chối yêu cầu này. Kiểm tra văn bản và ngôn ngữ.",
+			"unavailable": "MyMemory tạm thời không khả dụng. Hãy thử lại sau.",
+			"invalid": "MyMemory trả về phản hồi không hợp lệ.",
+			"dictionaryEngine": "Công cụ dịch từ điển",
+			"disabled": "Đã tắt trong cài đặt quyền riêng tư",
+			"tools": "Công cụ của bên thứ ba",
+			"toolsWarning": "Tắt các công cụ này có thể khiến một số tính năng của UTST bị hạn chế hoặc ngừng hoạt động.",
+			"etymology": "Từ nguyên",
+			"sources": "Nguồn từ điển",
+			"noSources": "Tất cả nguồn đều đã tắt. Hãy bật một nguồn trong Cài đặt → Từ điển."
+		},
+		"zh-CN": {
+			"quota": "MyMemory 配额已用尽。在“设置”中切换到 Google 或稍后重试。",
+			"tooLong": "MyMemory 每次翻译最多接受 1000 个 UTST 字符。缩短文本或切换到 Google。",
+			"pair": "MyMemory 不支持该语言对。选择不同的语言或切换到 Google。",
+			"rejected": "MyMemory 拒绝了此请求。检查文本和语言。",
+			"unavailable": "MyMemory 暂时不可用。稍后再试。",
+			"invalid": "MyMemory 返回无效响应。",
+			"dictionaryEngine": "词典翻译引擎",
+			"disabled": "在隐私设置中禁用",
+			"tools": "第三方工具",
+			"toolsWarning": "停用这些工具可能会限制 UTST 的部分功能，或导致这些功能无法使用。",
+			"etymology": "词源",
+			"sources": "词典来源",
+			"noSources": "所有来源均已关闭。请在“设置 → 词典”中启用一个来源。"
+		},
+		"zh-TW": {
+			"quota": "MyMemory 配額已用盡。在「設定」中切換到 Google 或稍後重試。",
+			"tooLong": "MyMemory 每次翻譯最多接受 1000 個 UTST 字元。縮短文字或切換到 Google。",
+			"pair": "MyMemory 不支援該語言對。選擇不同的語言或切換到 Google。",
+			"rejected": "MyMemory 拒絕了此請求。檢查文字和語言。",
+			"unavailable": "MyMemory 暫時無法使用。稍後再試。",
+			"invalid": "MyMemory 傳回無效回應。",
+			"dictionaryEngine": "字典翻譯引擎",
+			"disabled": "在隱私設定中停用",
+			"tools": "第三方工具",
+			"toolsWarning": "停用這些工具可能會限制 UTST 的部分功能，或導致這些功能無法使用。",
+			"etymology": "詞源",
+			"sources": "字典來源",
+			"noSources": "所有來源均已停用。請在「設定 → 字典」中啟用一個來源。"
+		}
+	};
+	function serviceLabels(code) {
+		return labels$1[regional[code] || code] || labels$1.en;
+	}
+	var categories = [
+		"noun",
+		"verb",
+		"adjective",
+		"adverb",
+		"pronoun",
+		"preposition",
+		"conjunction",
+		"interjection",
+		"article",
+		"determiner",
+		"proper noun",
+		"numeral"
+	];
+	var aliases = new Map(Object.entries({
+		adj: "adjective",
+		adv: "adverb",
+		pron: "pronoun",
+		prep: "preposition",
+		conj: "conjunction",
+		intj: "interjection",
+		interj: "interjection",
+		det: "determiner",
+		name: "proper noun",
+		propn: "proper noun",
+		num: "numeral"
+	}));
+	var labels = new Map(Object.entries({
+		en: categories,
+		fr: [
+			"nom",
+			"verbe",
+			"adjectif",
+			"adverbe",
+			"pronom",
+			"préposition",
+			"conjonction",
+			"interjection",
+			"article",
+			"déterminant",
+			"nom propre",
+			"numéral"
+		],
+		es: [
+			"sustantivo",
+			"verbo",
+			"adjetivo",
+			"adverbio",
+			"pronombre",
+			"preposición",
+			"conjunción",
+			"interjección",
+			"artículo",
+			"determinante",
+			"nombre propio",
+			"numeral"
+		],
+		de: [
+			"Substantiv",
+			"Verb",
+			"Adjektiv",
+			"Adverb",
+			"Pronomen",
+			"Präposition",
+			"Konjunktion",
+			"Interjektion",
+			"Artikel",
+			"Determinativ",
+			"Eigenname",
+			"Zahlwort"
+		],
+		it: [
+			"sostantivo",
+			"verbo",
+			"aggettivo",
+			"avverbio",
+			"pronome",
+			"preposizione",
+			"congiunzione",
+			"interiezione",
+			"articolo",
+			"determinante",
+			"nome proprio",
+			"numerale"
+		],
+		pt: [
+			"substantivo",
+			"verbo",
+			"adjetivo",
+			"advérbio",
+			"pronome",
+			"preposição",
+			"conjunção",
+			"interjeição",
+			"artigo",
+			"determinante",
+			"nome próprio",
+			"numeral"
+		],
+		nl: [
+			"zelfstandig naamwoord",
+			"werkwoord",
+			"bijvoeglijk naamwoord",
+			"bijwoord",
+			"voornaamwoord",
+			"voorzetsel",
+			"voegwoord",
+			"tussenwerpsel",
+			"lidwoord",
+			"determinator",
+			"eigennaam",
+			"telwoord"
+		],
+		ru: [
+			"существительное",
+			"глагол",
+			"прилагательное",
+			"наречие",
+			"местоимение",
+			"предлог",
+			"союз",
+			"междометие",
+			"артикль",
+			"определитель",
+			"имя собственное",
+			"числительное"
+		],
+		uk: [
+			"іменник",
+			"дієслово",
+			"прикметник",
+			"прислівник",
+			"займенник",
+			"прийменник",
+			"сполучник",
+			"вигук",
+			"артикль",
+			"детермінатив",
+			"власна назва",
+			"числівник"
+		],
+		pl: [
+			"rzeczownik",
+			"czasownik",
+			"przymiotnik",
+			"przysłówek",
+			"zaimek",
+			"przyimek",
+			"spójnik",
+			"wykrzyknik",
+			"rodzajnik",
+			"określnik",
+			"nazwa własna",
+			"liczebnik"
+		],
+		zh: [
+			"名词",
+			"动词",
+			"形容词",
+			"副词",
+			"代词",
+			"介词",
+			"连词",
+			"感叹词",
+			"冠词",
+			"限定词",
+			"专有名词",
+			"数词"
+		],
+		ja: [
+			"名詞",
+			"動詞",
+			"形容詞",
+			"副詞",
+			"代名詞",
+			"前置詞",
+			"接続詞",
+			"感動詞",
+			"冠詞",
+			"限定詞",
+			"固有名詞",
+			"数詞"
+		],
+		ko: [
+			"명사",
+			"동사",
+			"형용사",
+			"부사",
+			"대명사",
+			"전치사",
+			"접속사",
+			"감탄사",
+			"관사",
+			"한정사",
+			"고유 명사",
+			"수사"
+		],
+		ar: [
+			"اسم",
+			"فعل",
+			"صفة",
+			"ظرف",
+			"ضمير",
+			"حرف جر",
+			"حرف عطف",
+			"كلمة تعجب",
+			"أداة تعريف أو تنكير",
+			"محدد",
+			"اسم علم",
+			"عدد"
+		],
+		he: [
+			"שם עצם",
+			"פועל",
+			"שם תואר",
+			"תואר הפועל",
+			"כינוי גוף",
+			"מילת יחס",
+			"מילת חיבור",
+			"מילת קריאה",
+			"תווית",
+			"מגדיר",
+			"שם פרטי",
+			"שם מספר"
+		],
+		hi: [
+			"संज्ञा",
+			"क्रिया",
+			"विशेषण",
+			"क्रिया विशेषण",
+			"सर्वनाम",
+			"पूर्वसर्ग",
+			"समुच्चयबोधक",
+			"विस्मयादिबोधक",
+			"उपपद",
+			"निर्धारक",
+			"व्यक्तिवाचक संज्ञा",
+			"संख्यावाचक शब्द"
+		],
+		tr: [
+			"isim",
+			"fiil",
+			"sıfat",
+			"zarf",
+			"zamir",
+			"edat",
+			"bağlaç",
+			"ünlem",
+			"tanımlık",
+			"belirleyici",
+			"özel isim",
+			"sayı sözcüğü"
+		],
+		id: [
+			"nomina",
+			"verba",
+			"adjektiva",
+			"adverbia",
+			"pronomina",
+			"preposisi",
+			"konjungsi",
+			"interjeksi",
+			"artikula",
+			"penentu",
+			"nama diri",
+			"numeralia"
+		],
+		vi: [
+			"danh từ",
+			"động từ",
+			"tính từ",
+			"trạng từ",
+			"đại từ",
+			"giới từ",
+			"liên từ",
+			"thán từ",
+			"mạo từ",
+			"từ hạn định",
+			"danh từ riêng",
+			"số từ"
+		]
+	}));
+	for (const [code, data] of Object.entries(additional)) labels.set(code, data.grammar);
+	labels.set("no", labels.get("nb"));
+	labels.set("tl", labels.get("fil"));
+	function grammarLabel(raw, target) {
+		const key = String(raw).trim().toLowerCase().replace(/\.$/, "");
+		const canonical = aliases.get(key) || key;
+		const index = categories.indexOf(canonical);
+		const local = labels.get(localeKey(target))?.[index];
+		return {
+			text: local || (index >= 0 ? canonical : raw),
+			source: local ? target : index >= 0 ? "en" : "auto"
+		};
 	}
 	function lookupDictionary(word, request = userscriptApi.xmlHttpRequest) {
 		if (!isDictionaryWord(word)) return Promise.reject(new Error("Invalid word"));
@@ -6013,7 +11716,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	}
 	function parseWiktionary(data, word, language, stripHtml) {
 		const base = (language || "").split("-")[0].toLowerCase();
-		const key = data[base] ? base : !base || base === "auto" ? data.en ? "en" : Object.keys(data).length === 1 ? Object.keys(data)[0] : "" : "";
+		const languages = Object.keys(data).filter((code) => Array.isArray(data[code]) && data[code].length);
+		const key = data[base] ? base : (!base || base === "auto") && languages.length === 1 ? languages[0] : "";
 		if (!key || !Array.isArray(data[key])) return [];
 		return [{
 			word,
@@ -6062,37 +11766,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}
 		});
 	}
-	var WIKTAPI_EDITIONS = new Set([
-		"cs",
-		"de",
-		"el",
-		"en",
-		"es",
-		"fr",
-		"id",
-		"it",
-		"ja",
-		"ko",
-		"ku",
-		"ms",
-		"nl",
-		"pl",
-		"pt",
-		"ru",
-		"th",
-		"tr",
-		"vi",
-		"zh"
-	]);
-	function parseWiktApi(data, word, source, edition) {
+	function parseWiktApi(data, word, source, edition, spelling = word) {
 		if (!Array.isArray(data?.definitions)) throw new Error("Invalid dictionary response");
-		const meanings = data.definitions.slice(0, 4).map((entry) => ({
+		const meanings = data.definitions.filter((item) => !item.lang_code || item.lang_code === source).slice(0, 4).map((entry) => ({
 			partOfSpeech: entry.pos || "",
 			definitions: (entry.senses || []).slice(0, 3).map((sense) => ({
 				definition: (sense.glosses || []).filter((value) => typeof value === "string").join("; "),
-				example: sense.examples?.[0]?.text || "",
-				exampleOffsets: sense.examples?.[0]?.bold_text_offsets || [],
-				exampleReference: typeof sense.examples?.[0]?.ref === "string" ? sense.examples[0].ref : "",
+				...dictionaryExample(sense, source === "zh" ? spelling : null),
 				isInflection: Array.isArray(sense.tags) && sense.tags.includes("form-of")
 			})).filter((item) => item.definition)
 		})).filter((meaning) => meaning.definitions.length);
@@ -6104,7 +11784,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			meanings
 		}] : [];
 	}
-	function wiktApiRequest(url, request) {
+	function dictionaryJson(url, request) {
 		return new Promise((resolve, reject) => {
 			try {
 				request({
@@ -6136,19 +11816,120 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}
 		});
 	}
-	async function lookupWiktApi(word, source, edition, request = userscriptApi.xmlHttpRequest) {
-		const lang = String(source || "").split("-")[0].toLowerCase();
+	function detectedWiktLanguage(data) {
+		if (!Array.isArray(data.definitions)) return null;
+		const languages = new Set(data.definitions.map((item) => item?.lang_code));
+		const [code] = languages;
+		return languages.size === 1 && /^[a-z]{2,3}$/.test(code || "") ? code : null;
+	}
+	async function lookupWiktApi(word, source, edition, request = userscriptApi.xmlHttpRequest, spelling = word) {
+		let lang = String(source || "").split("-")[0].toLowerCase();
 		const dictEdition = String(edition || "").split("-")[0].toLowerCase();
-		if (!isDictionaryWord(word) || !/^[a-z]{2,3}$/.test(lang) || !WIKTAPI_EDITIONS.has(dictEdition)) return [];
+		if (!isDictionaryWord(word) || lang !== "auto" && !/^[a-z]{2,3}$/.test(lang) || !WIKTAPI_EDITIONS.has(dictEdition)) return [];
 		const base = `https://api.wiktapi.dev/v1/${dictEdition}/word/${encodeURIComponent(word)}`;
-		const data = await wiktApiRequest(`${base}/definitions?lang=${encodeURIComponent(lang)}`, request);
+		const data = await dictionaryJson(`${base}/definitions${lang === "auto" ? "" : `?lang=${encodeURIComponent(lang)}`}`, request);
 		if (!data) return [];
-		const entries = parseWiktApi(data, word, lang, dictEdition);
-		if (entries.some((entry) => entry.meanings.some((meaning) => meaning.definitions.some((item) => item.isInflection)))) try {
-			const lemmas = ((await wiktApiRequest(`${base}?lang=${encodeURIComponent(lang)}`, request))?.entries || []).flatMap((entry) => entry.senses || []).filter((sense) => sense.tags?.includes("form-of") && (sense.glosses || []).some((gloss) => /^(?:plural|singular|inflection|inflected|form|pluriel|féminin|masculin|forme)\b/i.test(gloss))).flatMap((sense) => (sense.form_of || []).map((item) => item.word)).filter((lemma) => isDictionaryWord(lemma) && lemma.toLocaleLowerCase() !== word.toLocaleLowerCase());
-			if (lemmas.length) entries[0].meanings[0].definitions[0].lemma = lemmas[0];
+		if (lang === "auto") lang = detectedWiktLanguage(data);
+		if (!lang) return [];
+		const entries = parseWiktApi(data, word, lang, dictEdition, spelling);
+		if (entries.some(hasInflection)) try {
+			const full = await dictionaryJson(`${base}?lang=${encodeURIComponent(lang)}`, request);
+			addWiktDetails(entries[0], full);
 		} catch {}
 		return entries;
+	}
+	async function supplementEdition(entry, target, request) {
+		const { localizedEntry, ...primary } = entry;
+		const { sourceLanguage: language, definitionLanguage: edition } = primary;
+		const word = entry.lookupWord || entry.word;
+		if (edition !== language || hasInflection(entry)) return entry;
+		const [native, display] = wiktEditions(language, target);
+		const base = "https://api.wiktapi.dev/v1/" + native + "/word/" + encodeURIComponent(word);
+		const [details, localized] = await Promise.all([dictionaryJson(base + "?lang=" + encodeURIComponent(language), request).catch(() => null), localizedEntry ? [localizedEntry] : display ? lookupWiktApi(word, language, display, request, entry.word).catch(() => []) : []]);
+		if (details) addWiktDetails(primary, details);
+		const result = combineEditions(primary, localized[0], toolEnabled("dictionaryGoogle"));
+		return entry.lookupWord ? {
+			...result,
+			word: entry.word,
+			lookupWord: word
+		} : result;
+	}
+	async function enrichPronunciation(entry, request, readings) {
+		if (entry.sourceLanguage !== "zh" || entry.pinyin || !toolEnabled("wiktApi")) return entry;
+		const word = entry.lookupWord || entry.word;
+		const edition = entry.source === "wiktapi" ? entry.definitionLanguage : "en";
+		if (!isDictionaryWord(word) || !WIKTAPI_EDITIONS.has(edition)) return entry;
+		const url = "https://api.wiktapi.dev/v1/" + edition + "/word/" + encodeURIComponent(word) + "?lang=zh";
+		if (!readings.has(url)) readings.set(url, dictionaryJson(url, request).catch(() => null));
+		const reading = mandarinReading((await readings.get(url))?.entries, entry.phonetic);
+		return reading ? {
+			...entry,
+			...reading,
+			wiktPronunciation: true
+		} : entry;
+	}
+	async function supplementJapanese(entry, request, target, stripHtml) {
+		if (japaneseExample([entry])) return entry;
+		if (!toolEnabled("wiktApi")) {
+			if (!toolEnabled("wiktionary") || entry.source === "wiktionary") return entry;
+			const supplement = japaneseExample(await lookupWiktionary(entry.word, "ja", stripHtml, request));
+			return supplement ? {
+				...entry,
+				supplement: {
+					...supplement,
+					definitionLanguage: "en"
+				}
+			} : entry;
+		}
+		const candidates = [];
+		if (entry.source !== "wiktapi") candidates.push([entry.word, "ja"]);
+		if (entry.source === "jisho" && entry.phonetic !== entry.word && isDictionaryWord(entry.phonetic)) candidates.push([entry.phonetic, "ja"]);
+		if (!(entry.source === "wiktapi" && (entry.definitionLanguage === "en" || target === "en"))) candidates.push([entry.word, "en"]);
+		for (const [title, edition] of candidates) {
+			const supplement = japaneseExample(await lookupWiktApi(title, "ja", edition, request).catch(() => []));
+			if (supplement) return {
+				...entry,
+				supplement
+			};
+		}
+		return entry;
+	}
+	async function supplementEntry(entry, target, request, readings, stripHtml) {
+		if (entry.sourceLanguage === "zh" && entry.definitionLanguage !== "zh") return enrichPronunciation(entry, request, readings);
+		const updated = entry.source === "wiktapi" ? await supplementEdition(entry, target, request) : entry;
+		if (updated.sourceLanguage === "ja") return supplementJapanese(updated, request, target, stripHtml);
+		return updated;
+	}
+	async function enrichDictionaryEntries(entries, target, request, onIncomplete = () => {}, stripHtml = (value) => value.replace(/<[^>]*>/g, "")) {
+		const pages = new Map();
+		const readings = new Map();
+		const counts = new Map();
+		const jobs = entries.map(async (entry) => {
+			const { word, sourceLanguage: language } = entry;
+			const key = JSON.stringify([word, language]);
+			if (toolEnabled("wiktionary") && isDictionaryWord(word) && usableEntry(entry) && !pages.has(key)) {
+				pages.set(key, fetchRelations(word, language, request));
+				counts.set(key, new Map());
+			}
+			return {
+				updated: await supplementEntry(entry, target, request, readings, stripHtml).catch(() => entry),
+				key,
+				page: await pages.get(key)
+			};
+		});
+		return (await Promise.all(jobs)).map(({ updated, key, page }) => {
+			if (page === null) onIncomplete();
+			const related = applyRelations(updated, page, counts.get(key));
+			if (page?.pinyin && !updated.pinyin && !updated.phonetic && entries.length === 1) return {
+				...related,
+				pinyin: page.pinyin,
+				relationEdition: page.edition
+			};
+			return related;
+		});
+	}
+	function hasInflection(entry) {
+		return entry.meanings.some((meaning) => meaning.definitions.some((item) => item.isInflection));
 	}
 	function exampleSegments(text, word, offsets = []) {
 		const chars = Array.from(text);
@@ -6180,21 +11961,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		});
 		return segments;
 	}
-	function normalizeDictionaryWord(word, language = "auto") {
-		const code = String(language || "auto").toLowerCase().split("-")[0];
-		if (![
-			"fr",
-			"it",
-			"ca",
-			"auto"
-		].includes(code)) return word;
-		const prefixes = code === "it" ? /^(?:l|d|all|dall|dell|nell|sull|un)['’]/iu : code === "ca" ? /^(?:l|d|s|n|m|t)['’]/iu : /^(?:l|d|j|m|n|s|t|c|qu|lorsqu|puisqu|jusqu|quoiqu)['’]/iu;
-		return String(word).replace(prefixes, "");
-	}
 	async function lookupFreeDictionary(word, source, request = userscriptApi.xmlHttpRequest) {
 		const lang = String(source || "").split("-")[0].toLowerCase();
 		if (!isDictionaryWord(word) || !/^[a-z]{2,3}$/.test(lang)) return [];
-		const data = await wiktApiRequest(`https://freedictionaryapi.com/api/v1/entries/${encodeURIComponent(lang)}/${encodeURIComponent(word)}`, request);
+		const data = await dictionaryJson(`https://freedictionaryapi.com/api/v1/entries/${encodeURIComponent(lang)}/${encodeURIComponent(word)}`, request);
 		if (!data) return [];
 		if (!Array.isArray(data.entries)) throw new Error("Invalid dictionary response");
 		return data.entries.slice(0, 3).map((entry) => ({
@@ -6210,6 +11980,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				synonyms: entry.synonyms || [],
 				antonyms: entry.antonyms || [],
 				definitions: (entry.senses || []).slice(0, 3).map((sense) => ({
+					lemma: freeDictionaryLemma(sense),
 					definition: sense.definition || "",
 					example: sense.examples?.[0] || "",
 					synonyms: sense.synonyms || [],
@@ -6218,13 +11989,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}]
 		})).filter((entry) => entry.meanings[0].definitions.length);
 	}
-	function wordAtOffset(text, offset, language = "auto") {
-		if (typeof text !== "string" || !Number.isInteger(offset) || offset < 0 || offset > text.length) return "";
-		for (const match of text.matchAll(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)) {
-			if (offset >= match.index && offset < match.index + match[0].length) return normalizeDictionaryWord(match[0], language);
-			if (offset === text.length && offset === match.index + match[0].length) return normalizeDictionaryWord(match[0], language);
-		}
-		return "";
+	function isJapanese(text, language) {
+		return /^ja(?:-|$)/i.test(language) || language === "auto" && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
 	}
 	function dictionaryCandidates(word, source) {
 		let lower;
@@ -6235,30 +12001,230 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		}
 		return lower === word ? [word] : [word, lower];
 	}
-	function dictionaryChecks(candidate, source, target, stripHtml, providers) {
+	function createDictionaryCache(limit = 80, ttl = 3e5, now = Date.now) {
+		const entries = new Map();
+		const duration = () => typeof ttl === "function" ? ttl() : ttl;
+		const key = (word, source, target) => JSON.stringify([
+			word,
+			source,
+			target
+		]);
+		return {
+			clear: () => entries.clear(),
+			get(word, source, target) {
+				const id = key(word, source, target);
+				const item = entries.get(id);
+				if (!item) return null;
+				if (now() - item.time >= duration()) {
+					entries.delete(id);
+					return null;
+				}
+				entries.delete(id);
+				entries.set(id, item);
+				return item.value;
+			},
+			set(word, source, target, value) {
+				if (!duration() || !value.length) return;
+				const id = key(word, source, target);
+				entries.delete(id);
+				entries.set(id, {
+					value,
+					time: now()
+				});
+				while (entries.size > limit) entries.delete(entries.keys().next().value);
+			}
+		};
+	}
+	var dictionaryCache = createDictionaryCache(80, cacheTTL);
+	var cacheRevision = 0;
+	onPreferenceChange((key) => {
+		if (key === "trigger") return;
+		cacheRevision++;
+		dictionaryCache.clear();
+	});
+	function createAbortableDictionaryRequest(signal, request = userscriptApi.xmlHttpRequest) {
+		return (options) => {
+			let handle;
+			let settled = false;
+			const finish = (type, response) => {
+				if (settled) return;
+				settled = true;
+				signal.removeEventListener("abort", abort);
+				options[type]?.(response);
+			};
+			const abort = () => {
+				finish("onabort");
+				handle?.abort?.();
+			};
+			if (signal.aborted) {
+				abort();
+				return { abort() {} };
+			}
+			signal.addEventListener("abort", abort, { once: true });
+			try {
+				handle = request({
+					...options,
+					onload: (value) => finish("onload", value),
+					onerror: (value) => finish("onerror", value),
+					ontimeout: (value) => finish("ontimeout", value),
+					onabort: (value) => finish("onabort", value)
+				});
+				if (signal.aborted) handle?.abort?.();
+			} catch (error) {
+				signal.removeEventListener("abort", abort);
+				throw error;
+			}
+			return { abort };
+		};
+	}
+	async function lookupOpenDictionary(word, request = userscriptApi.xmlHttpRequest) {
+		if (!isDictionaryWord(word)) return [];
+		return parseOpenDictionary(await dictionaryJson(openDictionaryEndpoint(word), request), word);
+	}
+	async function lookupJisho(word, request = userscriptApi.xmlHttpRequest) {
+		if (!isDictionaryWord(word)) return [];
+		return parseJisho(await dictionaryJson("https://jisho.org/api/v1/search/words?keyword=" + encodeURIComponent(word), request), word);
+	}
+	async function preferNativeEdition(entries, edition, word, request, lookup) {
+		const detected = entries[0].sourceLanguage;
+		if (detected === edition || !WIKTAPI_EDITIONS.has(detected)) return entries;
+		try {
+			const native = await lookup(word, detected, detected, request);
+			if (native?.length) return [{
+				...native[0],
+				localizedEntry: entries[0]
+			}];
+		} catch {}
+		return entries;
+	}
+	async function lookupEditions(word, source, target, request, lookup = lookupWiktApi, spelling = word) {
+		let responded = false;
+		const editions = wiktEditions(source, target);
+		if (source !== "auto" && !editions.includes("en")) editions.push("en");
+		for (const edition of editions) try {
+			const entries = await lookup(word, source, edition, request, spelling);
+			if (entries?.length) {
+				if (source !== "auto") return entries;
+				return preferNativeEdition(entries, edition, word, request, lookup);
+			}
+			responded = true;
+		} catch {}
+		if (!responded) throw new Error("Dictionary unavailable");
+		return [];
+	}
+	function usableEntry(entry) {
+		return entry.meanings?.some((meaning) => meaning.definitions?.some((item) => item.definition && !item.lemma && !item.isInflection));
+	}
+	async function lookupBaseWord(word, language, target, request, stripHtml) {
+		const providers = [];
+		if (toolEnabled("wiktApi")) providers.push(() => lookupEditions(word, language, target, request));
+		if (toolEnabled("freeDictionary")) providers.push(() => lookupFreeDictionary(word, language, request));
+		if (toolEnabled("wiktionary")) providers.push(() => lookupWiktionary(word, language, stripHtml, request));
+		for (const lookup of providers) {
+			const usable = (await lookup().catch(() => [])).filter(usableEntry);
+			if (usable.length) return usable;
+		}
+		return [];
+	}
+	async function lookupLemmaEntries(entries, source, target, request, stripHtml) {
+		const known = new Set(entries.map((entry) => lemmaTitle(entry.word || "")));
+		const candidates = entries.flatMap((entry) => (entry.meanings || []).flatMap((meaning) => meaning.definitions || [])).map((item) => item?.lemma).filter(isDictionaryWord).map(lemmaTitle);
+		const lemmas = [...new Set(candidates)].filter((word) => !known.has(word)).slice(0, 2);
+		if (!lemmas.length) return entries;
+		const language = entries[0].sourceLanguage || source;
+		const extra = (await Promise.all(lemmas.map((word) => lookupBaseWord(word, language, target, request, stripHtml)))).flat().slice(0, 2);
+		return [...entries.slice(0, 3 - extra.length), ...extra];
+	}
+	function dictionaryChecks(candidate, source, target, stripHtml, providers, request) {
 		const checks = [];
 		const language = source.split("-")[0].toLowerCase();
-		if (source !== "auto" && language !== "en") checks.push(() => (providers.wiktApi || lookupWiktApi)(candidate, source, target));
-		if (language === "en") checks.push(() => (providers.dictionary || lookupDictionary)(candidate));
-		if (source !== "auto") checks.push(() => (providers.freeDictionary || lookupFreeDictionary)(candidate, source));
-		checks.push(() => (providers.wiktionary || lookupWiktionary)(candidate, source, stripHtml));
+		if (isJapanese(candidate, language) && toolEnabled("jisho")) checks.push(() => (providers.jisho || lookupJisho)(candidate, request));
+		if (language === "en" && toolEnabled("openDictionary")) checks.push(() => (providers.openDictionary || lookupOpenDictionary)(candidate, request));
+		if (language === "en" && toolEnabled("dictionary")) checks.push(() => (providers.dictionary || lookupDictionary)(candidate, request));
+		else if (toolEnabled("wiktApi")) checks.push(() => lookupEditions(candidate, source, target, request, providers.wiktApi));
+		if (source !== "auto" && toolEnabled("freeDictionary")) checks.push(() => (providers.freeDictionary || lookupFreeDictionary)(candidate, source, request));
+		if (toolEnabled("wiktionary")) checks.push(() => (providers.wiktionary || lookupWiktionary)(candidate, source, stripHtml, request));
 		return checks;
 	}
-	async function lookupWithCaseFallback(word, source, target, stripHtml, providers = {}, isCurrent = () => true) {
+	function firstEntry(checks, isCurrent, controller) {
+		if (!checks.length) return Promise.resolve([]);
+		return new Promise((resolve) => {
+			let next = 0, pending = 0, timer;
+			let result = null;
+			function finish(value) {
+				clearTimeout(timer);
+				resolve(value);
+				controller.abort();
+			}
+			function advance(entries) {
+				if (controller.signal.aborted) return;
+				pending--;
+				if (!isCurrent()) return finish([]);
+				if (entries?.length) return finish(entries);
+				if (entries) result = [];
+				if (next < checks.length) launch();
+				else if (!pending) finish(result);
+			}
+			function launch() {
+				clearTimeout(timer);
+				if (!isCurrent()) return finish([]);
+				const check = checks[next++];
+				pending++;
+				if (next < checks.length) timer = setTimeout(launch, 350);
+				Promise.resolve().then(check).then(advance, () => advance(null));
+			}
+			controller.signal.addEventListener("abort", () => {
+				clearTimeout(timer);
+				resolve(result);
+			}, { once: true });
+			launch();
+		});
+	}
+	async function boundedLookup(signal, request, run) {
+		if (signal?.aborted) return [];
+		const controller = new AbortController();
+		const stop = () => controller.abort();
+		signal?.addEventListener("abort", stop, { once: true });
+		const deadline = setTimeout(stop, 4e3);
+		try {
+			return await run(createAbortableDictionaryRequest(controller.signal, request), controller);
+		} finally {
+			clearTimeout(deadline);
+			signal?.removeEventListener("abort", stop);
+		}
+	}
+	async function lookupChineseVariant(word, target, scoped, signal, stripHtml) {
+		const title = await traditionalTitle(word, (url) => dictionaryJson(url, scoped)).catch(() => null);
+		if (!title || signal.aborted) return [];
+		let entries = [];
+		if (toolEnabled("wiktApi")) entries = await lookupEditions(title, "zh", target, scoped, lookupWiktApi, word).catch(() => []);
+		if (!entries.length && !signal.aborted) entries = await lookupWiktionary(title, "zh", stripHtml, scoped).catch(() => []);
+		return entries.map((entry) => ({
+			...entry,
+			word,
+			lookupWord: title
+		}));
+	}
+	async function lookupWithCaseFallback(word, source, target, stripHtml, providers = {}, isCurrent = () => true, request = userscriptApi.xmlHttpRequest, signal) {
+		const cancelled = () => signal?.aborted || !isCurrent();
+		source = dictionaryLanguage(source, word);
+		if (cancelled()) return [];
 		let successful = false;
-		for (const candidate of dictionaryCandidates(word, source)) for (const check of dictionaryChecks(candidate, source, target, stripHtml, providers)) {
-			if (!isCurrent()) return [];
-			try {
-				const entries = await check();
-				successful = true;
-				if (!isCurrent()) return [];
-				if (entries.length) return entries;
-			} catch {}
+		for (const candidate of dictionaryCandidates(word, source)) {
+			const entries = await boundedLookup(signal, request, (scoped, controller) => firstEntry(dictionaryChecks(candidate, source, target, stripHtml, providers, scoped), isCurrent, controller));
+			if (cancelled()) return [];
+			if (entries?.length) return entries;
+			if (entries) successful = true;
+		}
+		if (source === "zh" && toolEnabled("wiktionary")) {
+			const entries = await boundedLookup(signal, request, (scoped, controller) => lookupChineseVariant(word, target, scoped, controller.signal, stripHtml));
+			if (cancelled()) return [];
+			if (entries.length) return entries;
 		}
 		if (!successful) throw new Error("Dictionary unavailable");
 		return [];
 	}
-	function createDictionaryPanel({ documentRef, container, getLanguage, getSourceLanguage = () => "auto", getTargetLanguage = () => "en", getWordTargetLanguage = getTargetLanguage, translateDictionary, speechApi, speakerId, isEnabled = () => true, onResultsChange = () => {} }) {
+	function createDictionaryPanel({ documentRef, container, getLanguage, getSourceLanguage = () => "auto", getTargetLanguage = () => "en", getWordTargetLanguage = getTargetLanguage, translateDictionary, speechApi, speakerId, isEnabled = () => true, onResultsChange = () => {}, onActivityChange = () => {}, onClear = () => {} }) {
 		const area = documentRef.createElement("section");
 		area.className = "utst-dictionary";
 		const title = documentRef.createElement("h3");
@@ -6274,8 +12240,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		let lastTarget = "";
 		let lastOptions = null;
 		let cancelTranslations = [];
+		let lookupController = null;
+		let clickTimer;
 		function labels() {
-			const [titleText, loading, missing, error, synonyms, antonyms, audio, wiki] = dictionaryMessages[String(getLanguage() || "en").toLowerCase().split("-")[0]] || dictionaryMessages.en;
+			const [titleText, loading, missing, error, synonyms, antonyms, audio, wiki] = dictionaryMessages[localeKey(String(getLanguage() || "en"))] || dictionaryMessages.en;
 			return {
 				title: titleText,
 				loading,
@@ -6287,12 +12255,26 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				wiki
 			};
 		}
+		function showDictionaryError(message) {
+			const notice = documentRef.createElement("p");
+			notice.className = "utst-dictionary-hint";
+			results.replaceChildren(notice);
+			showNotice(notice, message, getLanguage(), { onDismiss: clear });
+		}
 		function refresh() {
 			title.textContent = labels().title;
+			if (lastWord && !activeSources().length) {
+				showDictionaryError(serviceLabels(getLanguage()).noSources);
+				return;
+			}
 			if (lastWord && lastTarget !== getTargetLanguage()) reload();
 		}
 		function clear() {
+			clearTimeout(clickTimer);
 			generation++;
+			lookupController?.abort();
+			lookupController = null;
+			onClear();
 			cancelTranslations.forEach((cancel) => cancel());
 			cancelTranslations = [];
 			lastWord = "";
@@ -6301,6 +12283,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (activeSpeaker === speakerId || activeSpeaker === `${speakerId}-translated`) speechApi.stopSpeaking();
 			results.replaceChildren();
 			area.classList.add("utst-dictionary-empty");
+			onActivityChange(false);
 			onResultsChange(false);
 		}
 		function line(parent, tag, value, className = "") {
@@ -6341,34 +12324,29 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			field.innerHTML = String(value).replace(/<[^>]*>/g, "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 			return field.value.trim();
 		}
-		function translateInto(element, text, source, target, keepOriginal, id, onTranslated = () => {}) {
+		function translationFailed(id, error) {
+			if (id !== generation) return true;
+			if (error?.cause === "HTTP 429" && !results.querySelector(".utst-quota-notice")) {
+				const notice = documentRef.createElement("p");
+				notice.className = "utst-dictionary-hint utst-quota-notice";
+				showNotice(notice, error.message, getLanguage());
+				results.prepend(notice);
+			}
+			return Boolean(error);
+		}
+		function translateInto(element, text, source, target, id, onTranslated = () => {}) {
 			if (!text || !translateDictionary || !target || source.toLowerCase() === target.toLowerCase()) return;
-			const cancel = translateDictionary(text, source, target, (translated, _target, error) => {
-				if (id !== generation || error || !translated?.trim()) return;
-				if (keepOriginal) line(element, "span", translated, "utst-dictionary-example-translation");
-				else element.textContent = translated;
+			trackTranslation(translateDictionary(text, source, target, (translated, _target, error) => {
+				if (translationFailed(id, error) || !translated?.trim()) return;
+				element.textContent = translated;
 				onTranslated();
-			});
-			if (typeof cancel === "function") cancelTranslations.push(cancel);
+			}));
 		}
 		function reload() {
 			if (lastWord) search(lastWord, lastOptions);
 		}
 		function refreshSource() {
 			if (lastWord && !lastOptions && lastSource !== getSourceLanguage()) search(lastWord);
-		}
-		async function lookupLemmaEntries(entries, source, target) {
-			const lemmas = [...new Set(entries.flatMap((entry) => (entry.meanings || []).flatMap((meaning) => (meaning.definitions || []).map((item) => item.lemma).filter(Boolean))))].slice(0, 2);
-			if (!lemmas.length) return entries;
-			const usable = (await Promise.all(lemmas.map(async (lemma) => {
-				const language = entries[0].sourceLanguage || source;
-				if (entries[0].source === "wiktapi") try {
-					const rich = await lookupWiktApi(lemma, language, target);
-					if (rich.length) return rich;
-				} catch {}
-				return lookupWiktionary(lemma, language, stripHtml).catch(() => []);
-			}))).flat().filter((entry) => entry.meanings?.some((meaning) => meaning.definitions?.some((item) => item.definition && !item.lemma)));
-			return [...entries, ...usable];
 		}
 		function trackTranslation(cancel) {
 			if (typeof cancel === "function") cancelTranslations.push(cancel);
@@ -6388,7 +12366,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (!needsTranslation(wordLang, wordTarget)) return;
 			const subtitle = line(header, "span", "", "utst-dictionary-word-translation");
 			trackTranslation(translateDictionary(wordText, wordLang, wordTarget, (translated, _resolved, error) => {
-				if (context.id !== generation || error || !translated?.trim()) return;
+				if (translationFailed(context.id, error) || !translated?.trim()) return;
 				const value = translated.trim();
 				subtitle.appendChild(documentRef.createTextNode(value));
 				const translatedPlay = makeSpeakerButton(`${context.messages.audio}: ${value}`, "utst-dictionary-play-translated");
@@ -6400,7 +12378,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const wordLang = entry.sourceLanguage || context.source;
 			if (!needsTranslation(wordLang, context.target)) return;
 			trackTranslation(translateDictionary(entry.word || context.word, wordLang, context.target, (translated, _resolved, error) => {
-				if (context.id !== generation || error || !translated?.trim()) return;
+				if (translationFailed(context.id, error) || !translated?.trim()) return;
 				exampleState.word = translated.trim();
 				exampleState.examples.forEach(({ element, text }) => drawExample(element, text, exampleState.word));
 			}));
@@ -6413,7 +12391,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const exampleLang = entry.sourceLanguage || "en";
 			if (!translateDictionary || !context.target || exampleLang.toLowerCase() === context.target.toLowerCase()) return;
 			trackTranslation(translateDictionary(definition.example, exampleLang, context.target, (translated, _resolved, error) => {
-				if (context.id !== generation || error || !translated?.trim()) return;
+				if (translationFailed(context.id, error) || !translated?.trim()) return;
 				const translatedEl = line(example, "span", "", "utst-dictionary-example-translation");
 				exampleState.examples.push({
 					element: translatedEl,
@@ -6424,21 +12402,98 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}));
 		}
 		function renderRelatedWords(group, meaning, messages) {
-			for (const [key, label] of [["synonyms", messages.synonyms], ["antonyms", messages.antonyms]]) {
-				const words = [...new Set([...meaning[key] || [], ...(meaning.definitions || []).flatMap((item) => item[key] || [])])].slice(0, 8);
-				if (words.length) line(group, "p", `${label}: ${words.join(", ")}`, "utst-dictionary-related");
+			for (const key of ["synonyms", "antonyms"]) {
+				const values = [...meaning[key] || [], ...(meaning.definitions || []).flatMap((item) => item[key] || [])];
+				const words = [...new Set(values.filter((value) => typeof value === "string" && value.trim()).map((value) => value.trim()))];
+				if (!words.length) continue;
+				const row = line(group, "div", "", "utst-dictionary-related utst-" + key);
+				line(row, "strong", messages[key]);
+				const list = line(row, "ul", "");
+				for (const word of words.slice(0, 8)) line(list, "li", word);
+				if (words.length > 8) {
+					const more = line(row, "details", "", "utst-dictionary-detail");
+					line(more, "summary", "+" + (words.length - 8) + " · " + messages[key]);
+					const rest = line(more, "ul", "");
+					for (const word of words.slice(8)) line(rest, "li", word);
+				}
 			}
 		}
-		function renderMeaning(meaning, entry, context, exampleState) {
-			const group = documentRef.createElement("div");
-			group.className = "utst-dictionary-meaning";
-			results.appendChild(group);
-			if (meaning.partOfSpeech) translateInto(line(group, "span", meaning.partOfSpeech, "utst-dictionary-part"), meaning.partOfSpeech, "en", context.target, false, context.id, context.markTranslated);
-			for (const definition of (meaning.definitions || []).slice(0, 3)) {
-				if (definition.definition) translateInto(line(group, "p", definition.definition, "utst-dictionary-definition"), definition.definition, entry.definitionLanguage || "en", context.target, false, context.id, context.markTranslated);
-				if (definition.example) renderExample(group, definition, entry, context, exampleState);
+		function renderMeanings(parent, entry, context, exampleState) {
+			const meanings = (entry.meanings || []).slice(0, 4);
+			const state = {
+				number: meanings.reduce((sum, meaning) => sum + Math.min(meaning.definitions?.length || 0, 3), 0) > 1 ? 1 : 0,
+				examples: []
+			};
+			for (const meaning of meanings) renderMeaning(parent, meaning, entry, context, state);
+			if (state.examples.length && !exampleState.started) {
+				exampleState.started = true;
+				translateExampleWord(entry, context, exampleState);
 			}
-			renderRelatedWords(group, meaning, context.messages);
+			for (const { body, definition } of state.examples) renderExample(body, definition, entry, context, exampleState);
+		}
+		function renderMeaning(parent, meaning, entry, context, state) {
+			const group = line(parent, "div", "", "utst-dictionary-meaning");
+			if (meaning.partOfSpeech) {
+				const label = grammarLabel(meaning.partOfSpeech, context.target);
+				translateInto(line(group, "span", label.text, "utst-dictionary-part"), label.text, label.source, context.target, context.id, context.markTranslated);
+			}
+			for (const definition of (meaning.definitions || []).slice(0, 3)) {
+				const sense = line(group, "div", "", "utst-dictionary-sense");
+				if (state.number) line(sense, "span", String(state.number++), "utst-sense-number");
+				const body = line(sense, "div", "", "utst-sense-body");
+				if (definition.definition) translateInto(line(body, "p", definition.definition, "utst-dictionary-definition"), definition.definition, entry.definitionLanguage || "en", context.target, context.id, context.markTranslated);
+				if (definition.example) state.examples.push({
+					body,
+					definition
+				});
+			}
+			renderRelatedWords(line(meaning.definitions?.length === 1 ? group.querySelector(".utst-sense-body") : group, "div", "", "utst-relation-list"), meaning, context.messages);
+		}
+		function addDetail(heading, load, tag = "p", parent = results) {
+			const details = documentRef.createElement("details");
+			details.className = "utst-dictionary-detail";
+			line(details, "summary", heading);
+			const body = line(details, tag, "");
+			details.addEventListener("toggle", () => {
+				if (details.open && !body.textContent) load(body);
+			});
+			parent.appendChild(details);
+		}
+		function editionLabel(context, code) {
+			let language = code;
+			try {
+				language = new Intl.DisplayNames([getLanguage()], { type: "language" }).of(code);
+			} catch {}
+			return context.messages.wiki + " · " + language;
+		}
+		function renderOpenDetails(entry, context) {
+			if (entry.etymology) addDetail(serviceLabels(getLanguage()).etymology, (body) => {
+				if (context.id !== generation) return;
+				body.textContent = entry.etymology;
+				translateInto(body, entry.etymology, "en", context.target, context.id, context.markTranslated);
+			});
+			if (context.shownTranslations || context.target === "en") return;
+			context.shownTranslations = true;
+			addDetail(editionLabel(context, context.target), async (body) => {
+				if (context.signal.aborted || !toolEnabled("openDictionary")) return;
+				body.textContent = context.messages.loading;
+				try {
+					if (!entry.translations) {
+						const request = createAbortableDictionaryRequest(context.signal);
+						const data = await dictionaryJson(openDictionaryEndpoint(entry.word, true), request);
+						if (context.signal.aborted) return;
+						entry.translations = openTranslations(data, context.target);
+					}
+					body.textContent = entry.translations.join(" · ") || context.messages.missing;
+				} catch {
+					if (!context.signal.aborted) body.textContent = context.messages.error;
+				}
+			});
+		}
+		function showPronunciation(element, entry) {
+			const ipa = entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "";
+			element.textContent = entry.pinyin || ipa;
+			if (entry.pinyin && ipa) element.title = ipa;
 		}
 		function renderEntry(entry, context) {
 			const header = documentRef.createElement("div");
@@ -6446,21 +12501,52 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			results.appendChild(header);
 			line(header, "strong", entry.word || context.word);
 			if (entry.word && entry.word.toLocaleLowerCase() !== context.word.toLocaleLowerCase()) header.classList.add("utst-dictionary-lemma");
-			const phonetic = entry.phonetic || entry.phonetics?.find((p) => p.text)?.text;
-			if (phonetic) line(header, "span", phonetic, "utst-dictionary-phonetic");
+			const pronunciation = line(header, "span", "", "utst-dictionary-phonetic");
+			showPronunciation(pronunciation, entry);
+			if (entry.source === "jisho" && entry.jlpt) line(header, "span", entry.jlpt, "utst-dictionary-part");
 			renderWordTranslation(header, entry, context);
 			const exampleState = {
 				word: "",
 				examples: []
 			};
-			translateExampleWord(entry, context, exampleState);
-			const play = makeSpeakerButton(context.messages.audio);
+			const recording = entry.source === "openDictionary" ? entry.audio : null;
+			const play = makeSpeakerButton([context.messages.audio, recording?.accent].filter(Boolean).join(" · "));
 			header.appendChild(play);
-			play.addEventListener("click", () => speechApi.speak(entry.word || context.word, entry.sourceLanguage || (context.source === "auto" ? "en" : context.source), speakerId));
-			for (const meaning of (entry.meanings || []).slice(0, 4)) renderMeaning(meaning, entry, context, exampleState);
+			play.addEventListener("click", () => speechApi.speak(entry.word || context.word, entry.sourceLanguage || (context.source === "auto" ? "en" : context.source), speakerId, recording?.url));
+			const body = line(results, "div", "", "utst-dictionary-senses");
+			renderMeanings(body, entry, context, exampleState);
+			renderSupplement(body, entry.supplement, context, exampleState);
+			renderAlternate(body, entry.alternate, context, exampleState);
+			if (entry.source === "openDictionary") renderOpenDetails(entry, context);
+			return (updated) => {
+				showPronunciation(pronunciation, updated);
+				if (updated.definitionLanguage !== entry.definitionLanguage) {
+					body.replaceChildren();
+					renderMeanings(body, updated, context, exampleState);
+				} else if (updated.relationEdition) Array.from(body.children).forEach((group, index) => {
+					if (updated.meanings[index] === entry.meanings[index]) return;
+					const relations = group.querySelector(".utst-relation-list");
+					relations.replaceChildren();
+					renderRelatedWords(relations, updated.meanings[index], context.messages);
+				});
+				renderSupplement(body, updated.supplement, context, exampleState);
+				renderAlternate(body, updated.alternate, context, exampleState);
+			};
+		}
+		function renderSupplement(parent, supplement, context, exampleState) {
+			if (!supplement) return;
+			const section = line(parent, "div", "", "utst-dictionary-supplement");
+			line(section, "strong", editionLabel(context, supplement.definitionLanguage), "utst-dictionary-part");
+			renderMeanings(section, supplement, context, exampleState);
+		}
+		function renderAlternate(parent, other, context, exampleState) {
+			if (!other) return;
+			addDetail(editionLabel(context, other.definitionLanguage), (body) => {
+				if (context.id === generation) renderMeanings(body, other, context, exampleState);
+			}, "div", parent);
 		}
 		function sourceLink(entry, word) {
-			let sourceUrl = `https://${entry.source === "wiktapi" && WIKTAPI_EDITIONS.has(entry.definitionLanguage) ? entry.definitionLanguage : "en"}.wiktionary.org/wiki/${encodeURIComponent(entry.word || word)}`;
+			let sourceUrl = `https://${entry.source === "jisho" ? "ja" : entry.source === "wiktapi" && WIKTAPI_EDITIONS.has(entry.definitionLanguage) ? entry.definitionLanguage : "en"}.wiktionary.org/wiki/${encodeURIComponent(entry.lookupWord || entry.word || word)}`;
 			try {
 				const parsed = new URL(entry.sourceUrl || entry.sourceUrls?.[0]);
 				if (parsed.protocol === "https:" && /^[a-z-]+\.wiktionary\.org$/.test(parsed.hostname) && parsed.pathname.startsWith("/wiki/")) sourceUrl = parsed.href;
@@ -6476,22 +12562,50 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			return licenseUrl;
 		}
 		function renderProviderLinks(footer, entries) {
-			if (entries.some((entry) => entry.source === "wiktapi")) addLink(footer, "WiktAPI", "https://wiktapi.dev/");
-			if (entries.some((entry) => entry.source === "freedictionaryapi")) addLink(footer, "FreeDictionaryAPI.com", "https://freedictionaryapi.com/");
-			if (entries.some((entry) => !entry.source)) addLink(footer, "Free Dictionary API", "https://dictionaryapi.dev/");
+			if (entries.some((entry) => entry.source === "openDictionary")) addLink(footer, "Open Dictionary", "https://opendictionary.dev/");
+			const credited = new Set();
+			for (const { audio, source } of entries) {
+				if (source !== "openDictionary") continue;
+				if (!audio?.source || credited.has(audio.source)) continue;
+				credited.add(audio.source);
+				addLink(footer, [audio.file || "Wikimedia Commons", audio.author].filter(Boolean).join(" · "), audio.source);
+				if (audio.licenseUrl) addLink(footer, audio.license || "Creative Commons", audio.licenseUrl);
+				else if (audio.license) line(footer, "span", audio.license);
+			}
+			if (entries.some((entry) => entry.source === "wiktapi" || entry.wiktPronunciation || entry.supplement?.source === "wiktapi")) addLink(footer, "WiktAPI", "https://wiktapi.dev/");
+			if (entries.some((entry) => entry.source === "freedictionaryapi")) addLink(footer, "freedictionaryapi.com", "https://freedictionaryapi.com/");
+			if (entries.some((entry) => !entry.source)) addLink(footer, "dictionaryapi.dev", "https://dictionaryapi.dev/");
 		}
-		function renderFooter(entries, context) {
-			const footer = documentRef.createElement("div");
-			footer.className = "utst-dictionary-footer";
-			results.appendChild(footer);
-			renderProviderLinks(footer, entries);
+		function renderJishoCredits(footer, entries, word) {
+			addLink(footer, "Jisho", "https://jisho.org/search/" + encodeURIComponent(word));
+			const dictionaries = new Set(entries.flatMap((entry) => entry.dictionaries || []));
+			if (dictionaries.has("jmdict")) addLink(footer, "JMdict", "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project");
+			if (dictionaries.has("jmnedict")) addLink(footer, "JMnedict", "https://www.edrdg.org/enamdict/enamdict_doc.html");
+			if (dictionaries.size) addLink(footer, "© EDRDG · CC BY-SA 4.0", "https://www.edrdg.org/edrdg/licence.html");
+		}
+		function renderCitations(footer, entries, context, language) {
 			const citedSources = new Set();
 			const citedLicenses = new Set();
-			for (const entry of entries) {
+			if (language !== "en" || !entries.length) {
+				const nativeUrl = "https://" + language + ".wiktionary.org/wiki/" + encodeURIComponent(context.word);
+				citedSources.add(nativeUrl);
+				addLink(footer, context.messages.wiki + " (" + language + "): " + context.word, nativeUrl);
+			}
+			for (const entry of entries.flatMap((item) => [
+				item,
+				item.alternate,
+				item.supplement
+			].filter(Boolean))) {
+				if (entry.source === "jisho" && !entry.relationEdition) continue;
 				const sourceUrl = sourceLink(entry, context.word);
 				if (!citedSources.has(sourceUrl)) {
 					citedSources.add(sourceUrl);
-					addLink(footer, `${context.messages.wiki}: ${entry.word || context.word}`, sourceUrl);
+					addLink(footer, `${entry.source === "wiktapi" ? context.messages.wiki + " (" + entry.definitionLanguage + ")" : context.messages.wiki}: ${entry.lookupWord || entry.word || context.word}`, sourceUrl);
+				}
+				if (entry.relationEdition) {
+					const url = "https://" + entry.relationEdition + ".wiktionary.org/wiki/" + encodeURIComponent(entry.word);
+					if (!citedSources.has(url)) addLink(footer, context.messages.wiki + " (" + entry.relationEdition + ")", url);
+					citedSources.add(url);
 				}
 				const licenseUrl = licenseLink(entry);
 				if (!citedLicenses.has(licenseUrl)) {
@@ -6499,24 +12613,43 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					addLink(footer, licenseUrl.includes("/3.0") ? "CC BY-SA 3.0" : "CC BY-SA 4.0", licenseUrl);
 				}
 			}
-			if (!entries.length) addLink(footer, context.messages.wiki, `https://en.wiktionary.org/wiki/${encodeURIComponent(context.word)}`);
+		}
+		function renderFooter(entries, context) {
+			const footer = documentRef.createElement("div");
+			footer.className = "utst-dictionary-footer";
+			results.appendChild(footer);
+			renderProviderLinks(footer, entries);
+			const language = wiktionaryEdition(dictionaryLanguage(entries[0]?.sourceLanguage || context.source, context.word));
+			const jisho = entries.filter((entry) => entry.source === "jisho");
+			if (jisho.length) renderJishoCredits(footer, jisho, context.word);
+			renderCitations(footer, entries, context, language);
 			if (entries.length) {
-				context.translationNotice = line(footer, "span", (dictionaryExtraControls[context.target.toLowerCase().split("-")[0]] || dictionaryExtraControls.en)[5]);
+				context.translationNotice = line(footer, "span", (dictionaryExtraControls[localeKey(context.target)] || dictionaryExtraControls.en)[5]);
 				context.translationNotice.hidden = !context.translatedContent;
 			}
+			return footer;
 		}
 		function renderEntries(entries, context) {
 			results.replaceChildren();
-			if (!entries.length) line(results, "p", context.messages.missing, "utst-dictionary-hint");
-			for (const entry of entries.slice(0, 3)) renderEntry(entry, context);
-			renderFooter(entries, context);
+			if (!entries.length) showDictionaryError(context.messages.missing);
+			if (context.quotaError) translationFailed(context.id, context.quotaError);
+			const updates = entries.slice(0, 3).map((entry) => renderEntry(entry, context));
+			const footer = renderFooter(entries, context);
 			onResultsChange(entries.some((entry) => (entry.meanings || []).some((meaning) => (meaning.definitions || []).some((item) => item.definition))));
+			return (enriched) => {
+				updates.forEach((update, index) => {
+					if (enriched[index] !== entries[index]) update(enriched[index]);
+				});
+				footer.remove();
+				renderFooter(enriched, context);
+				onResultsChange(true);
+			};
 		}
 		function searchLanguage(options, method, fallback, defaultLanguage) {
 			return options?.[method]?.() || fallback() || defaultLanguage;
 		}
 		function createSearchContext(word, options) {
-			if (!isEnabled()) {
+			if (!isEnabled() || !dictionaryEnabled()) {
 				clear();
 				return;
 			}
@@ -6525,6 +12658,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (!isDictionaryWord(word)) return;
 			clear();
 			lastWord = word;
+			area.classList.remove("utst-dictionary-empty");
+			onActivityChange(true);
+			if (!activeSources().length) {
+				showDictionaryError(serviceLabels(getLanguage()).noSources);
+				return;
+			}
 			lastOptions = options;
 			const target = searchLanguage(options, "getTargetLanguage", getTargetLanguage, "en");
 			lastSource = source;
@@ -6543,23 +12682,93 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				context.translatedContent = true;
 				if (context.translationNotice) context.translationNotice.hidden = false;
 			};
-			area.classList.remove("utst-dictionary-empty");
 			results.textContent = context.messages.loading;
 			return context;
 		}
-		async function search(word, options = null) {
+		function detectSourceLanguage(context) {
+			if (context.source !== "auto" || !translateDictionary) return Promise.resolve(context.source);
+			return new Promise((resolve) => {
+				const stop = () => {
+					finish("auto");
+					cancel?.();
+				};
+				const timer = setTimeout(stop, 2e3);
+				function finish(value) {
+					clearTimeout(timer);
+					context.signal.removeEventListener("abort", stop);
+					resolve(value);
+				}
+				context.signal.addEventListener("abort", stop, { once: true });
+				const cancel = translateDictionary(context.word, "auto", context.target, (_text, _target, error, detected) => {
+					if (error?.cause === "HTTP 429") context.quotaError = error;
+					finish(!error && /^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(detected || "") ? detected : "auto");
+				});
+			});
+		}
+		function search(word, options = null, delay = 0) {
 			const context = createSearchContext(word, options);
 			if (!context) return;
+			lookupController = new AbortController();
+			context.signal = lookupController.signal;
+			context.cacheRevision = cacheRevision;
+			const cached = dictionaryCache.get(context.word, context.source, context.target);
+			if (cached) {
+				context.source = cached[0].sourceLanguage || context.source;
+				renderEntries(cached, context);
+				return;
+			}
+			if (delay) clickTimer = setTimeout(() => runSearch(context), delay);
+			else return runSearch(context);
+		}
+		async function enrichEntries(entries, context) {
+			const controller = new AbortController();
+			const stop = () => controller.abort();
+			context.signal.addEventListener("abort", stop, { once: true });
+			let deadline = setTimeout(stop, 2500);
 			try {
-				const entries = await lookupWithCaseFallback(context.word, context.source, context.target, stripHtml, {}, () => context.id === generation);
-				if (context.id !== generation) return;
-				const completeEntries = await lookupLemmaEntries(entries, context.source, context.target);
-				if (context.id !== generation) return;
-				renderEntries(completeEntries, context);
-			} catch {
-				if (context.id === generation) results.textContent = context.messages.error;
+				const request = createAbortableDictionaryRequest(controller.signal);
+				const resolved = await lookupLemmaEntries(entries, context.source, context.target, request, stripHtml);
+				if (context.signal.aborted || context.id !== generation) return [];
+				const initial = resolved.map((entry) => entry.sourceLanguage ? entry : {
+					...entry,
+					sourceLanguage: context.source
+				});
+				const update = renderEntries(initial, context);
+				clearTimeout(deadline);
+				if (controller.signal.aborted) {
+					context.incomplete = true;
+					return initial;
+				}
+				deadline = setTimeout(stop, 4e3);
+				const complete = await enrichDictionaryEntries(initial, context.target, request, () => {
+					context.incomplete = true;
+				}, stripHtml);
+				if (controller.signal.aborted) context.incomplete = true;
+				if (!context.signal.aborted && context.id === generation && complete.some((entry, i) => entry !== initial[i])) update(complete);
+				return complete;
+			} finally {
+				clearTimeout(deadline);
+				context.signal.removeEventListener("abort", stop);
 			}
 		}
+		async function runSearch(context) {
+			try {
+				const source = await detectSourceLanguage(context);
+				if (context.signal.aborted || context.id !== generation) return;
+				context.source = source;
+				const entries = await lookupWithCaseFallback(context.word, source, context.target, stripHtml, {}, () => context.id === generation, userscriptApi.xmlHttpRequest, context.signal);
+				if (context.signal.aborted || context.id !== generation) return;
+				const completeEntries = await enrichEntries(entries, context);
+				if (context.signal.aborted || context.id !== generation) return;
+				if (!context.incomplete && context.cacheRevision === cacheRevision) dictionaryCache.set(context.word, lastSource, context.target, completeEntries);
+			} catch {
+				if (!context.signal.aborted && context.id === generation) showDictionaryError(context.messages.error);
+			}
+		}
+		onPreferenceChange((key) => {
+			if (["global", "trigger"].includes(key) || Object.hasOwn(tools, key)) clear();
+		});
+		documentRef.addEventListener("utst-dictionary-language-change", reload);
 		documentRef.addEventListener("utst-dictionary-visibility-change", () => {
 			area.hidden = !isEnabled();
 			if (area.hidden) clear();
@@ -6567,12 +12776,68 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		refresh();
 		area.hidden = !isEnabled();
 		area.classList.add("utst-dictionary-empty");
+		const searchOnClick = (word, options) => search(word, options, 150);
 		return {
 			clear,
 			refresh,
 			search,
+			searchOnClick,
 			reload,
 			refreshSource
+		};
+	}
+	function createDictionaryHighlighter({ windowRef, source, target, scope = "popup", isEnabled = () => true }) {
+		const registry = windowRef.CSS?.highlights;
+		const name = `utst-${scope}-selected`;
+		let selected = null;
+		let frame = null;
+		const textOf = (element) => element.tagName === "TEXTAREA" ? element.value : element.textContent;
+		function mark(highlightName, element, offsets) {
+			registry?.delete(highlightName);
+			if (!registry || !windowRef.Highlight || !offsets) return;
+			const range = textRange(element, offsets.start, offsets.end);
+			if (range) registry.set(highlightName, new windowRef.Highlight(range));
+		}
+		function clear() {
+			selected = null;
+			registry?.delete(name);
+		}
+		function update() {
+			frame = null;
+			if (!selected) return;
+			if (textOf(selected.element) !== selected.text) {
+				clear();
+				return;
+			}
+			mark(name, selected.element, selected.range);
+		}
+		function refresh() {
+			if (selected && frame === null) frame = windowRef.requestAnimationFrame(update);
+		}
+		function selectRange(element, range) {
+			clear();
+			if (!isEnabled()) return;
+			const text = textOf(element) || "";
+			if (!range || text.slice(range.start, range.end) !== range.word) return;
+			selected = {
+				element,
+				range,
+				text
+			};
+			mark(name, element, range);
+		}
+		for (const element of [source, target].filter(Boolean)) {
+			element.addEventListener("input", clear);
+			if (windowRef.MutationObserver) new windowRef.MutationObserver(refresh).observe(element, {
+				subtree: true,
+				childList: true,
+				characterData: true
+			});
+		}
+		return {
+			clear,
+			selectRange,
+			refresh
 		};
 	}
 	function showMobileDictationHelp(editor, language, reason = "unsupported") {
@@ -6584,16 +12849,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			status.className = "utst-mobile-dictation-help";
 			status.setAttribute("role", "status");
 			container.append(status);
+			editor.addEventListener("input", () => hideNotice(status));
 		}
 		const keyboardHelp = keyboardDictationMessages[language] || keyboardDictationMessages.en;
 		const explanation = reason === "unsupported" ? fileMessage(language, "Voice dictation is not supported by this browser") : dictationErrorMessages[language] || dictationErrorMessages.en;
-		status.textContent = `${explanation}. ${keyboardHelp}.`;
-		status.hidden = false;
-		const hide = () => {
-			status.hidden = true;
-			editor.removeEventListener("input", hide);
-		};
-		editor.addEventListener("input", hide, { once: true });
+		showNotice(status, `${explanation}. ${keyboardHelp}.`, language);
 		editor.focus();
 	}
 	function createPanelController({ windowRef, documentRef, ui, languageApi, translationApi, speechApi, dictationApi, layoutApi, selectionApi, themeApi, runtimeState, setLoaderState, eventPathContains, writeClipboardText, closeOpenMenus = () => {} }) {
@@ -6603,7 +12863,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		const { stopSpeaking, speak, getSpeechState } = speechApi;
 		const { isSupported: isDictationSupported = () => false, toggleDictation = () => false, stopDictation = () => false } = dictationApi || {};
 		const { placeBoxAtSelection, restorePopupOverflow = () => {} } = layoutApi;
-		const { hideSelectionBubble, hideBubbleCloseMenu, scheduleSelectionBubbleUpdate } = selectionApi;
+		const { clearPageSelection, hideSelectionBubble, hideBubbleCloseMenu, scheduleSelectionBubbleUpdate } = selectionApi;
 		const { showCopyFeedback } = themeApi;
 		const { getCurrentSelectedText, setCurrentSelectedText, getCurrentTranslatedText, setCurrentTranslatedText, getCurrentResolvedTargetLanguage, setCurrentResolvedTargetLanguage, setDetectedSourceLanguage, getDetectedSourceLanguage } = runtimeState;
 		let panelTranslateRequestId = 0;
@@ -6619,6 +12879,25 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		let dictionaryHasEntries = false;
 		let autoExpandWanted = false;
 		let dictionarySideOpen = loadDictionarySideAlwaysOpen();
+		let lastDictionarySelection = null;
+		const wordHighlight = createDictionaryHighlighter({
+			documentRef,
+			windowRef,
+			source: panelSourceText,
+			target: translationText,
+			isEnabled: loadDictionaryHighlight
+		});
+		function clearDictionaryHighlight() {
+			lastDictionarySelection = null;
+			wordHighlight.clear();
+		}
+		function selectDictionaryWord(element, range) {
+			lastDictionarySelection = {
+				element,
+				range
+			};
+			if (loadDictionaryVisible("popup") && (!loadDictionarySide() || dictionarySideOpen)) wordHighlight.selectRange(element, range);
+		}
 		const dictionary = createDictionaryPanel({
 			documentRef,
 			container: translatorPanel,
@@ -6627,10 +12906,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			speakerId: "panel-dictionary",
 			isEnabled: () => loadDictionaryVisible("popup"),
 			getSourceLanguage: () => sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value,
-			getTargetLanguage: () => languageApi.getUiLanguage?.() || getBrowserLanguage(),
+			getTargetLanguage: () => resolveDictionaryLanguage(languageApi.getUiLanguage?.() || getBrowserLanguage()),
 			getWordTargetLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()),
 			translateDictionary: translationApi.translateDictionary,
-			onResultsChange: handleDictionaryResults
+			onResultsChange: handleDictionaryResults,
+			onClear: clearDictionaryHighlight
 		});
 		const dictionaryButton = documentRef.createElement("button");
 		dictionaryButton.type = "button";
@@ -6648,8 +12928,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		const expandedCheckbox = documentRef.createElement("input");
 		expandedCheckbox.type = "checkbox";
 		expandedCheckbox.checked = loadPopupExpanded();
-		const dictionarySettingTitle = documentRef.createElement("div");
-		dictionarySettingTitle.className = "utst-dictionary-setting-title";
+		const dictionarySettingTitle = settingsPanel.querySelector(".utst-settings-dictionary .utst-settings-section-title");
 		const expandedLabel = documentRef.createElement("span");
 		expandedSetting.append(expandedCheckbox, expandedLabel);
 		const visibilitySettings = ["popup", "panel"].map((surface) => {
@@ -6669,6 +12948,20 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				input,
 				label
 			};
+		});
+		const highlightSetting = documentRef.createElement("label");
+		highlightSetting.className = "utst-toggle-row utst-dictionary-highlight-setting";
+		const highlightCheckbox = documentRef.createElement("input");
+		highlightCheckbox.type = "checkbox";
+		highlightCheckbox.checked = loadDictionaryHighlight();
+		const highlightLabel = documentRef.createElement("span");
+		highlightSetting.append(highlightCheckbox, highlightLabel);
+		highlightCheckbox.addEventListener("change", () => {
+			saveDictionaryHighlight(highlightCheckbox.checked);
+			documentRef.dispatchEvent(new windowRef.Event("utst-dictionary-highlight-change"));
+		});
+		documentRef.addEventListener("utst-dictionary-highlight-change", () => {
+			if (!loadDictionaryHighlight()) wordHighlight.clear();
 		});
 		const sideSetting = documentRef.createElement("label");
 		sideSetting.className = "utst-toggle-row utst-dictionary-side-setting";
@@ -6692,6 +12985,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		sideGroup.append(sideSetting, sideAlwaysSetting);
 		function syncDictionarySide() {
 			const enabled = loadDictionarySide() && loadDictionaryVisible("popup");
+			if (enabled && !dictionarySideOpen) wordHighlight.clear();
 			sideAlwaysCheckbox.disabled = !enabled;
 			sideAlwaysSetting.classList.toggle("utst-dictionary-side-setting-disabled", !enabled);
 			translationBox.classList.toggle("utst-dictionary-side", enabled && dictionarySideOpen);
@@ -6714,7 +13008,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		});
 		documentRef.addEventListener("utst-dictionary-visibility-change", syncDictionarySide);
 		syncDictionarySide();
-		settingsPanel.querySelector("#panelTheme").after(dictionarySettingTitle, ...visibilitySettings.map((item) => item.row), sideGroup, expandedSetting);
+		settingsPanel.querySelector("#utstDictionaryDisplay").append(...visibilitySettings.map((item) => item.row), highlightSetting, sideGroup, expandedSetting);
 		const sectionPicker = documentRef.createElement("div");
 		sectionPicker.className = "utst-settings-section-picker";
 		const sectionTrigger = documentRef.createElement("button");
@@ -6727,21 +13021,36 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		sectionMenu.className = "utst-settings-section-menu";
 		sectionMenu.setAttribute("role", "menu");
 		sectionMenu.hidden = true;
-		sectionPicker.append(sectionTrigger, sectionMenu);
+		sectionMenu.id = "utstSectionMenu";
+		sectionTrigger.setAttribute("aria-controls", sectionMenu.id);
+		sectionPicker.appendChild(sectionTrigger);
+		translationBox.getRootNode().appendChild(sectionMenu);
 		const sections = Array.from(settingsPanel.querySelectorAll(".utst-settings-card"));
 		const sectionHeadings = sections.map((section) => section.querySelector(".utst-settings-section-title"));
 		const sectionIcons = [
 			"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18\"/>",
 			"<path d=\"M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3h1.7A3.3 3.3 0 0 0 21 11.4 8.6 8.6 0 0 0 12 3Z\"/><circle cx=\"7.8\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14\" cy=\"7.5\" r=\".8\"/><circle cx=\"17\" cy=\"10.5\" r=\".8\"/>",
+			"<path d=\"M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14\"/>",
 			"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M7 9h1M11 9h1M15 9h1M7 12h1M11 12h1M15 12h1M8 15.5h8\"/>",
 			"<path d=\"M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z\"/><path d=\"M8 10h8M8 13h5\"/>",
+			"<path d=\"M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6z\"/><path d=\"m9 12 2 2 4-4\"/>",
 			"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>"
 		];
 		const iconMarkup = (index) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sectionIcons[index] || sectionIcons[4]}</svg>`;
 		const sectionItems = sections.map((section, index) => {
+			const accent = section.matches(".utst-settings-appearance, .utst-about") ? "violet" : section.matches(".utst-settings-dictionary, .utst-privacy") ? "teal" : "blue";
+			section.dataset.sectionAccent = accent;
+			const marker = documentRef.createElement("span");
+			marker.className = "utst-card-icon";
+			marker.setAttribute("aria-hidden", "true");
+			marker.innerHTML = iconMarkup(index);
+			section.prepend(marker);
 			const item = documentRef.createElement("button");
 			item.type = "button";
 			item.className = "utst-settings-section-item";
+			item.dataset.sectionAccent = accent;
+			item.tabIndex = -1;
+			if (section.classList.contains("utst-settings-shortcut")) item.classList.add("utst-shortcut-item");
 			item.setAttribute("role", "menuitemradio");
 			item.innerHTML = `<span class="utst-settings-section-item-icon">${iconMarkup(index)}</span><span class="utst-settings-section-item-label"></span><svg class="utst-settings-section-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>`;
 			item.addEventListener("click", () => {
@@ -6756,12 +13065,26 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		});
 		settingsHeader.appendChild(sectionPicker);
 		let currentSection = 0;
+		function repositionSectionMenu() {
+			if (!sectionMenu.hidden) positionSectionMenu(sectionMenu, sectionTrigger, windowRef);
+		}
 		function setSectionMenuOpen(open) {
+			if (sectionMenu.hidden === !open) return;
 			sectionMenu.hidden = !open;
 			sectionTrigger.setAttribute("aria-expanded", String(open));
+			const listen = open ? "addEventListener" : "removeEventListener";
+			for (const target of [windowRef, windowRef.visualViewport].filter(Boolean)) {
+				target[listen]("resize", repositionSectionMenu);
+				target[listen]("scroll", repositionSectionMenu);
+			}
+			if (open) {
+				repositionSectionMenu();
+				sectionItems[currentSection].focus({ preventScroll: true });
+			}
 		}
 		function updateCurrentSettingsSection(index) {
 			currentSection = index;
+			sectionTrigger.dataset.sectionAccent = sections[index].dataset.sectionAccent;
 			const title = sectionHeadings[index]?.textContent.trim() || "";
 			sectionTrigger.querySelector(".utst-settings-section-current").textContent = title;
 			sectionTrigger.querySelector(".utst-settings-section-icon").innerHTML = iconMarkup(index);
@@ -6780,7 +13103,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const panelTop = settingsPanel.getBoundingClientRect().top;
 			let current = 0;
 			sections.forEach((section, index) => {
-				if (section.getBoundingClientRect().top <= panelTop + 28) current = index;
+				if (section.offsetHeight && section.getBoundingClientRect().top <= panelTop + 28) current = index;
 			});
 			if (settingsPanel.scrollTop > 0 && settingsPanel.scrollTop + settingsPanel.clientHeight >= settingsPanel.scrollHeight - 2) current = sections.length - 1;
 			updateCurrentSettingsSection(current);
@@ -6802,11 +13125,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			sectionItems[event.key === "ArrowDown" ? 0 : sectionItems.length - 1]?.focus();
 		});
 		sectionMenu.addEventListener("keydown", (event) => {
-			if (event.key === "Escape") {
-				event.preventDefault();
+			if (event.key === "Tab" || event.key === "Escape") {
+				if (event.key === "Escape") event.preventDefault();
 				event.stopPropagation();
 				setSectionMenuOpen(false);
-				sectionTrigger.focus();
+				sectionTrigger.focus({ preventScroll: true });
 				return;
 			}
 			if (![
@@ -6816,13 +13139,15 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				"End"
 			].includes(event.key)) return;
 			event.preventDefault();
-			const index = sectionItems.indexOf(sectionMenu.getRootNode().activeElement);
-			const next = event.key === "Home" ? 0 : event.key === "End" ? sectionItems.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + sectionItems.length) % sectionItems.length;
-			sectionItems[next]?.focus();
+			const visibleItems = sectionItems.filter((item) => item.offsetHeight);
+			const index = visibleItems.indexOf(sectionMenu.getRootNode().activeElement);
+			visibleItems[event.key === "Home" ? 0 : event.key === "End" ? visibleItems.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + visibleItems.length) % visibleItems.length]?.focus();
 		});
-		documentRef.addEventListener("click", (event) => {
-			if (!eventPathContains(event, sectionPicker)) setSectionMenuOpen(false);
-		});
+		function dismissSectionMenu(event) {
+			if (!sectionMenu.hidden && !eventPathContains(event, sectionPicker) && !eventPathContains(event, sectionMenu)) setSectionMenuOpen(false);
+		}
+		documentRef.addEventListener("pointerdown", dismissSectionMenu, true);
+		documentRef.addEventListener("focusin", dismissSectionMenu, true);
 		settingsPanel.addEventListener("scroll", syncSettingsSectionFromScroll, { passive: true });
 		const sectionLabelObserver = new windowRef.MutationObserver(syncSettingsSectionLabels);
 		sectionHeadings.filter(Boolean).forEach((heading) => sectionLabelObserver.observe(heading, {
@@ -6837,10 +13162,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		});
 		syncSettingsSectionLabels();
 		function updateExpandLabels() {
-			const lang = String(languageApi.getUiLanguage?.() || getBrowserLanguage()).toLowerCase().split("-")[0];
+			const lang = localeKey(String(languageApi.getUiLanguage?.() || getBrowserLanguage()));
 			const [setting, expand, collapse, openDictionary, closeDictionary] = dictionaryExtraControls[lang] || dictionaryExtraControls.en;
 			const expanded = translationBox.classList.contains("utst-popup-expanded");
-			dictionarySettingTitle.textContent = formatDictionaryHeading((dictionaryMessages[lang] || dictionaryMessages.en)[0], lang);
+			dictionarySettingTitle.textContent = (dictionaryMessages[lang] || dictionaryMessages.en)[0];
 			const sideMode = loadDictionarySide() && loadDictionaryVisible("popup");
 			const sideLabelText = dictionarySideOpen ? closeDictionary : openDictionary;
 			dictionaryButton.title = sideLabelText;
@@ -6849,6 +13174,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			visibilitySettings.forEach((item, index) => {
 				item.label.textContent = (dictionaryVisibilityLabels[lang] || dictionaryVisibilityLabels.en)[index];
 			});
+			highlightLabel.textContent = dictionaryHighlightLabels[lang] || dictionaryHighlightLabels.en;
 			sideLabel.textContent = dictionarySideLabels[lang] || dictionarySideLabels.en;
 			sideAlwaysLabel.textContent = dictionarySideAlwaysLabels[lang] || dictionarySideAlwaysLabels.en;
 			expandedLabel.textContent = setting;
@@ -6916,6 +13242,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const rect = translationBox.getBoundingClientRect();
 			dictionarySideOpen = !dictionarySideOpen;
 			syncDictionarySide();
+			if (dictionarySideOpen && lastDictionarySelection) {
+				const { element, range } = lastDictionarySelection;
+				wordHighlight.selectRange(element, range);
+			}
 			if (translationBox.style.display !== "block") return;
 			const position = clampPosition(rect.left + windowRef.scrollX, rect.top + windowRef.scrollY, translationBox.offsetWidth, translationBox.offsetHeight, getViewport(windowRef), 10);
 			translationBox.style.left = `${position.left}px`;
@@ -6940,8 +13270,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		retry.textContent = "↻";
 		retry.title = fileMessage(languageApi.getUiLanguage?.() || getBrowserLanguage(), "Retry");
 		retry.setAttribute("aria-label", retry.title);
-		retry.hidden = true;
-		translationText.after(retry);
+		const errorStatus = documentRef.createElement("div");
+		errorStatus.className = "utst-panel-error";
+		errorStatus.setAttribute("role", "alert");
+		errorStatus.hidden = true;
+		translationText.before(errorStatus);
 		retry.addEventListener("click", handleLanguageChange);
 		translationText.tabIndex = 0;
 		translationText.setAttribute("dir", "auto");
@@ -6952,6 +13285,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		function writeEditorText(element, text) {
 			if (element.tagName === "TEXTAREA") element.value = text;
 			else element.textContent = text;
+			wordHighlight.refresh();
 		}
 		function isRangeInElement(range, element) {
 			if (!range || !element) return false;
@@ -7027,11 +13361,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		function togglePanelDictation(element, targetId, language, buttonEl) {
 			if (!element || buttonEl?.disabled) return;
 			if (!isDictationSupported()) {
-				if (isMobileEditor()) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage());
+				if (usesMobileEditors(windowRef)) showMobileDictationHelp(element, languageApi.getUiLanguage?.() || getBrowserLanguage());
 				return;
 			}
 			const writeTranscript = captureContenteditableInsertion(element);
-			const mobile = isMobileEditor();
+			const mobile = usesMobileEditors(windowRef);
 			toggleDictation({
 				targetId,
 				language,
@@ -7073,34 +13407,34 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		function runPanelTranslation(text, sourceLang, targetLang, callback, position, loadingMode = "translate") {
 			const requestId = ++panelTranslateRequestId;
 			cancelTranslation();
-			retry.hidden = true;
+			hideNotice(errorStatus);
 			setCurrentTranslatedText("");
 			setPanelLoading(true, loadingMode);
 			cancelTranslation = translateText(text, sourceLang, targetLang, (translation, pos, resolvedTargetLang, error) => {
 				if (requestId !== panelTranslateRequestId) return;
 				setPanelLoading(false, loadingMode);
 				if (error) {
-					writeEditorText(translationText, error.message);
+					writeEditorText(translationText, "");
+					showNotice(errorStatus, error.message, languageApi.getUiLanguage(), { action: retry });
 					translatedTextIsManual = false;
-					retry.hidden = false;
 					return;
 				}
 				dictionary.refreshSource();
 				callback(translation, pos, resolvedTargetLang);
 			}, position);
 		}
-		function isMobileEditor() {
-			return windowRef.matchMedia?.("(pointer: coarse), (max-width: 640px)").matches === true;
-		}
 		function cancelMobileTranslationWhileEditing() {
-			if (!isMobileEditor()) return;
-			cancelTranslation();
+			if (!usesMobileEditors(windowRef)) return;
+			windowRef.clearTimeout(sourceEditTimer);
 			panelTranslateRequestId++;
+			cancelTranslation();
 			setPanelLoading(false);
-			retry.hidden = true;
+			hideNotice(errorStatus);
 		}
 		function updateTranslatorTexts() {
 			dictionary.refresh();
+			retry.title = fileMessage(languageApi.getUiLanguage(), "Retry");
+			retry.setAttribute("aria-label", retry.title);
 			updateExpandLabels();
 			const { autoLabel, dragHandleLabel, listenTranslated, listenOriginal } = getPanelTexts();
 			if (sourceAutoOption) sourceAutoOption.textContent = autoLabel;
@@ -7111,9 +13445,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			syncCompactLanguageLabels();
 		}
 		function updateNoTextErrorMessage(previousErrors) {
-			if (translationText && previousErrors && readEditorText(translationText) === previousErrors.noText) writeEditorText(translationText, getErrors().noText);
+			if (previousErrors && errorStatus.querySelector(".utst-notice-text")?.textContent === previousErrors.noText) showNotice(errorStatus, getErrors().noText, languageApi.getUiLanguage());
 		}
-		function openTranslationPanelForText(selectedText, selectionPosition) {
+		function prepareTranslationPanel(text) {
+			windowRef.clearTimeout(sourceEditTimer);
 			dictionarySideOpen = loadDictionarySideAlwaysOpen();
 			syncDictionarySide();
 			setPopupExpanded(false, false);
@@ -7125,27 +13460,31 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			sourceLangSelect.value = "auto";
 			setDetectedSourceLanguage("auto");
 			translatedTextIsManual = false;
-			if (panelSourceText) writeEditorText(panelSourceText, (selectedText || "").trim());
+			if (panelSourceText) writeEditorText(panelSourceText, text);
 			syncCompactLanguageLabels();
 			if (translatorPanel) translatorPanel.style.display = "block";
 			if (settingsPanel) settingsPanel.style.display = "none";
 			if (settingsHeader) settingsHeader.style.display = "none";
+			setSectionMenuOpen(false);
 			translationBox.classList.remove("utst-settings-open");
 			hideSelectionBubble();
 			hideBubbleCloseMenu();
+		}
+		function openTranslationPanelForText(selectedText, selectionPosition) {
 			const text = (selectedText || "").trim();
+			prepareTranslationPanel(text);
 			if (!text) {
 				const scrollX = windowRef.scrollX || documentRef.documentElement.scrollLeft || 0;
 				const scrollY = windowRef.scrollY || documentRef.documentElement.scrollTop || 0;
 				cancelTranslation();
 				panelTranslateRequestId++;
 				setPanelLoading(false);
-				writeEditorText(translationText, getErrors().noText);
+				writeEditorText(translationText, "");
+				showNotice(errorStatus, getErrors().noText, languageApi.getUiLanguage());
 				translatedTextIsManual = false;
 				translationBox.style.display = "block";
 				setCurrentSelectedText("");
 				setCurrentTranslatedText("");
-				retry.hidden = true;
 				placeBoxAtSelection({
 					x: scrollX + 10,
 					y: scrollY + 10
@@ -7159,7 +13498,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const targetLangForSession = ensureSelectValue(targetLangSelect, savedTargetLang);
 			ensureSelectValue(defaultTranslateLangSelect, savedTargetLang);
 			syncCompactLanguageLabels();
-			dictionary.search(text);
+			if (dictionaryEnabled() && trigger() === "selection" && isDictionaryWord(text)) {
+				dictionary.search(text);
+				if (panelSourceText) selectDictionaryWord(panelSourceText, editorWordRange(panelSourceText, text, {
+					start: 0,
+					end: text.length
+				}, "auto", null, true));
+			}
 			const fallbackPosition = selectionPosition && Number.isFinite(selectionPosition.x) && Number.isFinite(selectionPosition.y) ? selectionPosition : {
 				x: 0,
 				y: 0
@@ -7168,6 +13513,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			translatedTextIsManual = false;
 			translationBox.style.display = "block";
 			placeBoxAtSelection(fallbackPosition);
+			clearPageSelection(text);
 			translationBox.style.opacity = "1";
 			translationBox.style.transform = "translateY(0)";
 			runPanelTranslation(text, "auto", targetLangForSession, (translation, pos, resolvedTargetLang) => {
@@ -7188,7 +13534,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const sourceVal = sourceLangSelect.value;
 			if (sourceVal !== "auto") setDetectedSourceLanguage(sourceVal);
 			syncCompactLanguageLabels();
-			if (getCurrentSelectedText()) runPanelTranslation(getCurrentSelectedText(), sourceVal, targetVal, (translation, pos, resolvedTargetLang) => {
+			if (getCurrentSelectedText()) runPanelTranslation(getCurrentSelectedText(), sourceVal, targetVal, (translation, _pos, resolvedTargetLang) => {
 				setCurrentTranslatedText(translation);
 				writeEditorText(translationText, translation);
 				translatedTextIsManual = false;
@@ -7203,7 +13549,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			translationBox.addEventListener("keydown", (event) => {
 				if (event.key === "Escape") {
 					event.stopPropagation();
-					closeTranslationBoxFromOutside();
+					closeTranslationBox();
 				}
 			});
 			sourceLangSelect.addEventListener("change", () => {
@@ -7251,50 +13597,56 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					syncCompactLanguageLabels();
 					return;
 				}
-				sourceEditTimer = windowRef.setTimeout(() => handleLanguageChange(isMobileEditor()), 360);
+				sourceEditTimer = windowRef.setTimeout(() => handleLanguageChange(usesMobileEditors(windowRef)), 360);
 			}
 			function handleTranslationTextInput() {
 				dictionary.clear();
 				cancelMobileTranslationWhileEditing();
-				if (isMobileEditor()) windowRef.clearTimeout(sourceEditTimer);
 				setCurrentTranslatedText(readEditorText(translationText).trim());
 				translatedTextIsManual = true;
 			}
 			[panelSourceText, translationText].filter(Boolean).forEach((element) => {
 				element.addEventListener("beforeinput", (event) => {
 					cancelMobileTranslationWhileEditing();
-					if (isMobileEditor() && event.isTrusted) stopDictation();
+					if (usesMobileEditors(windowRef) && event.isTrusted) stopDictation();
 				});
 			});
-			function lookupWordInEditor(element, translated = false) {
+			function lookupWordInEditor(element, event) {
+				const translated = element === translationText;
 				const text = readEditorText(element);
-				let offset;
-				if (element.tagName === "TEXTAREA") offset = element.selectionStart;
+				let offsets;
+				if ("selectionStart" in element) offsets = {
+					start: element.selectionStart,
+					end: element.selectionEnd
+				};
 				else {
 					const selection = element.getRootNode().getSelection?.() || windowRef.getSelection();
-					const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-					offset = range ? getRangeOffsets(element, range)?.start : null;
+					if (selection?.rangeCount) offsets = getRangeOffsets(element, selection.getRangeAt(0));
 				}
 				const wordLanguage = translated ? resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()) : sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value;
-				const word = wordAtOffset(text, offset, wordLanguage);
-				if (!word) return;
+				const range = editorWordRange(element, text, offsets, wordLanguage, event, trigger() === "selection");
+				if (!range) return;
+				const { word } = range;
 				if (!translated) {
-					dictionary.search(word);
+					dictionary.searchOnClick(word);
+					selectDictionaryWord(element, range);
 					return;
 				}
-				dictionary.search(word, {
+				dictionary.searchOnClick(word, {
 					getSourceLanguage: () => resolveTargetSpeechLanguage(targetLangSelect.value, getCurrentResolvedTargetLanguage()),
 					getWordTargetLanguage: () => {
 						const source = sourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : sourceLangSelect.value;
 						return source && source !== "auto" ? source : languageApi.getUiLanguage?.() || getBrowserLanguage();
 					}
 				});
+				selectDictionaryWord(element, range);
 			}
 			[panelSourceText, translationText].filter(Boolean).forEach((element) => {
-				const lookup = () => lookupWordInEditor(element, element === translationText);
-				element.addEventListener("click", lookup);
-				element.addEventListener("keyup", (event) => {
-					if (event.key === "Enter") lookup();
+				const lookup = (event) => lookupWordInEditor(element, event);
+				bindDictionaryTrigger(element, lookup, () => {
+					if ("selectionStart" in element) return isDictionaryWord(element.value.slice(element.selectionStart, element.selectionEnd));
+					const selection = element.getRootNode().getSelection?.() || windowRef.getSelection();
+					return selection?.rangeCount && isRangeInElement(selection.getRangeAt(0), element) && isDictionaryWord(selection.toString());
 				});
 			});
 			if (panelSourceText) {
@@ -7446,6 +13798,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				if (translatorPanel) translatorPanel.style.display = "block";
 				if (settingsPanel) settingsPanel.style.display = "none";
 				if (settingsHeader) settingsHeader.style.display = "none";
+				setSectionMenuOpen(false);
 				settingsButton.setAttribute("aria-expanded", "false");
 				translationBox.classList.remove("utst-settings-open");
 				if (pendingExpandedSetting !== null) {
@@ -7455,25 +13808,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					pendingExpandedSetting = null;
 				} else setPopupExpanded(translationBox.classList.contains("utst-popup-expanded"));
 			};
-			closeButton.addEventListener("click", () => {
-				cancelTranslation();
-				panelTranslateRequestId++;
-				setPanelLoading(false);
-				translationBox.style.display = "none";
-				translationBox.style.opacity = "0";
-				translationBox.style.transform = "translateY(10px)";
-				sourceLangSelect.value = "auto";
-				setDetectedSourceLanguage("auto");
-				stopSpeaking();
-				stopDictation();
-				if (translatorPanel) translatorPanel.style.display = "block";
-				if (settingsPanel) settingsPanel.style.display = "none";
-				if (settingsHeader) settingsHeader.style.display = "none";
-				settingsButton.setAttribute("aria-expanded", "false");
-				translationBox.classList.remove("utst-settings-open");
-				restorePopupOverflow();
-				scheduleSelectionBubbleUpdate(0);
-			});
+			closeButton.addEventListener("click", closeTranslationBox);
 			settingsButton.addEventListener("click", () => {
 				if (settingsPanel && settingsPanel.style.display === "block") {
 					closeSettingsPanel();
@@ -7490,16 +13825,21 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			backButton.addEventListener("click", closeSettingsPanel);
 			settingsHeaderTitle?.addEventListener("click", closeSettingsPanel);
 		}
-		function closeTranslationBoxFromOutside() {
-			cancelTranslation();
+		function closeTranslationBox() {
+			windowRef.clearTimeout(sourceEditTimer);
 			panelTranslateRequestId++;
+			cancelTranslation();
+			dictionary.clear();
 			setPanelLoading(false);
 			translationBox.style.display = "none";
 			translationBox.style.opacity = "0";
 			translationBox.style.transform = "translateY(10px)";
 			sourceLangSelect.value = "auto";
 			setDetectedSourceLanguage("auto");
+			if (translatorPanel) translatorPanel.style.display = "block";
+			if (settingsPanel) settingsPanel.style.display = "none";
 			if (settingsHeader) settingsHeader.style.display = "none";
+			setSectionMenuOpen(false);
 			settingsButton.setAttribute("aria-expanded", "false");
 			translationBox.classList.remove("utst-settings-open");
 			restorePopupOverflow();
@@ -7509,12 +13849,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		}
 		function bindPanelOutsideControls(isClickInProtectedOverlay) {
 			function handleOutsideMouseDown(event) {
-				if (isClickInProtectedOverlay(event) || eventPathContains(event, translationBox)) return;
-				if (translationBox.style.display === "block") closeTranslationBoxFromOutside();
+				if (isClickInProtectedOverlay(event) || eventPathContains(event, translationBox) || eventPathContains(event, sectionMenu)) return;
+				if (translationBox.style.display === "block") closeTranslationBox();
 			}
 			documentRef.addEventListener("pointerdown", handleOutsideMouseDown);
 			documentRef.addEventListener("keydown", (event) => {
-				if (event.key === "Escape" && translationBox.style.display === "block" && !isClickInProtectedOverlay(event)) closeTranslationBoxFromOutside();
+				if (event.key === "Escape" && translationBox.style.display === "block" && !isClickInProtectedOverlay(event)) closeTranslationBox();
 			});
 		}
 		return {
@@ -8844,11 +15184,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		,
 		"no callback",
 		"invalid UTF-8 data",
-		"extra field too long",
+		"invalid extra field",
 		"date not in range 1980-2099",
 		"filename too long",
 		"stream finishing",
-		"invalid zip data"
+		"invalid zip data",
+		"comment too long"
 	];
 	var err = function(ind, msg, nt) {
 		var e = new Error(msg || ec[ind]);
@@ -8858,11 +15199,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		return e;
 	};
 	var inflt = function(dat, st, buf, dict) {
-		var sl = dat.length, dl = dict ? dict.length : 0;
-		if (!sl || st.f && !st.l) return buf || new u8(0);
-		var noBuf = !buf;
-		var resize = noBuf || st.i != 2;
-		var noSt = st.i;
+		var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+		var noBuf = !buf, fst = st.i;
+		var resize = noBuf || fst != 2;
+		var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+		if (!sl || final && !lm) return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
 		if (noBuf) buf = new u8(sl * 3);
 		var cbuf = function(l) {
 			var bl = buf.length;
@@ -8872,8 +15213,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				buf = nbuf;
 			}
 		};
-		var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
-		var tbts = sl * 8;
 		do {
 			if (!lm) {
 				final = bits(dat, pos, 1);
@@ -8882,11 +15221,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				if (!type) {
 					var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
 					if (t > sl) {
-						if (noSt) err(0);
+						if (fst) err(0);
 						break;
 					}
 					if (resize) cbuf(bt + l);
-					buf.set(dat.subarray(s, t), bt);
+					buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
 					st.b = bt += l, st.p = pos = t * 8, st.f = final;
 					continue;
 				} else if (type == 1) lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
@@ -8920,7 +15259,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					dm = hMap(dt, dbt, 1);
 				} else err(1);
 				if (pos > tbts) {
-					if (noSt) err(0);
+					if (fst) err(0);
 					break;
 				}
 			}
@@ -8931,7 +15270,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
 				pos += c & 15;
 				if (pos > tbts) {
-					if (noSt) err(0);
+					if (fst) err(0);
 					break;
 				}
 				if (!c) err(2);
@@ -8955,7 +15294,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 						dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
 					}
 					if (pos > tbts) {
-						if (noSt) err(0);
+						if (fst) err(0);
 						break;
 					}
 					if (resize) cbuf(bt + 131072);
@@ -8970,7 +15309,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}
 			st.l = lm, st.p = lpos, st.b = bt, st.f = final;
 			if (lm) final = 1, st.m = lbt, st.d = dm, st.n = dbt;
-		} while (!final);
+		} while (!final && (resize || bt < buf.length));
 		return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 	};
 	var et = new u8(0);
@@ -9019,29 +15358,35 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	var slzh = function(d, b) {
 		return b + 30 + b2(d, b + 26) + b2(d, b + 28);
 	};
-	var zh = function(d, b, z) {
-		var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
-		var _a = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a[0], su = _a[1], off = _a[2];
+	var dzs = function(d, u, c) {
+		return u ? strFromU8(d) : c ? c(d) : strFromU8(d, true);
+	};
+	var rzd = function(e) {
+		return new Date((e >> 25) + 1980, (e >> 21 & 15) - 1, e >> 16 & 31, e >> 11 & 31, e >> 5 & 63, (e & 31) << 1);
+	};
+	var zh = function(d, b, c) {
+		var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = dzs(d.subarray(b + 46, b + 46 + fnl), b2(d, b + 8) & 2048, c), es = b + 46 + fnl;
+		var _a = z64hs(d, es, efl, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a[0], su = _a[1], off = _a[2];
 		return [
 			b2(d, b + 10),
+			rzd(b4(d, b + 12)),
 			sc,
 			su,
 			fn,
 			es + efl + b2(d, b + 32),
+			b4(d, b + 38),
 			off
 		];
 	};
-	var z64hs = function(d, b, l, z, sc, su, off) {
+	var z64hs = function(d, b, l, sc, su, off) {
 		var nsc = sc == 0xffffffff, nsu = su == 0xffffffff, noff = off == 0xffffffff, e = b + l;
-		var nf = nsc + nsu + noff;
-		if (z && nf) {
+		if (nsc + nsu + noff) {
 			for (; b + 4 < e; b += 4 + b2(d, b + 2)) if (b2(d, b) == 1) return [
 				nsc ? b8(d, b + 4 + 8 * nsu) : sc,
 				nsu ? b8(d, b + 4) : su,
 				noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
 				1
 			];
-			if (z < 2) err(13);
 		}
 		return [
 			sc,
@@ -9051,34 +15396,37 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		];
 	};
 	function unzipSync(data, opts) {
-		var files = {};
-		var e = data.length - 22;
-		for (; b4(data, e) != 0x6054b50; --e) if (!e || data.length - e > 65558) err(13);
+		var files = Object.create(null);
+		var l = data.length;
+		var e = l - 22;
+		for (; b4(data, e) != 0x6054b50; --e) if (e < 0 || l - e > 65558) err(13);
 		var c = b2(data, e + 8);
-		if (!c) return {};
 		var o = b4(data, e + 16);
-		var z = b4(data, e - 20) == 0x7064b50;
-		if (z) {
-			var ze = b4(data, e - 12);
-			z = b4(data, ze) == 0x6064b50;
-			if (z) {
+		if (b4(data, e - 20) == 0x7064b50) {
+			var ze = b8(data, e - 12);
+			if (b4(data, ze) == 0x6064b50) {
 				c = b4(data, ze + 32);
-				o = b4(data, ze + 48);
+				o = b8(data, ze + 48);
 			}
 		}
+		if (!c) return files;
 		var fltr = opts && opts.filter;
+		var fnd = opts && opts.filenameDecoder;
 		for (var i = 0; i < c; ++i) {
-			var _a = zh(data, o, z), c_2 = _a[0], sc = _a[1], su = _a[2], fn = _a[3], no = _a[4], b = slzh(data, _a[5]);
+			var _a = zh(data, o, fnd), c_1 = _a[0], mtm = _a[1], sc = _a[2], su = _a[3], fn = _a[4], no = _a[5], ea = _a[6], b = slzh(data, _a[7]);
 			o = no;
+			if (o > l || b + sc > l || c_1 == 8 && su > sc * 1032) err(13);
 			if (!fltr || fltr({
 				name: fn,
+				compression: c_1,
+				mtime: mtm,
+				attrs: ea,
 				size: sc,
-				originalSize: su,
-				compression: c_2
+				originalSize: su
 			})) {
-				if (!c_2) files[fn] = slc(data, b, b + sc);
-				else if (c_2 == 8) files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
-				else err(14, "unknown compression type " + c_2);
+				if (!c_1) files[fn] = slc(data, b, b + sc);
+				else if (c_1 == 8) files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+				else err(14, "unknown compression type " + c_1);
 			}
 		}
 		return files;
@@ -9104,6 +15452,152 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		if (doc.querySelector("parsererror")) throw new Error("document");
 		const namespace = odt ? "urn:oasis:names:tc:opendocument:xmlns:text:1.0" : "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 		return [...doc.getElementsByTagNameNS(namespace, "p")].map((p) => p.textContent).join("\n").trim();
+	}
+	function nearestDictionaryPosition(heights, height) {
+		return heights.reduce((closest, value, index) => Math.abs(value - height) < Math.abs(heights[closest] - height) ? index : closest, 0);
+	}
+	function positionAfterDictionaryDrag(heights, startPosition, delta) {
+		const nearest = nearestDictionaryPosition(heights, heights[startPosition] + delta);
+		if (nearest !== startPosition || Math.abs(delta) < 35) return nearest;
+		return Math.max(0, Math.min(2, startPosition + Math.sign(delta)));
+	}
+	function createDictionaryPanelResize({ windowRef, overlay, panel, area, title, getLanguage, isEnabled, onCollapse = () => {} }) {
+		let position = 1;
+		let drag = null;
+		let suppressClick = false;
+		function active() {
+			return overlay.classList.contains("utst-side-panel") && isEnabled() && !area.hidden;
+		}
+		function heights() {
+			const available = Math.max(100, panel.clientHeight - 90);
+			const normal = Math.min(220, Math.max(100, Math.round(panel.clientHeight * .28)), available);
+			const results = area.querySelector(".utst-dictionary-results");
+			const lastChild = results?.lastElementChild;
+			const contentHeight = lastChild ? lastChild.getBoundingClientRect().bottom - results.getBoundingClientRect().top + results.scrollTop : 0;
+			const expanded = Math.min(available, Math.max(normal + 50, Math.ceil(contentHeight + 45)));
+			return [
+				38,
+				normal,
+				Math.max(normal, expanded)
+			];
+		}
+		function setAria(effectivePosition) {
+			const code = localeKey(String(getLanguage() || "en"));
+			title.setAttribute("role", "slider");
+			title.setAttribute("tabindex", "0");
+			title.setAttribute("aria-label", (dictionaryMessages[code] || dictionaryMessages.en)[0]);
+			title.setAttribute("aria-orientation", "vertical");
+			title.setAttribute("aria-valuemin", "0");
+			title.setAttribute("aria-valuemax", "2");
+			title.setAttribute("aria-valuenow", String(effectivePosition));
+			title.setAttribute("aria-valuetext", (dictionaryPanelSizes[code] || dictionaryPanelSizes.en)[effectivePosition]);
+			title.setAttribute("aria-disabled", String(area.classList.contains("utst-dictionary-empty")));
+		}
+		function sync() {
+			const enabled = active();
+			overlay.classList.toggle("utst-panel-dictionary-docked", enabled);
+			overlay.classList.toggle("utst-panel-dictionary-expanded", enabled && position === 2 && !area.classList.contains("utst-dictionary-empty"));
+			if (!enabled) {
+				for (const attr of [
+					"role",
+					"tabindex",
+					"aria-label",
+					"aria-orientation",
+					"aria-valuemin",
+					"aria-valuemax",
+					"aria-valuenow",
+					"aria-valuetext",
+					"aria-disabled"
+				]) title.removeAttribute(attr);
+				overlay.style.removeProperty("--utst-panel-dictionary-height");
+				overlay.style.removeProperty("--utst-panel-dictionary-space");
+				return;
+			}
+			const sizes = heights();
+			const effectivePosition = area.classList.contains("utst-dictionary-empty") ? 0 : position;
+			overlay.style.setProperty("--utst-panel-dictionary-height", `${sizes[effectivePosition]}px`);
+			overlay.style.setProperty("--utst-panel-dictionary-space", `${sizes[Math.min(effectivePosition, 1)]}px`);
+			setAria(effectivePosition);
+		}
+		function setPosition(next) {
+			const previous = position;
+			position = Math.max(0, Math.min(2, next));
+			if (previous !== 0 && position === 0) onCollapse();
+			sync();
+		}
+		function reset() {
+			position = 1;
+			sync();
+		}
+		title.addEventListener("pointerdown", (event) => {
+			if (!active() || area.classList.contains("utst-dictionary-empty") || event.button !== 0) return;
+			suppressClick = false;
+			const sizes = heights();
+			drag = {
+				startY: event.clientY,
+				startHeight: sizes[position],
+				sizes,
+				position
+			};
+			area.classList.add("utst-panel-dictionary-dragging");
+			title.setPointerCapture(event.pointerId);
+			event.preventDefault();
+		});
+		title.addEventListener("pointermove", (event) => {
+			if (!drag) return;
+			const height = Math.max(drag.sizes[0], Math.min(drag.sizes[2], drag.startHeight + drag.startY - event.clientY));
+			overlay.style.setProperty("--utst-panel-dictionary-height", `${height}px`);
+			overlay.classList.toggle("utst-panel-dictionary-expanded", height > drag.sizes[1] + 8);
+		});
+		function finish(event, cancelled = false) {
+			if (!drag) return;
+			const delta = drag.startY - event.clientY;
+			suppressClick = Math.abs(delta) > 5;
+			const next = cancelled ? drag.position : positionAfterDictionaryDrag(drag.sizes, drag.position, delta);
+			drag = null;
+			area.classList.remove("utst-panel-dictionary-dragging");
+			setPosition(next);
+		}
+		title.addEventListener("pointerup", (event) => finish(event));
+		title.addEventListener("pointercancel", (event) => finish(event, true));
+		title.addEventListener("click", () => {
+			if (!active() || area.classList.contains("utst-dictionary-empty")) return;
+			if (suppressClick) {
+				suppressClick = false;
+				return;
+			}
+			setPosition(position === 0 ? 1 : 0);
+		});
+		title.addEventListener("keydown", (event) => {
+			if (!active() || area.classList.contains("utst-dictionary-empty")) return;
+			const next = {
+				ArrowUp: position + 1,
+				ArrowDown: position - 1,
+				Home: 0,
+				End: 2
+			}[event.key];
+			if (next === void 0) return;
+			event.preventDefault();
+			setPosition(next);
+		});
+		windowRef.addEventListener("resize", sync, { passive: true });
+		if (windowRef.ResizeObserver) new windowRef.ResizeObserver(() => {
+			if (!drag) sync();
+		}).observe(panel);
+		if (windowRef.MutationObserver) new windowRef.MutationObserver(() => {
+			if (!drag) sync();
+		}).observe(area, {
+			attributes: true,
+			attributeFilter: ["class", "hidden"],
+			childList: true,
+			characterData: true,
+			subtree: true
+		});
+		return {
+			reset,
+			sync,
+			isCollapsed: () => active() && position === 0
+		};
 	}
 	var OCR_LANGUAGES = Object.freeze({
 		en: "eng",
@@ -9142,7 +15636,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		const { isSupported: isDictationSupported = () => false, toggleDictation = () => false, stopDictation = () => false } = dictationApi || {};
 		const { lockPageScrollForFullscreen, unlockPageScrollForFullscreen, resetFullscreenTextareaResize, syncFullscreenTextareaHeights, markFullscreenResizeStart, isSidePanelViewport = () => false, getSidePanelWidth = () => 0, setSidePanelWidth = () => 0 } = layoutApi;
 		const { hideSelectionBubble, hideBubbleCloseMenu, scheduleSelectionBubbleUpdate } = selectionApi;
-		const { hideLanguagePanels, renderLanguageGrid, bindFullscreenLanguageSearchControls, bindFullscreenPanelTriggers } = languagePanelsApi;
+		const { hideLanguagePanels, renderLanguageGrid, bindFullscreenPanelTriggers } = languagePanelsApi;
 		const { refreshLanguagePanelTheme, applyIconThemeColors, showCopyFeedback } = themeApi;
 		const { syncPanelLoadingTitle } = panelApi;
 		const { getDetectedSourceLanguage, setDetectedSourceLanguage, getCurrentResolvedTargetLanguage, setCurrentResolvedTargetLanguage, getCurrentSelectedText, getCurrentTranslatedText } = runtimeState;
@@ -9154,10 +15648,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		retry.textContent = "↻";
 		retry.title = fileMessage(getUiLanguage(), "Retry");
 		retry.setAttribute("aria-label", retry.title);
-		retry.hidden = true;
 		const errorStatus = fullscreenSource.ownerDocument.createElement("div");
 		errorStatus.setAttribute("role", "alert");
-		fullscreenTarget.parentElement.after(errorStatus, retry);
+		errorStatus.hidden = true;
+		fullscreenTarget.parentElement.after(errorStatus);
 		retry.addEventListener("click", () => scheduleFullscreenTranslate(0));
 		fullscreenSource.dir = fullscreenTarget.dir = "auto";
 		let fullscreenSwapRotation = 0;
@@ -9174,6 +15668,17 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		const documentRef = fullscreenOverlay.ownerDocument;
 		const windowRef = documentRef.defaultView;
 		const isMobileFullscreen = () => windowRef.matchMedia("(max-width: 640px), (pointer: coarse) and (max-height: 500px)").matches;
+		const wordHighlight = createDictionaryHighlighter({
+			documentRef,
+			windowRef,
+			source: fullscreenSource,
+			target: fullscreenTarget,
+			scope: "panel",
+			isEnabled: () => loadDictionaryHighlight() && (isMobileFullscreen() ? fullscreenOverlay.classList.contains("utst-mobile-dictionary-open") : !desktopDictionary.isCollapsed())
+		});
+		documentRef.addEventListener("utst-dictionary-highlight-change", () => {
+			if (!loadDictionaryHighlight()) wordHighlight.clear();
+		});
 		const dictionary = createDictionaryPanel({
 			documentRef,
 			container: fullscreenOverlay.querySelector("#fullscreenPanel"),
@@ -9182,16 +15687,20 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			speakerId: "fullscreen-dictionary",
 			isEnabled: () => loadDictionaryVisible("panel"),
 			getSourceLanguage: () => fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value,
-			getTargetLanguage: getUiLanguage,
+			getTargetLanguage: () => resolveDictionaryLanguage(getUiLanguage()),
 			getWordTargetLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()),
-			translateDictionary: translationApi.translateDictionary
+			translateDictionary: translationApi.translateDictionary,
+			onClear: wordHighlight.clear,
+			onActivityChange: (active) => {
+				if (isMobileFullscreen()) syncMobileDictionary(active ? 1 : 0);
+			}
 		});
 		const mobileDictionaryToggle = documentRef.createElement("button");
 		mobileDictionaryToggle.type = "button";
 		mobileDictionaryToggle.className = "utst-mobile-dictionary-toggle";
 		mobileDictionaryToggle.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z\"/><path d=\"M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6\"/></svg>";
 		fullscreenSettings.before(mobileDictionaryToggle);
-		let mobileDictionaryHasWord = false;
+		let mobilePosition = 0;
 		const mobileDictionaryArea = fullscreenOverlay.querySelector("#fullscreenPanel > .utst-dictionary");
 		const mobileDictionaryTitle = mobileDictionaryArea.querySelector(".utst-dictionary-title");
 		const mobileDictionaryHandle = documentRef.createElement("button");
@@ -9202,68 +15711,95 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		mobileDictionaryArea.id = "utst-fullscreen-dictionary";
 		mobileDictionaryHandle.setAttribute("aria-controls", mobileDictionaryArea.id);
 		mobileDictionaryToggle.setAttribute("aria-controls", mobileDictionaryArea.id);
-		function syncMobileDictionary(open) {
-			const available = mobileDictionaryHasWord && loadDictionaryVisible("panel");
+		const desktopDictionary = createDictionaryPanelResize({
+			windowRef,
+			overlay: fullscreenOverlay,
+			panel: fullscreenOverlay.querySelector("#fullscreenPanel"),
+			area: mobileDictionaryArea,
+			title: mobileDictionaryTitle,
+			getLanguage: getUiLanguage,
+			isEnabled: () => loadDictionaryVisible("panel") && !isMobileFullscreen(),
+			onCollapse: wordHighlight.clear
+		});
+		function syncMobileDictionary(position) {
+			const available = loadDictionaryVisible("panel") && !mobileDictionaryArea.classList.contains("utst-dictionary-empty");
+			mobilePosition = available ? position : 0;
+			const open = mobilePosition > 0;
+			if (!open && isMobileFullscreen()) wordHighlight.clear();
+			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-expanded", mobilePosition === 2);
 			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-available", available);
-			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-open", !!open);
+			fullscreenOverlay.classList.toggle("utst-mobile-dictionary-open", open);
 			mobileDictionaryToggle.hidden = !available;
-			const code = String(getUiLanguage() || "en").toLowerCase().split("-")[0];
+			const code = localeKey(String(getUiLanguage() || "en"));
 			const title = (dictionaryMessages[code] || dictionaryMessages.en)[0];
 			const action = (dictionaryExtraControls[code] || dictionaryExtraControls.en)[open ? 4 : 3];
 			mobileDictionaryToggle.title = title;
 			mobileDictionaryToggle.setAttribute("aria-label", title);
-			mobileDictionaryToggle.setAttribute("aria-expanded", String(!!open));
+			mobileDictionaryToggle.setAttribute("aria-expanded", String(open));
 			mobileDictionaryHandle.title = action;
 			mobileDictionaryHandle.setAttribute("aria-label", action);
-			mobileDictionaryHandle.setAttribute("aria-expanded", String(!!open));
+			mobileDictionaryHandle.setAttribute("aria-expanded", String(open));
 		}
-		mobileDictionaryToggle.addEventListener("click", () => syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open")));
+		const toggleMobileDictionary = () => syncMobileDictionary(mobilePosition ? 0 : 1);
+		mobileDictionaryToggle.addEventListener("click", toggleMobileDictionary);
 		let dictionaryDrag = null;
 		let suppressHandleClick = false;
-		mobileDictionaryHandle.addEventListener("pointerdown", (event) => {
-			if (!isMobileFullscreen() || event.button !== 0) return;
+		function startDictionaryDrag(event) {
+			if (!isMobileFullscreen() || event.button !== 0 || dictionaryDrag) return;
 			suppressHandleClick = false;
-			const open = fullscreenOverlay.classList.contains("utst-mobile-dictionary-open");
-			const max = Math.min(windowRef.innerHeight * .3, 220);
+			const panel = mobileDictionaryArea.parentElement;
+			const style = windowRef.getComputedStyle(panel);
+			const available = panel.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+			const header = mobileDictionaryHandle.offsetHeight + mobileDictionaryTitle.offsetHeight;
+			const content = header + mobileDictionaryArea.querySelector(".utst-dictionary-results").scrollHeight;
+			const limit = (fraction) => Math.max(header, Math.min(content, available * fraction));
+			const sizes = [
+				header,
+				limit(.35),
+				limit(.75)
+			];
 			dictionaryDrag = {
+				id: event.pointerId,
 				y: event.clientY,
-				height: mobileDictionaryArea.getBoundingClientRect().height,
-				open,
-				max
+				height: mobileDictionaryArea.offsetHeight,
+				sizes
 			};
 			mobileDictionaryArea.classList.add("utst-dictionary-dragging");
-			mobileDictionaryHandle.setPointerCapture(event.pointerId);
-		});
-		mobileDictionaryHandle.addEventListener("pointermove", (event) => {
-			if (!dictionaryDrag) return;
-			const height = Math.max(50, Math.min(dictionaryDrag.max, dictionaryDrag.height + dictionaryDrag.y - event.clientY));
-			mobileDictionaryArea.style.setProperty("--utst-mobile-dictionary-height", `${height}px`);
-		});
+			event.currentTarget.setPointerCapture(event.pointerId);
+		}
+		function moveDictionaryDrag(event) {
+			if (dictionaryDrag?.id !== event.pointerId) return;
+			const { sizes, height, y } = dictionaryDrag;
+			const next = Math.max(sizes[0], Math.min(sizes[2], height + y - event.clientY));
+			mobileDictionaryArea.style.setProperty("--utst-mobile-dictionary-height", `${next}px`);
+		}
 		function finishDictionaryDrag(event, cancelled = false) {
-			if (!dictionaryDrag) return;
-			const delta = event.clientY - dictionaryDrag.y;
-			const moved = Math.abs(delta) > 8;
-			const open = !cancelled && Math.abs(delta) > 30 ? delta < 0 : dictionaryDrag.open;
+			if (dictionaryDrag?.id !== event.pointerId) return;
+			const delta = dictionaryDrag.y - event.clientY;
+			const { sizes } = dictionaryDrag;
 			dictionaryDrag = null;
-			suppressHandleClick = moved;
+			suppressHandleClick = Math.abs(delta) > 8;
 			mobileDictionaryArea.classList.remove("utst-dictionary-dragging");
 			mobileDictionaryArea.style.removeProperty("--utst-mobile-dictionary-height");
-			syncMobileDictionary(open);
+			if (cancelled || !suppressHandleClick) return;
+			const next = positionAfterDictionaryDrag(sizes, mobilePosition, delta);
+			syncMobileDictionary(sizes[2] <= sizes[1] ? Math.min(1, next) : next);
 		}
-		mobileDictionaryHandle.addEventListener("pointerup", (event) => finishDictionaryDrag(event));
-		mobileDictionaryHandle.addEventListener("pointercancel", (event) => finishDictionaryDrag(event, true));
-		mobileDictionaryHandle.addEventListener("click", () => {
-			if (suppressHandleClick) {
+		for (const grip of [mobileDictionaryHandle, mobileDictionaryTitle]) {
+			grip.addEventListener("pointerdown", startDictionaryDrag);
+			grip.addEventListener("pointermove", moveDictionaryDrag);
+			grip.addEventListener("pointerup", (event) => finishDictionaryDrag(event));
+			grip.addEventListener("pointercancel", (event) => finishDictionaryDrag(event, true));
+			grip.addEventListener("click", () => {
+				if (isMobileFullscreen() && !suppressHandleClick) toggleMobileDictionary();
 				suppressHandleClick = false;
-				return;
-			}
-			syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open"));
+			});
+		}
+		documentRef.addEventListener("utst-dictionary-visibility-change", () => {
+			syncMobileDictionary(0);
+			desktopDictionary.sync();
 		});
-		mobileDictionaryTitle.addEventListener("click", () => {
-			if (isMobileFullscreen()) syncMobileDictionary(!fullscreenOverlay.classList.contains("utst-mobile-dictionary-open"));
-		});
-		documentRef.addEventListener("utst-dictionary-visibility-change", () => syncMobileDictionary(false));
-		syncMobileDictionary(false);
+		syncMobileDictionary(0);
 		const imageButton = fullscreenOverlay.querySelector("#fullscreenImageImport");
 		const imageInput = fullscreenOverlay.querySelector("#fullscreenImageFile");
 		const imageStatus = fullscreenOverlay.querySelector("#fullscreenImageStatus");
@@ -9287,8 +15823,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			return fileMessage(getUiLanguage(), en);
 		}
 		function showImageStatus(message) {
-			imageStatus.textContent = message;
-			imageStatus.hidden = !message;
+			showNotice(imageStatus, message, getUiLanguage());
 		}
 		function closeFilePreview() {
 			const wasOpen = !preview.hidden;
@@ -9411,6 +15946,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					const index = value.indexOf(entry.text);
 					importedFiles = importedFiles.filter((item) => item !== entry);
 					if (index >= 0 && value.indexOf(entry.text, index + 1) < 0) {
+						if (isMobileFullscreen()) dictionary.clear();
 						fullscreenSource.value = (value.slice(0, index) + value.slice(index + entry.text.length)).replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
 						scheduleFullscreenTranslate(0);
 					} else showImageStatus(imageMessage("File removed; edited text was kept."));
@@ -9430,6 +15966,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				showImageStatus(imageMessage("The file is empty or the text exceeds 50,000 characters."));
 				return;
 			}
+			if (isMobileFullscreen()) dictionary.clear();
 			importedFiles.push({
 				file,
 				text,
@@ -9441,12 +15978,61 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			scheduleFullscreenTranslate(0);
 			showImageStatus("");
 		}
-		async function recognizeImage(file) {
-			const requestId = ++imageRequestId;
-			const originalText = fullscreenSource.value;
+		function updateImportTypes() {
+			const types = [
+				"text/plain",
+				".txt",
+				".md",
+				".csv",
+				".tsv"
+			];
+			if (toolEnabled("ocr")) types.push("image/png", "image/jpeg", "image/webp", "image/bmp");
+			if (toolEnabled("documents")) types.push(".odt", ".docx");
+			imageInput.accept = types.join(",");
+		}
+		updateImportTypes();
+		onPreferenceChange((key) => {
+			if (key !== "ocr" && key !== "documents") return;
+			updateImportTypes();
+			if (key === "ocr" && !toolEnabled(key) && imageButton.classList.contains("utst-image-loading")) {
+				imageRequestId++;
+				imageWorker?.terminate().catch(() => {});
+				imageWorker = null;
+				imageButton.disabled = false;
+				imageButton.classList.remove("utst-image-loading");
+				showImageStatus(serviceLabels(getUiLanguage()).disabled);
+			}
+		});
+		function getOcrLanguage() {
 			const source = fullscreenSourceLangSelect.value;
 			const browserCode = (getBrowserLanguage() || "en").split("-")[0].toLowerCase();
-			const language = OCR_LANGUAGES[source] || OCR_LANGUAGES[source.split("-")[0]] || [...new Set(["eng", OCR_LANGUAGES[browserCode]].filter(Boolean))].join("+");
+			return OCR_LANGUAGES[source] || OCR_LANGUAGES[source.split("-")[0]] || [...new Set(["eng", OCR_LANGUAGES[browserCode]].filter(Boolean))].join("+");
+		}
+		async function importTextFile(file) {
+			const isDocument = /\.(odt|docx)$/i.test(file.name);
+			if (isDocument && !toolEnabled("documents")) {
+				showImageStatus(serviceLabels(getUiLanguage()).disabled);
+				return;
+			}
+			if (!isDocument && file.size > 1048576) {
+				showImageStatus(imageMessage("Text files must be smaller than 1 MB."));
+				return;
+			}
+			const requestId = ++imageRequestId;
+			const originalText = fullscreenSource.value;
+			try {
+				const text = isDocument ? await extractDocumentText(file, windowRef.DOMParser) : await file.text();
+				if (requestId !== imageRequestId || isDocument && !toolEnabled("documents")) return;
+				setImportedText(file, text, originalText);
+			} catch {
+				if (requestId === imageRequestId) showImageStatus(imageMessage("Could not read this file."));
+			}
+		}
+		async function recognizeImage(file) {
+			if (!toolEnabled("ocr")) return showImageStatus(serviceLabels(getUiLanguage()).disabled);
+			const requestId = ++imageRequestId;
+			const originalText = fullscreenSource.value;
+			const language = getOcrLanguage();
 			if (!file.type.startsWith("image/") || file.size > 0xf00000) {
 				showImageStatus(imageMessage("Choose an image smaller than 15 MB."));
 				return;
@@ -9460,7 +16046,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
 					corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2",
 					logger: ({ status, progress }) => {
-						if (requestId === imageRequestId && status === "recognizing text") showImageStatus(`${imageMessage("Reading image")}… ${Math.round(progress * 100)} %`);
+						if (requestId === imageRequestId && status === "recognizing text" && !imageStatus.hidden) imageStatus.querySelector(".utst-notice-text").textContent = `${imageMessage("Reading image")}… ${Math.round(progress * 100)} %`;
 					}
 				});
 				if (requestId !== imageRequestId) return;
@@ -9534,11 +16120,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (!fullscreenSourceLangCurrent || !fullscreenSourceLangSelect) return;
 			const sourceCode = fullscreenSourceLangSelect.value || "auto";
 			fullscreenSourceLangCurrent.textContent = getFullscreenSourceCurrentLabel(sourceCode);
+			fullscreenSourceLangCurrent.closest("button")?.setAttribute("aria-label", `${getOverlayLabels().sourceLangLabel}, ${fullscreenSourceLangCurrent.textContent}`);
 		}
 		function updateFullscreenTargetCurrentLabel() {
 			if (!fullscreenTargetLangCurrent || !fullscreenTargetLangSelect) return;
 			const targetCode = fullscreenTargetLangSelect.value || getDefaultTargetLanguage();
 			fullscreenTargetLangCurrent.textContent = getLanguageLabel(targetCode);
+			fullscreenTargetLangCurrent.closest("button")?.setAttribute("aria-label", `${getOverlayLabels().targetLangLabel}, ${fullscreenTargetLangCurrent.textContent}`);
 		}
 		function ensureFullscreenTargetLanguageValid(preferred) {
 			const defaultTargetLang = getDefaultTargetLanguage();
@@ -9554,7 +16142,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			setLoaderState(fullscreenLoadingOverlay, fullscreenLoadingTitle, active, mode);
 		}
 		function updateFileAndSettingsLabels() {
-			const headings = translationBox.querySelectorAll("#settingsPanel .utst-settings-section-title");
+			const headings = translationBox.querySelectorAll("#settingsPanel .utst-settings-card:not(.utst-settings-dictionary) > .utst-settings-section-title");
 			[
 				"Languages",
 				"Appearance",
@@ -9569,10 +16157,9 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			previewClose.setAttribute("aria-label", imageMessage("Close preview"));
 			retry.title = imageMessage("Retry");
 			retry.setAttribute("aria-label", retry.title);
-			const panelRetry = translationBox.querySelector(".utst-panel-retry");
-			if (panelRetry) {
-				panelRetry.title = retry.title;
-				panelRetry.setAttribute("aria-label", retry.title);
+			for (const root of [translationBox, fullscreenOverlay]) for (const close of root.querySelectorAll(".utst-notice-close")) {
+				close.title = imageMessage("Close");
+				close.setAttribute("aria-label", close.title);
 			}
 			previewExtracted.querySelector("summary").textContent = imageMessage("Show recognized text");
 		}
@@ -9627,6 +16214,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		}
 		function updateFullscreenTexts() {
 			dictionary.refresh();
+			desktopDictionary.sync();
 			const overlayLabels = getOverlayLabels();
 			const langNames = getLanguageNames();
 			const sidePanelLabels = getSidePanelLabels(overlayLabels);
@@ -9747,9 +16335,26 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			updateFullscreenSourceCurrentLabel();
 			updateFullscreenTargetCurrentLabel();
 		}
+		function initializeFullscreenEditors(defaultTargetLang) {
+			fullscreenSource.value = getCurrentSelectedText() || "";
+			dictionary.clear();
+			fullscreenTarget.value = getCurrentTranslatedText() || "";
+			if (fullscreenSourceLangSelect) {
+				const srcVal = sourceLangSelect ? sourceLangSelect.value : "auto";
+				fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some((option) => option.value === srcVal) ? srcVal : "auto";
+			}
+			if (fullscreenTargetLangSelect) ensureFullscreenTargetLanguageValid(targetLangSelect ? targetLangSelect.value : defaultTargetLang);
+			if (dictionaryEnabled() && trigger() === "selection" && !isMobileFullscreen() && loadDictionaryVisible("panel") && isDictionaryWord(fullscreenSource.value.trim())) {
+				dictionary.search(fullscreenSource.value.trim());
+				const text = fullscreenSource.value;
+				const range = editorWordRange(fullscreenSource, text, {
+					start: 0,
+					end: text.length
+				}, fullscreenSourceLangSelect.value, null, true);
+				wordHighlight.selectRange(fullscreenSource, range);
+			}
+		}
 		function openFullscreenOverlay() {
-			mobileDictionaryHasWord = false;
-			syncMobileDictionary(false);
 			if (fullscreenSourceDictate && !isDictationSupported()) {
 				fullscreenSourceDictate.disabled = !isMobileFullscreen();
 				fullscreenSourceDictate.setAttribute("aria-disabled", String(fullscreenSourceDictate.disabled));
@@ -9770,16 +16375,9 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			lockPageScrollForFullscreen();
 			if (sidePanel) hidePopupForSidePanel();
 			fullscreenOverlay.style.display = "flex";
+			desktopDictionary.reset();
 			fullscreenClose.focus({ preventScroll: true });
-			fullscreenSource.value = getCurrentSelectedText() || "";
-			dictionary.clear();
-			fullscreenTarget.value = getCurrentTranslatedText() || "";
-			if (fullscreenSourceLangSelect) {
-				const srcVal = sourceLangSelect ? sourceLangSelect.value : "auto";
-				fullscreenSourceLangSelect.value = Array.from(fullscreenSourceLangSelect.options).some((option) => option.value === srcVal) ? srcVal : "auto";
-			}
-			if (fullscreenTargetLangSelect) ensureFullscreenTargetLanguageValid(targetLangSelect ? targetLangSelect.value : defaultTargetLang);
-			dictionary.search(fullscreenSource.value.trim());
+			initializeFullscreenEditors(defaultTargetLang);
 			updateFullscreenSourceCurrentLabel();
 			updateFullscreenTargetCurrentLabel();
 			hideLanguagePanels();
@@ -9801,17 +16399,16 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			importedFiles = [];
 			renderFiles();
 			closeFilePreview();
-			cancelTranslation();
-			clearTimer(fullscreenTranslateTimer);
-			fullscreenTranslateTimer = null;
-			fullscreenTranslateRequestId++;
-			setFullscreenLoading(false);
+			cancelFullscreenTranslation();
+			hideNotice(errorStatus);
+			composing = false;
 			resetFullscreenTextareaResize();
 			stopDrawerResize();
 			hideDrawerSettings();
 			fullscreenOverlay.style.display = "none";
 			fullscreenOverlay.classList.remove("utst-side-panel-entering");
 			fullscreenOverlay.classList.remove("utst-side-panel");
+			desktopDictionary.sync();
 			unlockPageScrollForFullscreen();
 			restorePopupAfterSidePanel();
 			previousFocus?.focus?.({ preventScroll: true });
@@ -9831,13 +16428,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				return;
 			}
 			setFullscreenLoading(true, reason === "language" ? "language" : "translate");
-			cancelTranslation = translateText(text, srcLang, target, (translation, pos, resolvedTargetLang, error, _detectedLanguage) => {
+			cancelTranslation = translateText(text, srcLang, target, (translation, _pos, resolvedTargetLang, error) => {
 				if (requestId !== fullscreenTranslateRequestId) return;
 				setFullscreenLoading(false, reason === "language" ? "language" : "translate");
 				if (!error) dictionary.refreshSource();
 				fullscreenTarget.value = error ? "" : translation;
-				errorStatus.textContent = error?.message || "";
-				retry.hidden = !error;
+				wordHighlight.refresh();
+				showNotice(errorStatus, error?.message, getUiLanguage(), { action: retry });
 				setCurrentResolvedTargetLanguage(resolvedTargetLang || getCurrentResolvedTargetLanguage());
 				updateFullscreenSourceCurrentLabel();
 				updateFullscreenTargetCurrentLabel();
@@ -9846,11 +16443,17 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				y: 0
 			});
 		}
+		function cancelFullscreenTranslation() {
+			fullscreenTranslateRequestId++;
+			clearTimer(fullscreenTranslateTimer);
+			fullscreenTranslateTimer = null;
+			cancelTranslation();
+			setFullscreenLoading(false);
+		}
 		function scheduleFullscreenTranslate(delay = 250, reason = "translate") {
 			cancelTranslation();
 			fullscreenTranslateRequestId++;
-			retry.hidden = true;
-			errorStatus.textContent = "";
+			hideNotice(errorStatus);
 			if (fullscreenTranslateTimer) clearTimer(fullscreenTranslateTimer);
 			fullscreenTranslateReason = reason === "language" ? "language" : "translate";
 			fullscreenTranslateTimer = setTranslationTimer(() => {
@@ -9914,22 +16517,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				for (const file of files) {
 					if (batchId !== fileBatchId) break;
 					if (file.type.startsWith("image/")) await recognizeImage(file);
-					else if (/\.(txt|md|csv|tsv|odt|docx)$/i.test(file.name) || file.type === "text/plain") {
-						const isDocument = /\.(odt|docx)$/i.test(file.name);
-						if (!isDocument && file.size > 1048576) {
-							showImageStatus(imageMessage("Text files must be smaller than 1 MB."));
-							continue;
-						}
-						const requestId = ++imageRequestId;
-						const originalText = fullscreenSource.value;
-						try {
-							const text = isDocument ? await extractDocumentText(file, windowRef.DOMParser) : await file.text();
-							if (requestId === imageRequestId) setImportedText(file, text, originalText);
-							else break;
-						} catch {
-							if (requestId === imageRequestId) showImageStatus(imageMessage("Could not read this file."));
-						}
-					} else showImageStatus(imageMessage("Unsupported file type."));
+					else if (/\.(txt|md|csv|tsv|odt|docx)$/i.test(file.name) || file.type === "text/plain") await importTextFile(file);
+					else showImageStatus(imageMessage("Unsupported file type."));
 				}
 			});
 			if (fullscreenSourceDictate) fullscreenSourceDictate.addEventListener("click", () => {
@@ -9998,49 +16587,31 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				const tgtLang = resolveTargetSpeechLanguage(selectedTarget, getCurrentResolvedTargetLanguage());
 				speak(text, tgtLang || getBrowserLanguage(), "fs-target");
 			});
-			bindFullscreenLanguageSearchControls();
 		}
 		function bindFullscreenInputControls() {
-			const selectedWord = (textarea, language) => {
-				if (!isMobileFullscreen()) return wordAtOffset(textarea.value, textarea.selectionStart, language);
-				const word = normalizeDictionaryWord(textarea.value.slice(textarea.selectionStart, textarea.selectionEnd), language);
-				return isDictionaryWord(word) ? word : "";
-			};
-			const showMobileDictionary = (word) => {
-				if (!isMobileFullscreen() || !word || !loadDictionaryVisible("panel")) return;
-				mobileDictionaryHasWord = true;
-				syncMobileDictionary(true);
-			};
-			const clearMobileDictionary = () => {
-				dictionary.clear();
-				if (isMobileFullscreen()) {
-					mobileDictionaryHasWord = false;
-					syncMobileDictionary(false);
-				}
-			};
+			const selectedRange = (editor, language, event) => editorWordRange(editor, editor.value, {
+				start: editor.selectionStart,
+				end: editor.selectionEnd
+			}, language, event, trigger() === "selection");
 			if (fullscreenSource) fullscreenSource.addEventListener("pointerdown", markFullscreenResizeStart);
 			if (fullscreenTarget) fullscreenTarget.addEventListener("pointerdown", markFullscreenResizeStart);
 			if (fullscreenSource) {
-				const lookupSourceWord = () => {
+				const lookupSourceWord = (event) => {
 					const language = fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
-					const word = selectedWord(fullscreenSource, language);
+					const range = selectedRange(fullscreenSource, language, event);
+					const word = range?.word;
 					if (!word) return;
-					showMobileDictionary(word);
-					dictionary.search(word);
+					dictionary.searchOnClick(word);
+					if (loadDictionaryVisible("panel")) wordHighlight.selectRange(fullscreenSource, range);
 				};
-				fullscreenSource.addEventListener("click", lookupSourceWord);
-				fullscreenSource.addEventListener("select", () => {
-					if (isMobileFullscreen() && fullscreenSource.getRootNode().activeElement === fullscreenSource) lookupSourceWord();
+				bindDictionaryTrigger(fullscreenSource, lookupSourceWord, () => isDictionaryWord(fullscreenSource.value.slice(fullscreenSource.selectionStart, fullscreenSource.selectionEnd)), isMobileFullscreen);
+				fullscreenSource.addEventListener("beforeinput", (event) => {
+					if (event.isTrusted && usesMobileEditors(windowRef)) stopDictation("fullscreen-source");
 				});
-				fullscreenSource.addEventListener("keyup", (event) => {
-					if (event.key === "Enter") lookupSourceWord();
-				});
-				fullscreenSource.addEventListener("input", clearMobileDictionary);
+				fullscreenSource.addEventListener("input", dictionary.clear);
 				fullscreenSource.addEventListener("compositionstart", () => {
 					composing = true;
-					cancelTranslation();
-					clearTimer(fullscreenTranslateTimer);
-					fullscreenTranslateRequestId++;
+					cancelFullscreenTranslation();
 				});
 				fullscreenSource.addEventListener("compositionend", () => {
 					composing = false;
@@ -10056,26 +16627,29 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				});
 			}
 			if (fullscreenTarget) {
-				const lookupTargetWord = () => {
-					const word = selectedWord(fullscreenTarget, resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()));
+				const lookupTargetWord = (event) => {
+					const range = selectedRange(fullscreenTarget, resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()), event);
+					const word = range?.word;
 					if (!word) return;
-					showMobileDictionary(word);
-					dictionary.search(word, {
+					dictionary.searchOnClick(word, {
 						getSourceLanguage: () => resolveTargetSpeechLanguage(fullscreenTargetLangSelect.value, getCurrentResolvedTargetLanguage()),
 						getWordTargetLanguage: () => {
 							const source = fullscreenSourceLangSelect.value === "auto" ? getDetectedSourceLanguage() : fullscreenSourceLangSelect.value;
 							return source && source !== "auto" ? source : getUiLanguage();
 						}
 					});
+					if (loadDictionaryVisible("panel")) wordHighlight.selectRange(fullscreenTarget, range);
 				};
-				fullscreenTarget.addEventListener("click", lookupTargetWord);
-				fullscreenTarget.addEventListener("select", () => {
-					if (isMobileFullscreen() && fullscreenTarget.getRootNode().activeElement === fullscreenTarget) lookupTargetWord();
+				bindDictionaryTrigger(fullscreenTarget, lookupTargetWord, () => isDictionaryWord(fullscreenTarget.value.slice(fullscreenTarget.selectionStart, fullscreenTarget.selectionEnd)), isMobileFullscreen);
+				const protectEdit = () => {
+					if (usesMobileEditors(windowRef)) cancelFullscreenTranslation();
+				};
+				fullscreenTarget.addEventListener("compositionstart", protectEdit);
+				fullscreenTarget.addEventListener("beforeinput", protectEdit);
+				fullscreenTarget.addEventListener("input", () => {
+					protectEdit();
+					dictionary.clear();
 				});
-				fullscreenTarget.addEventListener("keyup", (event) => {
-					if (event.key === "Enter") lookupTargetWord();
-				});
-				fullscreenTarget.addEventListener("input", clearMobileDictionary);
 			}
 			fullscreenOverlay.addEventListener("keydown", (event) => {
 				if (event.key === "Escape") {
@@ -10150,6 +16724,131 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			updateFullscreenTexts,
 			updateLanguageGridCurrentLabel
 		};
+	}
+	var translations = {
+		en: "Privacy|Block online translation and dictionary lookups|Dictionary lookup|Single click|Double click|Text selection|Off|Cache duration|Clear cache|Cache cleared|Translation engine|Online translation disabled",
+		fr: "Confidentialité|Bloquer la traduction et le dictionnaire en ligne|Recherche dans le dictionnaire|Clic simple|Double-clic|Sélection de texte|Désactivé|Durée du cache|Vider le cache|Cache vidé|Moteur de traduction|Traduction en ligne désactivée",
+		es: "Privacidad|Bloquear la traducción y el diccionario en línea|Consulta del diccionario|Un clic|Doble clic|Selección de texto|Desactivado|Duración de la caché|Vaciar caché|Caché vaciada|Motor de traducción|Traducción en línea desactivada",
+		de: "Datenschutz|Online-Übersetzung und Wörterbuchabfragen blockieren|Wörterbuchsuche|Einfachklick|Doppelklick|Textauswahl|Aus|Cache-Dauer|Cache leeren|Cache geleert|Übersetzungsdienst|Online-Übersetzung deaktiviert",
+		it: "Privacy|Blocca traduzione e dizionario online|Ricerca nel dizionario|Clic singolo|Doppio clic|Selezione del testo|Disattivato|Durata della cache|Svuota cache|Cache svuotata|Motore di traduzione|Traduzione online disattivata",
+		pt: "Privacidade|Bloquear tradução e dicionário online|Pesquisa no dicionário|Clique simples|Clique duplo|Seleção de texto|Desativado|Duração do cache|Limpar cache|Cache limpo|Motor de tradução|Tradução online desativada",
+		nl: "Privacy|Online vertaling en woordenboek blokkeren|Woordenboek doorzoeken|Enkele klik|Dubbele klik|Tekstselectie|Uit|Cacheduur|Cache wissen|Cache gewist|Vertaaldienst|Online vertaling uitgeschakeld",
+		ru: "Конфиденциальность|Блокировать онлайн-перевод и поиск в словаре|Поиск в словаре|Один щелчок|Двойной щелчок|Выделение текста|Выкл.|Срок хранения кэша|Очистить кэш|Кэш очищен|Сервис перевода|Онлайн-перевод отключён",
+		uk: "Конфіденційність|Блокувати онлайн-переклад і пошук у словнику|Пошук у словнику|Один клік|Подвійний клік|Виділення тексту|Вимкнено|Термін зберігання кешу|Очистити кеш|Кеш очищено|Сервіс перекладу|Онлайн-переклад вимкнено",
+		pl: "Prywatność|Blokuj tłumaczenia i słownik online|Wyszukiwanie w słowniku|Kliknięcie|Dwukrotne kliknięcie|Zaznaczenie tekstu|Wyłączone|Czas przechowywania|Wyczyść pamięć podręczną|Pamięć wyczyszczona|Silnik tłumaczenia|Tłumaczenie online wyłączone",
+		zh: "隐私|禁止在线翻译和查词|查词方式|单击|双击|选中文本|关闭|缓存时长|清除缓存|缓存已清除|翻译引擎|在线翻译已禁用",
+		ja: "プライバシー|オンライン翻訳と辞書検索をブロック|辞書検索|シングルクリック|ダブルクリック|テキスト選択|オフ|キャッシュ保持時間|キャッシュを消去|キャッシュを消去しました|翻訳エンジン|オンライン翻訳は無効です",
+		ko: "개인정보 보호|온라인 번역 및 사전 검색 차단|사전 검색|한 번 클릭|두 번 클릭|텍스트 선택|끄기|캐시 보관 시간|캐시 삭제|캐시 삭제됨|번역 엔진|온라인 번역 꺼짐",
+		ar: "الخصوصية|حظر الترجمة والبحث في القاموس عبر الإنترنت|البحث في القاموس|نقرة واحدة|نقرتان|تحديد النص|إيقاف|مدة التخزين المؤقت|مسح ذاكرة التخزين المؤقت|تم المسح|محرك الترجمة|الترجمة عبر الإنترنت معطّلة",
+		he: "פרטיות|חסימת תרגום וחיפוש במילון באינטרנט|חיפוש במילון|לחיצה אחת|לחיצה כפולה|בחירת טקסט|כבוי|משך שמירת המטמון|ניקוי המטמון|המטמון נוקה|מנוע תרגום|תרגום מקוון מושבת",
+		hi: "गोपनीयता|ऑनलाइन अनुवाद और शब्दकोश खोज रोकें|शब्दकोश खोज|एक क्लिक|डबल क्लिक|पाठ चयन|बंद|कैश की अवधि|कैश साफ़ करें|कैश साफ़ हुआ|अनुवाद इंजन|ऑनलाइन अनुवाद बंद है",
+		tr: "Gizlilik|Çevrimiçi çeviriyi ve sözlük aramalarını engelle|Sözlükte arama|Tek tıklama|Çift tıklama|Metin seçimi|Kapalı|Önbellek süresi|Önbelleği temizle|Önbellek temizlendi|Çeviri motoru|Çevrimiçi çeviri kapalı",
+		id: "Privasi|Blokir terjemahan dan pencarian kamus daring|Pencarian kamus|Klik sekali|Klik dua kali|Pilihan teks|Nonaktif|Durasi cache|Hapus cache|Cache dihapus|Mesin penerjemah|Terjemahan daring dinonaktifkan",
+		vi: "Quyền riêng tư|Chặn dịch và tra từ điển trực tuyến|Tra từ điển|Nhấp một lần|Nhấp đúp|Chọn văn bản|Tắt|Thời gian lưu bộ nhớ đệm|Xóa bộ nhớ đệm|Đã xóa bộ nhớ đệm|Công cụ dịch|Đã tắt dịch trực tuyến"
+	};
+	function privacyLabels(language) {
+		const code = localeKey(language);
+		if (additional[code]) return additional[code].privacy;
+		const [title, global, trigger, click, dblclick, selection, off, cache, clear, cleared, engine, blocked] = (translations[code] || translations.en).split("|");
+		return {
+			title,
+			global,
+			trigger,
+			click,
+			dblclick,
+			selection,
+			off,
+			cache,
+			clear,
+			cleared,
+			engine,
+			blocked
+		};
+	}
+	function bindPrivacySettings(panel, language) {
+		const field = (id) => panel.querySelector("#utst" + id);
+		const status = field("PrivacyStatus");
+		const provider = field("Engine");
+		const labels = () => privacyLabels(language());
+		const toolInputs = Object.entries(tools).map(([key, name]) => {
+			const row = panel.ownerDocument.createElement("label");
+			row.className = "utst-toggle-row";
+			const input = panel.ownerDocument.createElement("input");
+			input.type = "checkbox";
+			input.dataset.tool = key;
+			input.addEventListener("change", (event) => {
+				if (event.isTrusted) save(key, input.checked);
+			});
+			const label = panel.ownerDocument.createElement("span");
+			label.textContent = name;
+			row.append(input, label);
+			const isSource = Object.hasOwn(dictionarySources, key);
+			if (isSource) label.dir = "ltr";
+			field(isSource ? "SourceList" : "Tools").append(row);
+			return {
+				input,
+				label,
+				key
+			};
+		});
+		field("SourcesLink").addEventListener("click", () => {
+			const sources = field("Sources");
+			panel.scrollTop += sources.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+			sources.focus({ preventScroll: true });
+		});
+		function options(select, values, names, current) {
+			select.replaceChildren(...values.map((value, i) => {
+				const option = panel.ownerDocument.createElement("option");
+				option.value = value;
+				option.textContent = names[i];
+				return option;
+			}));
+			select.value = String(current);
+		}
+		function refresh() {
+			const strings = labels();
+			const services = serviceLabels(language());
+			for (const el of panel.querySelectorAll("[data-service]")) el.textContent = services[el.dataset.service];
+			for (const { input, label, key } of toolInputs) {
+				input.checked = toolEnabled(key);
+				if (key === "dictionaryGoogle") label.textContent = services.dictionaryEngine + " · Google";
+			}
+			const count = activeSources().length;
+			field("SourceCount").textContent = count + " / " + Object.keys(dictionarySources).length;
+			showNotice(field("NoSources"), count ? "" : services.noSources, language());
+			showNotice(field("DictionaryDisabled"), toolEnabled("dictionaryGoogle") ? "" : services.disabled, language());
+			for (const el of panel.querySelectorAll("[data-privacy]")) el.textContent = strings[el.dataset.privacy];
+			field("Global").checked = read("global", false);
+			field("Global").parentElement.hidden = !field("Global").checked;
+			const minutes = new Intl.NumberFormat(language(), {
+				style: "unit",
+				unit: "minute",
+				unitDisplay: "short"
+			});
+			options(field("Trigger"), triggers, triggers.map((key) => strings[key]), trigger());
+			options(field("Cache"), durations, durations.map((n) => n ? minutes.format(n) : strings.off), cacheTTL() / 6e4);
+			provider.value = engine();
+			hideNotice(status);
+		}
+		for (const id of [
+			"Global",
+			"Trigger",
+			"Cache",
+			"Engine"
+		]) field(id).addEventListener("change", (event) => {
+			if (!event.isTrusted) return;
+			const input = event.target;
+			const value = input.type === "checkbox" ? input.checked : id === "Cache" ? Number(input.value) : input.value;
+			save(id.toLowerCase(), value);
+		});
+		field("Clear").addEventListener("click", () => {
+			notifyPreference("clear");
+			showNotice(status, labels().cleared, language());
+		});
+		onPreferenceChange((key) => {
+			if (key !== "clear") refresh();
+		});
+		return refresh;
 	}
 	var aboutTranslations = {
 		en: [
@@ -10307,8 +17006,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 		uk: ["Зробити внесок", "Проблеми та пропозиції"],
 		he: ["לתרום", "בעיות והצעות"]
 	};
+	extendLabels(aboutTranslations, "aboutTranslations");
+	extendLabels(communityTranslations, "communityTranslations");
 	function createSettingsController({ ui, languageApi, runtimeState, speechApi, panelApi, fullscreenApi, themeApi, shortcutApi, languagePanelsApi, selectionApi }) {
 		const { defaultTranslateLangSelect, toolLanguageSelect, sourceLangSelect, targetLangSelect, defaultTranslateLangLabel, toolLanguageLabel, panelThemeLabel, bubbleBlacklistLabel, bubbleBlacklistAddButton, settingsButton, settingsHeaderTitle, settingsPanel } = ui;
+		const dictionaryLanguageSelect = settingsPanel.querySelector("#dictionaryLanguage");
+		const dictionaryLanguageLabel = settingsPanel.querySelector("#dictionaryLanguageLabel");
 		const { getBrowserLanguage, getUiLanguage, getDefaultTargetLanguage, getLanguageNames, getEnglishLanguageNames, getErrors, getLocalizedRuntimeState, getSupportedUiLanguages, getSavedTargetLanguage, persistDefaultTargetLanguage, getSettingsTextState, buildToolLanguageOptionsHtml, buildSourceLanguageOptionsHtml, buildTargetLanguageOptions, ensureSelectValue } = languageApi;
 		const { getToolLanguagePreference, setToolLanguagePreference, setLocalizedRuntimeStateValues, setCurrentResolvedTargetLanguage } = runtimeState;
 		const { stopSpeaking } = speechApi;
@@ -10332,8 +17035,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				blacklistAdd: langNames.settingsBlacklistAdd || englishLanguageNames.settingsBlacklistAdd || "Add"
 			};
 		}
+		const refreshPrivacy = bindPrivacySettings(settingsPanel, getUiLanguage);
 		function updateSettingsTexts() {
-			const lang = String(getUiLanguage() || "en").toLowerCase().split("-")[0];
+			refreshPrivacy();
+			const lang = localeKey(String(getUiLanguage() || "en"));
 			const about = aboutTranslations[lang] || aboutTranslations.en;
 			["utstAboutContribute", "utstAboutFeedback"].forEach((id, index) => {
 				const element = settingsPanel?.querySelector(`#${id}`);
@@ -10354,6 +17059,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			if (settingsHeaderTitle) settingsHeaderTitle.textContent = settingsTitle;
 			if (defaultTranslateLangLabel) defaultTranslateLangLabel.textContent = settingsDefaultLabel;
 			if (toolLanguageLabel) toolLanguageLabel.textContent = settingsToolLabel;
+			if (dictionaryLanguageLabel) dictionaryLanguageLabel.textContent = (dictionaryLanguageLabels[lang] || dictionaryLanguageLabels.en)[0];
 			if (panelThemeLabel) panelThemeLabel.textContent = labels.theme;
 			if (bubbleBlacklistLabel) bubbleBlacklistLabel.textContent = labels.blacklist;
 			if (bubbleBlacklistAddButton) bubbleBlacklistAddButton.textContent = labels.blacklistAdd;
@@ -10375,6 +17081,15 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			ensureSelectValue(targetLangSelect, currentTargetValue);
 			defaultTranslateLangSelect.innerHTML = refreshedTargetOptions;
 			ensureSelectValue(defaultTranslateLangSelect, savedDefaultValue);
+			if (dictionaryLanguageSelect) {
+				dictionaryLanguageSelect.innerHTML = buildTargetLanguageOptions(false);
+				const auto = dictionaryLanguageSelect.ownerDocument.createElement("option");
+				auto.value = "auto";
+				auto.textContent = (dictionaryLanguageLabels[localeKey(String(getUiLanguage() || "en"))] || dictionaryLanguageLabels.en)[1];
+				dictionaryLanguageSelect.prepend(auto);
+				const saved = loadDictionaryLanguage();
+				dictionaryLanguageSelect.value = Array.from(dictionaryLanguageSelect.options).some((option) => option.value === saved) ? saved : "auto";
+			}
 		}
 		function refreshSourceLanguageSelect() {
 			if (!sourceLangSelect) return;
@@ -10401,11 +17116,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			refreshToolLanguageSelect(normalizedSelection);
 			refreshThemeOptionsLabels();
 			updateShortcutSettingsUi();
-			refreshInlineLanguagePlaceholders();
 			updateNoTextErrorMessage(previousErrors);
 			syncSelectionBubbleSettingsUi();
 			scheduleSelectionBubbleUpdate(0);
 			refreshTargetLanguageSelects();
+			refreshInlineLanguagePlaceholders();
 		}
 		function initializeSettingsControls() {
 			const initialTargetLang = getSavedTargetLanguage();
@@ -10413,6 +17128,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			ensureSelectValue(defaultTranslateLangSelect, initialTargetLang);
 			setCurrentResolvedTargetLanguage(initialTargetLang === "navigator" ? getBrowserLanguage() : initialTargetLang);
 			if (toolLanguageSelect) toolLanguageSelect.value = getToolLanguagePreference();
+			dictionaryLanguageSelect?.addEventListener("change", () => {
+				saveDictionaryLanguage(dictionaryLanguageSelect.value);
+				settingsPanel.ownerDocument.dispatchEvent(new settingsPanel.ownerDocument.defaultView.Event("utst-dictionary-language-change"));
+			});
 			defaultTranslateLangSelect.addEventListener("change", () => {
 				stopSpeaking();
 				const persisted = persistDefaultTargetLanguage(defaultTranslateLangSelect.value);
@@ -10449,6 +17168,27 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			updateSettingsTexts
 		};
 	}
+	var rateLimit = {
+		en: "Request limit reached. Switch translation engines in Settings.",
+		fr: "Limite de requêtes atteinte. Changez de moteur de traduction dans les paramètres.",
+		de: "Anfragelimit erreicht. Wechseln Sie den Übersetzungsdienst in den Einstellungen.",
+		es: "Se alcanzó el límite de solicitudes. Cambia de motor de traducción en los ajustes.",
+		it: "Limite di richieste raggiunto. Cambia motore di traduzione nelle impostazioni.",
+		pt: "Limite de solicitações atingido. Altere o motor de tradução nas configurações.",
+		ru: "Достигнут лимит запросов. Смените сервис перевода в настройках.",
+		"zh-CN": "已达到请求次数上限。请在设置中切换翻译引擎。",
+		ja: "リクエスト上限に達しました。設定で翻訳エンジンを変更してください。",
+		ar: "بلغت الحد الأقصى للطلبات. غيّر محرك الترجمة في الإعدادات.",
+		hi: "अनुरोध सीमा पूरी हो गई है। सेटिंग में अनुवाद इंजन बदलें।",
+		ko: "요청 한도에 도달했습니다. 설정에서 번역 엔진을 변경하세요.",
+		tr: "İstek sınırına ulaşıldı. Ayarlardan çeviri motorunu değiştirin.",
+		nl: "Aanvraaglimiet bereikt. Kies een andere vertaaldienst in de instellingen.",
+		pl: "Osiągnięto limit żądań. Zmień silnik tłumaczenia w ustawieniach.",
+		id: "Batas permintaan tercapai. Ganti mesin penerjemah di pengaturan.",
+		vi: "Đã đạt giới hạn yêu cầu. Hãy đổi công cụ dịch trong phần cài đặt.",
+		uk: "Досягнуто ліміту запитів. Змініть сервіс перекладу в налаштуваннях.",
+		he: "הגעת למגבלת הבקשות. אפשר להחליף את מנוע התרגום בהגדרות."
+	};
 	var translationLibrary = (() => {
 		"use strict";
 		const supportedUiLanguages = [
@@ -11820,6 +18560,16 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			overlay.sidePanelTitle || (overlay.sidePanelTitle = fileMessage(code, "Translation panel"));
 			overlay.sidePanelOpen || (overlay.sidePanelOpen = fileMessage(code, "Open translation panel"));
 		});
+		for (const code of supportedUiLanguages) languageNames[code].errors.rateLimit = rateLimit[code];
+		for (const [code, data] of Object.entries(additional)) languageNames[code] = data.ui;
+		for (const [code, base] of Object.entries(regional)) languageNames[code] = { ...languageNames[base] };
+		supportedUiLanguages.push(...Object.keys(additional), ...Object.keys(regional));
+		for (const code of supportedUiLanguages) {
+			const names = languageNames[code];
+			names.errors.myMemory = serviceLabels(code);
+			const display = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames([code], { type: "language" }) : null;
+			for (const tag of supportedUiLanguages) names[tag] ?? (names[tag] = display?.of(tag) || tag);
+		}
 		return {
 			supportedUiLanguages,
 			languageNames
@@ -12426,20 +19176,19 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 max-width: none !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > label,
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > label {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > label {
                 text-align: left !important;
                 margin-left: 0 !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
                 width: min(280px, 100%) !important;
                 max-width: 280px !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #panelThemeTrigger) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage, #panelThemeTrigger) {
                 min-height: 42px !important;
                 border-radius: 10px !important;
                 padding: 8px 12px !important;
@@ -12449,11 +19198,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 position: relative !important;
                 width: min(280px, 100%) !important;
                 max-width: 280px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings {
-                margin-top: 18px !important;
-                padding-top: 16px !important;
             }
 
             .utst-settings-section-title {
@@ -12503,19 +19247,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 background: rgba(255, 255, 255, .14) !important;
             }
 
-            #settingsPanel > .utst-settings-section-title:first-child {
-                margin-top: 2px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-settings-section-title {
-                margin-top: 24px !important;
-                margin-bottom: 10px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > .utst-settings-section-title:first-child {
-                margin-top: 4px !important;
-            }
-
             #fullscreenOverlay.utst-side-panel :is(#fullscreenSourceLangPanel, #fullscreenTargetLangPanel) {
                 pointer-events: auto !important;
                 z-index: 2147483646 !important;
@@ -12544,42 +19275,14 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 color: #203150 !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-settings-section-title {
-                color: #64748b !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-settings-section-title::after {
-                background: #dbe3ee !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-bubble-settings {
-                border-top-color: #dbe3ee !important;
-            }
-
             html.utst-theme-light #panelThemePanel {
                 background: #ffffff !important;
                 border-color: #cbd5e1 !important;
                 color: #203150 !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
-                border: 1px solid #cbd5e1 !important;
-                background: #ffffff !important;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
-                opacity: .9 !important;
-                transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
-                background: #eff6ff !important;
-                border-color: #60a5fa !important;
-                box-shadow: 0 5px 14px rgba(37, 99, 235, .16) !important;
-                transform: translateY(-1px) !important;
-                opacity: 1 !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage),
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage) option {
+            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage),
+            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage) option {
                 background: #ffffff !important;
                 color: #203150 !important;
                 -webkit-text-fill-color: #203150 !important;
@@ -12591,20 +19294,20 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 box-shadow: none !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"] {
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"] {
                 background: #d9e1ec !important;
                 border-color: #b8c4d6 !important;
                 box-shadow: none !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"]::after {
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"]::after {
                 background: #ffffff !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"]:checked {
-                background: #2563eb !important;
-                border-color: #2563eb !important;
-                box-shadow: 0 0 0 2px rgba(37, 99, 235, .18) !important;
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"]:checked {
+                background: #367bda !important;
+                border-color: #367bda !important;
+                box-shadow: none !important;
                 opacity: 1 !important;
             }
 
@@ -12852,11 +19555,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             .utst-bubble-menu-btn:hover {
                 background: rgba(255, 255, 255, 0.1);
                 color: #fff;
-            }
-
-            .utst-bubble-settings {
-                margin-top: 14px;
-                padding-top: 14px;
             }
 
             #utstTranslationBox #settingsHeader {
@@ -13279,10 +19977,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 color: #ffffff !important;
             }
 
-            html.utst-theme-blue #utstTranslationBox .utst-bubble-settings {
-                border-top-color: rgba(255, 255, 255, 0.14) !important;
-            }
-
             html.utst-theme-blue #utstTranslationBox .utst-toggle-row input[type="checkbox"] {
                 background: rgba(255, 255, 255, 0.10) !important;
                 border-color: rgba(255, 255, 255, 0.16) !important;
@@ -13388,7 +20082,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 background: rgba(74, 85, 104, 0.45) !important;
             }
 
-            html.utst-theme-light #utstTranslationBox svg {
+            html.utst-theme-light #utstTranslationBox svg:not([stroke="currentColor"]) {
                 stroke: #4a5568;
             }
             html.utst-theme-light #utstTranslationBox #closeButton svg {
@@ -13399,10 +20093,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 stroke: #4a5568 !important;
             }
 
-            html.utst-theme-light #utstTranslationBox #translatorPanel *,
-            html.utst-theme-light #utstTranslationBox #settingsPanel *,
-            html.utst-theme-light #utstTranslationBox #settingsHeader *,
-            html.utst-theme-light #fullscreenPanel * {
+            html.utst-theme-light :where(#translatorPanel, #settingsPanel, #settingsHeader, #fullscreenPanel) :where(*) {
                 color: #2d3748 !important;
             }
 
@@ -13440,24 +20131,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             }
 
             html.utst-theme-light #utstTranslationBox select,
-            html.utst-theme-light #utstTranslationBox input {
+            html.utst-theme-light #utstTranslationBox input:not([type="checkbox"]) {
                 background: #ffffff !important;
                 border: 1px solid #cbd5e0 !important;
                 color: #2d3748 !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"] {
-                background: #d9e1ec !important;
-                border: 1px solid #b8c4d6 !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"]::after {
-                background: #ffffff !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"]:checked {
-                background: #4a90e2 !important;
-                border-color: #4a90e2 !important;
             }
 
             html.utst-theme-light #utstTranslationBox #bubbleBlacklistList {
@@ -13518,10 +20195,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 border: 1px solid #cbd5e0 !important;
             }
 
-            html.utst-theme-light #utstTranslationBox .utst-bubble-settings {
-                border-top-color: rgba(74, 85, 104, 0.28) !important;
-            }
-
             html.utst-theme-light #utstTranslationBox #speakTooltip {
                 background: #ffffff !important;
                 border: 1px solid #e2e8f0 !important;
@@ -13566,7 +20239,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 box-shadow: 0 20px 50px rgba(0,0,0,0.1) !important;
             }
 
-            html.utst-theme-light #fullscreenPanel svg {
+            html.utst-theme-light #fullscreenPanel svg:not([stroke="currentColor"]) {
                 stroke: #4a5568;
             }
 
@@ -13574,26 +20247,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 stroke: #ef4444 !important;
             }
 
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceCopy,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceSpeak,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceDictate,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetCopy,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetSpeak {
-                background: #ffffff !important;
-                border: 1px solid #cbd5e0 !important;
-            }
-
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceCopy:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceSpeak:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceDictate:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetCopy:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetSpeak:hover {
-                background: #f8fafc !important;
-                border-color: #94a3b8 !important;
-            }
-
-            html.utst-theme-light #fullscreenPanel textarea,
-            html.utst-theme-light #fullscreenPanel input,
+            html.utst-theme-light #fullscreenPanel :is(textarea, .utst-highlight-editor),
+            html.utst-theme-light #fullscreenPanel input:not([type="checkbox"]),
             html.utst-theme-light #fullscreenPanel button[id$="LangTrigger"] {
                 background: #ffffff !important;
                 border: 1px solid #cbd5e0 !important;
@@ -13708,6 +20363,27 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             #fullscreenPanel > .utst-dictionary { flex: 0 0 auto; max-height: 230px; }
             #fullscreenPanel > .utst-dictionary .utst-dictionary-results { max-height: 185px; }
             #fullscreenOverlay.utst-side-panel #fullscreenPanel > .utst-dictionary { flex: 0 1 40%; min-height: 90px; margin-top: 6px; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenColumns {
+                margin-bottom: calc(var(--utst-panel-dictionary-space, 38px) + 8px) !important;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary {
+                position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 16px;
+                height: var(--utst-panel-dictionary-height, 38px); max-height: none; min-height: 0;
+                box-sizing: border-box; margin: 0; padding: 0 4px; overflow: hidden;
+                border-top: 1px solid rgba(128,145,170,.25); background: #23233a;
+                transition: height .22s ease;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary.utst-panel-dictionary-dragging { transition: none; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title {
+                min-height: 37px; margin: 0; cursor: grab; touch-action: none; user-select: none;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title:active { cursor: grabbing; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary.utst-dictionary-empty .utst-dictionary-title { cursor: default; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title:focus-visible { outline: 2px solid #78adff; outline-offset: -2px; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-results { max-height: none; }
+            :host(.utst-theme-dark) #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { background: #1b1b1b; }
+            :host(.utst-theme-light) #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { background: #f9fbfe; }
+            @media (prefers-reduced-motion: reduce) { #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { transition: none; } }
             #fullscreenOverlay.utst-drawer-settings-open #fullscreenPanel > .utst-dictionary { display: none; }
             .utst-mobile-dictionary-toggle, .utst-mobile-dictionary-handle { display: none; }
             .utst-dictionary-title { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 9px; color: inherit; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
@@ -13719,17 +20395,51 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             .utst-popup-expand svg { width: 18px; height: 18px; transition: transform .18s ease; }
             .utst-popup-expanded .utst-popup-expand svg { transform: rotate(180deg); }
             .utst-dictionary-side .utst-popup-expand svg { transform: rotate(-90deg); }
-            .utst-dictionary-setting-title { margin: 16px 0 6px; font-size: 13px; font-weight: 600; }
+            #settingsPanel .utst-toggle-row[hidden] { display: none; }
+            #settingsPanel .utst-engine-note, #settingsPanel #utstTools {
+                margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(135,148,174,.3);
+                font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+            }
+            #utstDictionaryDisabled { display: block; opacity: .8; font-size: inherit; }
+            #utstToolsWarning { margin: 4px 0 12px; color: inherit; opacity: .85; font-size: 12px; line-height: 1.5; }
             .utst-popup-expanded-setting { margin-top: 0; }
             .utst-dictionary-title::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .13; }
             .utst-dictionary-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 0 0; line-height: 1.55; }
             .utst-dictionary-results p { margin: 6px 0; overflow-wrap: anywhere; }
             .utst-dictionary-hint { opacity: .7; }
+            .utst-dictionary-detail { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+            .utst-dictionary-detail summary { cursor: pointer; padding: 7px 0; font-weight: 600; opacity: .88; }
+            .utst-dictionary-detail summary:hover { opacity: 1; }
+            .utst-dictionary-detail p { white-space: pre-line; }
             .utst-dictionary-word { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
             .utst-dictionary-word strong { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
             .utst-dictionary-word-translation { order: 2; flex-basis: 100%; display: flex; align-items: center; gap: 4px; margin-top: -6px; font-size: 12px; opacity: .7; }
             .utst-dictionary-word-translation:empty { display: none; }
-            .utst-dictionary-phonetic, .utst-dictionary-example, .utst-dictionary-related { opacity: .76; }
+            ::highlight(utst-popup-selected), ::highlight(utst-panel-selected) { color: #82c1ff; background-color: rgba(57, 145, 255, .24); }
+            :host(.utst-theme-light) { --utst-highlight-selected-color: #175cb0; }
+            :host(.utst-theme-light) ::highlight(utst-popup-selected), :host(.utst-theme-light) ::highlight(utst-panel-selected) { color: var(--utst-highlight-selected-color); background-color: rgba(47, 118, 224, .18); }
+            .utst-dictionary-phonetic, .utst-dictionary-example { opacity: .76; }
+            .utst-dictionary-phonetic:empty, .utst-relation-list:empty { display: none; }
+            .utst-dictionary-sense { display: flex; align-items: flex-start; gap: 9px; margin-block: 8px; }
+            .utst-sense-body { flex: 1; min-width: 0; }
+            .utst-sense-body > p:first-child { margin-top: 0; }
+            .utst-sense-body > p:last-child { margin-bottom: 0; }
+            .utst-sense-number {
+                flex: none; display: grid; place-items: center; min-width: 1.65em; height: 1.65em; margin-top: 1px;
+                border-radius: 6px; background: rgba(106,159,255,.17); color: #adcfff;
+                font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+            }
+            :host(.utst-theme-light) .utst-sense-number { color: #2355a3; }
+            .utst-dictionary-related { --relation-color: #83e0ce; margin-block: 12px 4px; }
+            .utst-antonyms { --relation-color: #ffb59e; }
+            :host(.utst-theme-light) .utst-synonyms { --relation-color: #08695e; }
+            :host(.utst-theme-light) .utst-antonyms { --relation-color: #9e4023; }
+            .utst-dictionary-related strong { display: block; font-size: 12px; font-weight: 650; color: var(--relation-color); }
+            .utst-dictionary-related ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; margin: 5px 0 0; }
+            .utst-dictionary-related li {
+                border-radius: 7px; padding: 3px 8px; font-size: 13px; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere;
+                background: color-mix(in srgb, var(--relation-color) 12%, transparent);
+            }
             .utst-dictionary-example { display: block; padding-left: 10px; border-left: 2px solid rgba(100,145,225,.5); font-style: italic; }
             .utst-dictionary-example-translation { display: block; margin-top: 3px; font-style: normal; opacity: .8; }
             .utst-dictionary-example-reference { display: block; margin: 3px 0 8px; font-size: 11px; opacity: .7; overflow-wrap: anywhere; }
@@ -13742,7 +20452,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             .utst-dictionary-play-translated { width: 24px; height: 24px; padding: 4px; }
             .utst-dictionary-play-translated svg { width: 14px; height: 14px; }
             .utst-dictionary-play:focus-visible { outline: 2px solid #6b9fff !important; outline-offset: 2px !important; }
-            .utst-dictionary-footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+            .utst-dictionary-footer { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(128,145,170,.22); overflow-wrap: anywhere; }
             .utst-dictionary-results a { color: inherit; font-size: 11px; opacity: .75; text-decoration: underline; }
             #panelSourceSection { display: none; }
             #panelSourceActions { display: none; }
@@ -13792,11 +20502,10 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             #utstBubbleCloseMenu { max-width: calc(var(--utst-vw, 100vw) - 20px); }
             @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
                 #settingsPanel .utst-toggle-row input[type="checkbox"] { flex: 0 0 36px; }
-                #fullscreenPanel > .utst-dictionary .utst-dictionary-title { touch-action: pan-x; }
                 #fullscreenOverlay { padding: 0 !important; align-items: stretch !important; overflow: hidden !important; }
                 #fullscreenPanel {
                     width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: 100% !important;
-                    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+                    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
                     border-radius: 0 !important; border: 0 !important; display: flex; flex-direction: column; overflow: hidden !important;
                 }
                 #fullscreenHeader { margin-bottom: 8px !important; }
@@ -13809,16 +20518,28 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 #fullscreenOverlay .utst-mobile-dictionary-toggle svg { width: 20px; height: 20px; }
                 #fullscreenOverlay .utst-mobile-dictionary-toggle[aria-expanded="true"] { color: #78adff; }
                 #fullscreenOverlay:not(.utst-mobile-dictionary-available) #fullscreenPanel > .utst-dictionary { display: none !important; }
-                #fullscreenOverlay.utst-mobile-dictionary-available #fullscreenPanel > .utst-dictionary {
-                    --utst-mobile-dictionary-target: 50px;
-                    flex: 0 0 var(--utst-mobile-dictionary-height, var(--utst-mobile-dictionary-target)) !important;
-                    min-height: 0 !important; max-height: none; overflow: hidden; margin-top: 6px;
-                    transition: flex-basis .25s cubic-bezier(.2, .8, .2, 1);
+                #fullscreenOverlay.utst-mobile-dictionary-available:not(.utst-drawer-settings-open) #fullscreenPanel {
+                    padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
                 }
-                #fullscreenOverlay.utst-mobile-dictionary-open #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: min(30vh, 220px); }
+                #fullscreenOverlay.utst-mobile-dictionary-available #fullscreenPanel > .utst-dictionary {
+                    --utst-mobile-dictionary-target: 40px;
+                    flex: 0 0 auto !important; min-height: 0 !important;
+                    max-height: var(--utst-mobile-dictionary-height, var(--utst-mobile-dictionary-target));
+                    overflow: hidden; margin-top: 4px;
+                    transition: max-height .25s cubic-bezier(.2, .8, .2, 1);
+                }
+                #fullscreenOverlay.utst-mobile-dictionary-open #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: 35%; }
+                #fullscreenOverlay.utst-mobile-dictionary-expanded #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: 75%; }
                 #fullscreenOverlay #fullscreenPanel > .utst-dictionary.utst-dictionary-dragging { transition: none; }
-                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-title { cursor: pointer; margin-bottom: 6px; }
-                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-results { flex: 1 1 auto; min-height: 0; }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-title {
+                    cursor: grab; margin: 0; line-height: 20px; touch-action: none; user-select: none;
+                }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-results {
+                    flex: 0 1 auto; min-height: 0; max-height: none;
+                }
+                #fullscreenOverlay:not(.utst-mobile-dictionary-open) #fullscreenPanel > .utst-dictionary:not(.utst-dictionary-dragging) .utst-dictionary-results {
+                    visibility: hidden;
+                }
                 #fullscreenOverlay .utst-mobile-dictionary-handle {
                     display: grid; place-items: center; flex: 0 0 20px; width: 100%; min-width: 0 !important;
                     height: 20px; min-height: 20px !important; padding: 0; border: 0; background: transparent;
@@ -13833,10 +20554,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 }
                 #fullscreenOverlay .utst-fullscreen-actions svg { width: 18px !important; height: 18px !important; }
                 #fullscreenOverlay #fullscreenFileBadge:not([hidden]) {
-                    display: flex; flex: 0 0 auto; align-self: stretch; min-width: 0; max-width: 100%;
+                    display: flex; flex: 0 0 auto; align-self: stretch; min-width: 0; max-width: 100%; padding: 1px 0;
                     overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch;
                 }
-                #fullscreenOverlay #fullscreenFileBadge .utst-file-badge { flex: 0 0 auto; }
+                #fullscreenOverlay #fullscreenFileBadge .utst-file-badge { flex: none; gap: 4px; padding: 1px 3px 1px 6px; border-radius: 8px; }
+                #fullscreenOverlay #fullscreenFileBadge :is(.utst-file-badge-icon, .utst-file-badge-icon svg) { width: 18px; height: 18px; }
+                #fullscreenOverlay #fullscreenFileBadge button { min-height: 28px !important; min-width: 28px !important; padding: 0; }
+                #fullscreenOverlay #fullscreenFileBadge .utst-file-remove { width: 28px; font-size: 18px; }
                 #fullscreenColumns { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) 44px minmax(220px, 1fr); gap: 8px !important; min-height: 0 !important; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
                 .utst-fullscreen-column { min-height: 0; gap: 8px !important; }
                 #fullscreenSwap { align-self: center; justify-self: center; width: 44px !important; height: 44px !important; margin: 0 !important; transform: rotate(calc(90deg + var(--utst-swap-rot, 0deg))) !important; }
@@ -13934,13 +20658,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 #panelTextActions { padding-top: 2px; min-height: 34px; }
                 #panelTextActions > div:last-child { margin-left: auto; }
                 #panelTextActions #fullscreenToggle { display: none !important; }
-                #translationTextWrap > .utst-panel-retry {
-                    flex: 0 0 auto; align-self: flex-end; width: 28px; min-width: 28px; height: 28px;
-                    min-height: 28px; margin: 0 2px 0 0; padding: 0; line-height: 1; border-radius: 8px;
-                }
                 #panelSpeakControl.utst-speak-menu-open #speakTooltip { display: flex !important; }
-                #shortcutCaptureLabel, .utst-shortcut-control, #shortcutCaptureHelp { display: none !important; }
-                #settingsPanel label[for="shortcutCaptureButton"] { display: none !important; }
+                #settingsPanel .utst-settings-shortcut, #utstSectionMenu .utst-shortcut-item { display: none !important; }
                 #panelSourceActions button, #panelTextActions :is(#speakButton, #copyButton) {
                     appearance: none; border: 0; padding: 0; background: transparent !important; color: inherit;
                     width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
@@ -13950,7 +20669,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 #panelSourceActions button:hover, #panelTextActions :is(#speakButton, #copyButton):hover { opacity: 1; }
                 #panelSourceActions button:active, #panelTextActions :is(#speakButton, #copyButton):active { transform: scale(.9); }
                 #panelSourceActions button svg, #panelTextActions :is(#speakButton, #copyButton) svg { width: 18px !important; height: 18px !important; }
-                #utstTranslationBox textarea.utst-mobile-editor {
+                #utstTranslationBox .utst-mobile-editor {
                     width: 100% !important;
                     max-width: 100% !important;
                     min-width: 0 !important;
@@ -13990,7 +20709,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             @media (pointer: coarse) and (hover: none) {
                 #panelSourceClear { display: grid !important; margin-right: auto; }
             }
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
+            :host(.utst-theme-light) #fullscreenOverlay #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
                 border: 0 !important;
                 background: transparent !important;
                 box-shadow: none !important;
@@ -13999,7 +20718,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 transition: opacity .16s ease, background .16s ease !important;
             }
 
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
+            :host(.utst-theme-light) #fullscreenOverlay #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
                 border: 0 !important;
                 background: rgba(37, 99, 235, .10) !important;
                 box-shadow: none !important;
@@ -14015,17 +20734,17 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 -webkit-text-fill-color: transparent !important;
             }
 
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage),
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage) option {
+            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage),
+            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage) option {
                 background: #ffffff !important;
                 color: #203150 !important;
                 -webkit-text-fill-color: #203150 !important;
             }
 
             :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel #selectionBubbleEnabled:not(:disabled):checked {
-                background: #2563eb !important;
-                border-color: #2563eb !important;
-                box-shadow: 0 0 0 2px rgba(37, 99, 235, .18) !important;
+                background: #367bda !important;
+                border-color: #367bda !important;
+                box-shadow: none !important;
                 opacity: 1 !important;
             }
 
@@ -14161,12 +20880,26 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 background: rgba(45, 113, 201, .1) !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help),
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > :not(.utst-settings-section-title) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
                 margin-inline-start: 6px !important;
                 max-width: calc(100% - 6px) !important;
             }
 
+            #settingsPanel .utst-privacy { color: #eef2ff; }
+            #settingsPanel .utst-privacy > label:not(.utst-toggle-row), label[for="utstTrigger"] { display: block; margin: 12px 0 5px; font-size: 12px; }
+            #settingsPanel #utstTrigger, #settingsPanel .utst-privacy :is(select, button) {
+                box-sizing: border-box; min-width: 0; width: 100%; padding: 8px 10px; min-height: 38px;
+                background: rgba(130,150,200,.10); color: inherit; border: 1px solid var(--utst-settings-card-border);
+                border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer; color-scheme: dark;
+            }
+            #settingsPanel #utstTrigger { color: #eef2ff; }
+            #settingsPanel .utst-privacy :is(select, button):hover { background: rgba(105,155,250,.18); }
+            #settingsPanel .utst-privacy button { width: auto; max-width: 56%; font-weight: 600; overflow-wrap: anywhere; }
+            #settingsPanel .utst-privacy-row { display: flex; align-items: stretch; gap: 8px; }
+            #settingsPanel .utst-privacy-row :is(input, select) { flex: 1; }
+            #settingsPanel .utst-privacy input[type="checkbox"] { flex-shrink: 0; }
+            #utstPrivacyStatus:not(:empty) { display: block; overflow-wrap: anywhere; font-size: 12px; font-weight: 400; opacity: .8; margin-top: 4px; }
+            :host(.utst-theme-light) #settingsPanel .utst-privacy, :host(.utst-theme-light) #settingsPanel #utstTrigger, :host(.utst-theme-light) #settingsPanel .utst-privacy :is(select, button) { color: #243650; color-scheme: light; }
             /* Modern settings cards */
             #settingsPanel {
                 --utst-settings-card-radius: 12px;
@@ -14177,22 +20910,40 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             #settingsPanel .utst-settings-card {
                 box-sizing: border-box;
                 width: 100%;
-                margin: 0 0 10px;
-                padding: 12px;
+                position: relative;
+                margin: 0 0 12px;
+                padding: 0 14px 14px;
                 border: 1px solid var(--utst-settings-card-border) !important;
                 border-radius: var(--utst-settings-card-radius) !important;
                 background: var(--utst-settings-card-bg) !important;
-                box-shadow: 0 6px 18px rgba(3, 8, 20, .08);
+                box-shadow: none;
             }
 
+            [data-section-accent] { --section-accent: #8dbaff; }
+            [data-section-accent="violet"] { --section-accent: #c3a9ff; }
+            [data-section-accent="teal"] { --section-accent: #70dbc7; }
+            :host(.utst-theme-light) [data-section-accent] { --section-accent: #275caa; }
+            :host(.utst-theme-light) [data-section-accent="violet"] { --section-accent: #7650b0; }
+            :host(.utst-theme-light) [data-section-accent="teal"] { --section-accent: #097766; }
+            #settingsPanel .utst-settings-card > .utst-card-icon {
+                position: absolute; inset-inline-start: 14px; top: 24px;
+                width: 19px; height: 19px; color: var(--section-accent);
+                pointer-events: none;
+            }
+            #settingsPanel .utst-card-icon svg { width: 100%; height: 100%; }
+            :is(.utst-card-icon, .utst-settings-section-icon, .utst-settings-section-item-icon) svg,
+            .utst-settings-section-check { stroke: var(--section-accent) !important; }
             #settingsPanel .utst-settings-card > .utst-settings-section-title {
-                margin: 0 0 10px !important;
-                font-size: 12px !important;
-                line-height: 1.2;
-                font-weight: 750 !important;
-                letter-spacing: .06em !important;
-                text-transform: uppercase;
-                opacity: .78;
+                margin-top: 24px !important;
+                margin-bottom: 14px !important;
+                padding-inline-start: 28px;
+                overflow-wrap: anywhere;
+                font-size: 15px !important;
+                line-height: 1.3;
+                font-weight: 650 !important;
+                letter-spacing: -.01em !important;
+                text-transform: none;
+                opacity: 1;
             }
 
             #settingsPanel .utst-settings-card > .utst-settings-section-title::after {
@@ -14256,16 +21007,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 background: rgba(0, 0, 0, .10) !important;
             }
 
-            #settingsPanel .utst-bubble-settings {
-                margin-top: 0 !important;
-                padding-top: 12px !important;
-                border-top: 1px solid var(--utst-settings-card-border) !important;
-            }
-
-            #settingsPanel .utst-bubble-settings > .utst-settings-section-title {
-                margin-top: 0 !important;
-            }
-
             #settingsPanel .utst-toggle-row {
                 min-height: 40px;
                 box-sizing: border-box;
@@ -14286,7 +21027,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
             }
 
             html.utst-theme-light #settingsPanel .utst-settings-card {
-                box-shadow: 0 6px 18px rgba(30, 64, 175, .055);
+                box-shadow: none;
             }
 
             html.utst-theme-light #settingsPanel .utst-settings-card > label,
@@ -14303,34 +21044,35 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
             }
             #settingsHeader .utst-settings-section-trigger:hover { background: rgba(130, 165, 220, .16); }
-            .utst-settings-section-icon, .utst-settings-section-item-icon { display: grid; place-items: center; flex: 0 0 auto; color: #89b5fb; }
+            .utst-settings-section-icon, .utst-settings-section-item-icon { display: grid; place-items: center; flex: 0 0 auto; }
             .utst-settings-section-icon svg, .utst-settings-section-item-icon svg { width: 16px; height: 16px; }
             .utst-settings-section-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .utst-settings-section-chevron { flex: 0 0 auto; width: 14px; height: 14px; margin-left: auto; opacity: .65; transition: transform .16s ease; }
             [aria-expanded="true"] > .utst-settings-section-chevron { transform: rotate(180deg); }
             .utst-settings-section-menu {
-                position: absolute; top: calc(100% + 7px); right: 0; z-index: 20; width: max(100%, 220px);
-                max-width: min(260px, calc(var(--utst-vw, 100vw) - 48px)); max-height: min(218px, calc(var(--utst-vh, 100vh) - 130px));
-                overflow-y: auto; padding: 5px; box-sizing: border-box; border: 1px solid rgba(160, 184, 225, .2);
+                position: fixed; z-index: 2147483647; width: 232px; pointer-events: auto;
+                color: #eef3ff; font: 13px/1.35 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 5px;
+                box-sizing: border-box; border: 1px solid rgba(160, 184, 225, .2);
                 border-radius: 12px; background: #202b40; box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
             }
             .utst-settings-section-menu[hidden] { display: none !important; }
-            #settingsHeader .utst-settings-section-item {
+            #utstSectionMenu .utst-settings-section-item {
                 display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 9px; border: 0;
-                border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+                border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
             }
-            #settingsHeader .utst-settings-section-item:hover, #settingsHeader .utst-settings-section-item:focus-visible { background: rgba(130, 165, 220, .14); }
-            #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: rgba(110, 160, 240, .17); font-weight: 650; }
-            .utst-settings-section-item-label { flex: 1; min-width: 0; }
+            #utstSectionMenu .utst-settings-section-item:hover, #utstSectionMenu .utst-settings-section-item:focus-visible { background: rgba(130, 165, 220, .14); }
+            #utstSectionMenu .utst-settings-section-item[aria-checked="true"] { background: rgba(110, 160, 240, .17); font-weight: 650; }
+            .utst-settings-section-item-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
             .utst-settings-section-check { width: 15px; height: 15px; opacity: 0; color: #89b5fb; }
             [aria-checked="true"] > .utst-settings-section-check { opacity: 1; }
-            #settingsHeader :is(.utst-settings-section-trigger, .utst-settings-section-item):focus-visible { outline: 2px solid #78a8f4; outline-offset: -2px; }
+            :is(#settingsHeader .utst-settings-section-trigger, #utstSectionMenu .utst-settings-section-item):focus-visible { outline: 2px solid #78a8f4; outline-offset: -2px; }
             :host(.utst-theme-dark) .utst-settings-section-menu { background: #242424; border-color: #484848; }
             :host(.utst-theme-light) #settingsHeader .utst-settings-section-trigger:hover { background: #e4edf9; }
-            :host(.utst-theme-light) .utst-settings-section-menu { background: #fff; border-color: #d4dfed; box-shadow: 0 12px 30px rgba(34, 57, 91, .18); }
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: #eaf1fc; }
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:hover,
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:focus-visible { background: #f0f5fb; }
+            :host(.utst-theme-light) .utst-settings-section-menu { color: #243650; background: #fff; border-color: #d4dfed; box-shadow: 0 12px 30px rgba(34, 57, 91, .18); }
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item[aria-checked="true"] { background: #eaf1fc; }
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item:hover,
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item:focus-visible { background: #f0f5fb; }
             :host(.utst-theme-light) #settingsPanel :is(.utst-shortcut-capture, .utst-shortcut-reset, .utst-blacklist-input, .utst-blacklist-list, .utst-toggle-row) {
                 background: #f3f6fb !important; border-color: #d3deec !important;
             }
@@ -14349,6 +21091,58 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 width: calc(100% - 20px); margin-inline-start: 20px; border-top: 1px solid var(--utst-settings-card-border);
             }
             :host(.utst-theme-light) #settingsPanel .utst-dictionary-side-group { background: #f3f6fb; border-color: #d3deec; }
+            #settingsPanel #utstSources, #settingsPanel #utstDictionaryDisplay {
+                border-top: 1px solid var(--utst-settings-card-border);
+                margin-top: 14px; padding-top: 10px; overflow-wrap: anywhere;
+            }
+            #settingsPanel :is(#utstSources, #utstSourcesLink, .utst-toggle-row input):focus-visible {
+                outline: 2px solid #649cff !important; outline-offset: 3px;
+            }
+            #settingsPanel .utst-source-heading {
+                display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                margin-bottom: 5px; font-size: 13px;
+            }
+            #utstSourceCount {
+                font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+                white-space: nowrap; padding: 2px 8px; border-radius: 12px;
+                color: #b6d5ff; background: rgba(91,151,248,.15);
+            }
+            #utstNoSources:empty { display: none; }
+            #utstNoSources { margin: 6px 0; font-size: 12px; line-height: 1.5; color: #ffcf8b; }
+            :host(.utst-theme-light) #utstNoSources { color: #854411; }
+            #settingsPanel .utst-privacy #utstSourcesLink {
+                display: flex; align-items: center; text-align: start; gap: 9px;
+                width: 100%; max-width: 100%; margin-top: 8px; color: #b6d5ff;
+                border: 0; background: transparent;
+            }
+            #utstSourcesLink svg { flex: 0 0 16px; height: 16px; }
+            #utstSourcesLink svg:last-child { margin-inline-start: auto; }
+            #utstSourcesLink:dir(rtl) svg:last-child { transform: scaleX(-1); }
+            :host(.utst-theme-light) #settingsPanel .utst-privacy #utstSourcesLink,
+            :host(.utst-theme-light) #utstSourceCount { color: #2056a4; }
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                padding: 7px 4px; margin-block: 0 !important; min-height: 38px;
+                background: transparent !important; border: 0; border-radius: 6px;
+                font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere;
+            }
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) input[type="checkbox"] {
+                order: 1; flex-shrink: 0; margin: 0;
+            }
+            #settingsPanel #utstDictionaryDisplay .utst-dictionary-side-group {
+                border: 0; margin: 0; background: transparent; overflow: visible;
+            }
+            #settingsPanel #utstDictionaryDisplay .utst-dictionary-side-always-setting {
+                border-inline-start: 2px solid var(--utst-settings-card-border);
+                padding-inline-start: 10px; border-radius: 0;
+            }
+            #settingsPanel .utst-privacy #utstSourcesLink:hover,
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row:hover {
+                background: rgba(100,155,240,.10) !important;
+            }
+            @media (pointer: coarse) {
+                #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row { min-height: 44px; }
+            }
             #settingsPanel .utst-dictionary-side-setting-disabled { opacity: .55; }
             :host(.utst-theme-light) #utstTranslationBox .utst-dictionary-toggle[aria-expanded="true"] { color: #265cad !important; }
             :host(.utst-theme-light) #utstTranslationBox :is(.utst-popup-expand, .utst-dictionary-toggle):hover { color: #265cad !important; }
@@ -14378,6 +21172,52 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
                 flex: 1 1 0 !important; height: auto !important; min-height: 100px !important;
                 overflow-y: auto !important; overscroll-behavior: auto;
             }
+            @media (pointer: coarse), (max-width: 640px) {
+                /* Keep both editors usable when the keyboard reduces the visual viewport. */
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel {
+                    overflow-y: auto !important;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceSection, #translationTextWrap) {
+                    flex: 1 0 106px !important; height: auto !important; min-height: 106px !important;
+                    overflow: hidden !important;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel #panelSourceSection {
+                    margin-bottom: 4px; padding-bottom: 0;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceText, #translationText) {
+                    flex: 1 1 0 !important; min-height: 60px !important; height: auto !important;
+                    overflow-y: auto !important; touch-action: auto !important;
+                }
+                #utstTranslationBox.utst-dictionary-side:not(.utst-settings-open) #translatorPanel {
+                    grid-template-rows: auto repeat(2, minmax(110px, 1fr));
+                }
+            }
+            .utst-notice:not([hidden]) {
+                display: flex !important; align-items: flex-start; gap: 4px; min-width: 0;
+                line-height: 1.45; font-size: 13px; overflow-wrap: anywhere;
+            }
+            .utst-notice-text { flex: 1; min-width: 0; align-self: center; }
+            .utst-notice > button {
+                display: grid; place-items: center; position: relative; flex: none;
+                width: 28px; height: 28px; min-width: 28px !important; min-height: 28px !important;
+                padding: 0; border: 0; border-radius: 7px; color: inherit; background: transparent;
+                font-size: 18px; cursor: pointer; opacity: .8;
+            }
+            .utst-notice > button:is(:hover, :focus-visible) { background: rgba(128,128,128,.16); opacity: 1; }
+            .utst-notice > button:focus-visible { outline: 2px solid currentColor; }
+            .utst-notice-close::before, .utst-notice-close::after {
+                content: ''; grid-area: 1 / 1; width: 14px; height: 2px; border-radius: 2px;
+                background: currentColor; transform: rotate(45deg);
+            }
+            .utst-notice-close::after { transform: rotate(-45deg); }
+            .utst-panel-error:not([hidden]) { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+            #utstTranslationBox #translatorPanel .utst-panel-error:not([hidden]) + #translationText { display: none !important; }
+            @media (pointer: coarse), (max-width: 640px) {
+                .utst-notice > button { width: 34px; height: 34px; }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceSection, #translationTextWrap):has(.utst-mobile-dictation-help:not([hidden])) {
+                    flex-basis: auto !important; overflow-y: auto !important;
+                }
+            }
             @media (prefers-reduced-motion: reduce) {
                 *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
             }
@@ -14388,6 +21228,65 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 	function setImportantStyle(el, prop, value) {
 		if (!el) return;
 		el.style.setProperty(prop, value, "important");
+	}
+	var MY_MEMORY_COOLDOWN = 864e5;
+	function myMemoryChunks(text) {
+		const chunks = [];
+		let chunk = "", bytes = 0, boundary = 0;
+		for (const char of text) {
+			const point = char.codePointAt(0);
+			const size = point < 128 ? 1 : point < 2048 ? 2 : point < 65536 ? 3 : 4;
+			if (bytes + size > 500) {
+				const cut = boundary || chunk.length;
+				chunks.push(chunk.slice(0, cut));
+				chunk = chunk.slice(cut);
+				bytes = new TextEncoder().encode(chunk).length;
+				boundary = 0;
+				if (bytes + size > 500) {
+					chunks.push(chunk);
+					chunk = "";
+					bytes = 0;
+				}
+			}
+			chunk += char;
+			bytes += size;
+			if (/\s/u.test(char)) boundary = chunk.length;
+		}
+		if (chunk) chunks.push(chunk);
+		return chunks;
+	}
+	function myMemoryUrl(text, source, target) {
+		return `https://api.mymemory.translated.net/get?${new URLSearchParams({
+			q: text,
+			langpair: `${source === "auto" ? "autodetect" : source}|${target}`
+		})}`;
+	}
+	function checkStatus(status, details = "") {
+		if (status === 429 || /quota (?:has been )?(?:exceeded|reached)|used all available free translations/i.test(details)) throw new Error("HTTP 429");
+		if (status >= 500) throw new Error("unavailable");
+		if (status >= 400) {
+			const pair = /lang(?:uage)?[ _-]?pair|unsupported language|invalid (?:source|target|language)|(?:source|target) language|language.*not supported/i.test(details);
+			throw new Error(pair ? "pair" : "rejected");
+		}
+		if (status !== 200) throw new Error("invalid");
+	}
+	function parseMyMemory(response, source) {
+		checkStatus(response.status);
+		let data;
+		try {
+			data = JSON.parse(response.responseText);
+		} catch {
+			throw new Error("invalid");
+		}
+		if (data?.quotaFinished === true || data?.quotaFinished === "true") throw new Error("HTTP 429");
+		checkStatus(Number(data?.responseStatus), data?.responseDetails);
+		const text = data.responseData?.translatedText;
+		if (typeof text !== "string" || !text.trim()) throw new Error("invalid");
+		const detected = source === "auto" ? data.responseData.detectedLanguage : source;
+		return {
+			text,
+			detected: typeof detected === "string" && detected ? normalizeBrowserLanguage(detected) : null
+		};
 	}
 	var TRANSLATION_LIMITS = Object.freeze({
 		maxText: 5e4,
@@ -14410,13 +21309,31 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			detected: typeof detected === "string" && detected ? normalizeBrowserLanguage(detected) : null
 		};
 	}
-	function createTranslationService({ request = userscriptApi.xmlHttpRequest, getErrorMessages, isSupportedDetectedLanguage, onDetectedLanguage, limits = TRANSLATION_LIMITS }) {
+	function createTranslationService({ request = userscriptApi.xmlHttpRequest, getErrorMessages, isSupportedDetectedLanguage, onDetectedLanguage, limits = TRANSLATION_LIMITS, getTTL = () => limits.cacheTTL, getQuotaUntil = () => 0, saveQuotaUntil = () => {}, cooldown = new Map(), getEngine = () => "google", blockedMessage = () => "" }) {
 		const cache = new Map();
 		const pending = new Map();
+		let revision = 0;
+		function clearCache(cancel = false) {
+			revision++;
+			cache.clear();
+			if (cancel) {
+				for (const entry of [...pending.values()]) entry.controller.abort();
+				pending.clear();
+			}
+		}
 		let active = 0;
+		function limited() {
+			const engine = getEngine();
+			return cooldown.get(engine) > Date.now() || engine === "mymemory" && getQuotaUntil() > Date.now();
+		}
+		function pause(engine) {
+			const until = Date.now() + (engine === "mymemory" ? MY_MEMORY_COOLDOWN : 6e4);
+			cooldown.set(engine, until);
+			if (engine === "mymemory") saveQuotaUntil(until);
+		}
 		const queue = [];
 		function pump() {
-			while (active < limits.concurrency && queue.length) {
+			while (active < (getEngine() === "mymemory" ? 1 : limits.concurrency) && queue.length) {
 				const task = queue.shift();
 				if (task.signal.aborted) {
 					task.reject(abortError());
@@ -14437,7 +21354,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					done = true;
 					clearTimeout(timer);
 					signal.removeEventListener("abort", cancel);
-					error ? reject(error) : resolve(value);
+					if (error) reject(error);
+					else resolve(value);
 				};
 				const cancel = () => {
 					finish(abortError());
@@ -14452,6 +21370,9 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					cancel();
 					return;
 				}
+				const engine = getEngine();
+				const myMemory = engine === "mymemory";
+				const parse = myMemory ? parseMyMemory : parseTranslationResponse;
 				const params = new URLSearchParams({
 					client: "gtx",
 					sl: source,
@@ -14465,11 +21386,13 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 						method: "GET",
 						anonymous: true,
 						timeout: limits.timeout,
-						url: `https://translate.googleapis.com/translate_a/single?${params}`,
+						url: myMemory ? myMemoryUrl(text, source, target) : `https://translate.googleapis.com/translate_a/single?${params}`,
 						onload(response) {
+							if (done) return;
 							try {
-								finish(null, parseTranslationResponse(response, source));
+								finish(null, parse(response, source));
 							} catch (error) {
+								if (error.message === "HTTP 429") pause(engine);
 								finish(error);
 							}
 						},
@@ -14489,14 +21412,17 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			});
 			const leading = text.match(/^\s*/u)[0], trailing = text.match(/\s*$/u)[0];
 			const body = text.slice(leading.length, text.length - trailing.length);
+			const version = revision;
 			const key = JSON.stringify([
+				version,
+				getEngine(),
 				source,
 				target,
 				body
 			]);
 			const cached = cache.get(key);
 			let entry = pending.get(key);
-			if (cached && Date.now() - cached.time < limits.cacheTTL) {
+			if (cached && Date.now() - cached.time < getTTL()) {
 				cache.delete(key);
 				cache.set(key, cached);
 				return Promise.resolve({
@@ -14516,17 +21442,19 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 						resolve,
 						reject,
 						run: async () => {
+							if (blockedMessage()) throw abortError();
+							if (limited()) throw new Error("HTTP 429");
 							try {
 								return await attempt(body, source, target, controller.signal, false);
 							} catch (error) {
-								if (controller.signal.aborted || error.message === "HTTP 429" || error.message === "HTTP 403") throw error;
+								if (controller.signal.aborted || blockedMessage() || getEngine() === "mymemory" || error.message === "HTTP 429" || error.message === "HTTP 403") throw error;
 								return attempt(body, source, target, controller.signal, true);
 							}
 						}
 					});
 					pump();
 				}).then((value) => {
-					cache.set(key, {
+					if (version === revision && getTTL() && !controller.signal.aborted) cache.set(key, {
 						value,
 						time: Date.now()
 					});
@@ -14550,7 +21478,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 						entry.controller.abort();
 						pump();
 					}
-					error ? reject(error) : resolve({
+					if (error) reject(error);
+					else resolve({
 						...value,
 						text: leading + value.text + trailing
 					});
@@ -14561,15 +21490,42 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				if (signal.aborted) cancel();
 			});
 		}
+		function validateTranslation(text, target) {
+			if (!text?.trim()) throw new Error(getErrorMessages().noText);
+			if (getEngine() === "mymemory" && Array.from(text).length > 1e3) throw new Error("tooLong");
+			if (text.length > limits.maxText) throw new Error("textLimit");
+			if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || "")) throw new Error(getErrorMessages().translation);
+		}
+		function translationError(error) {
+			const messages = getErrorMessages();
+			const cause = error?.message || "Network error";
+			const key = cause === "HTTP 429" ? "quota" : cause;
+			const detail = getEngine() === "mymemory" && messages.myMemory?.[key];
+			let message = messages.connection;
+			if (detail) message = detail;
+			else if (key === "quota") message = messages.rateLimit;
+			else if (cause === "textLimit") message = `${messages.translation} (> ${limits.maxText.toLocaleString()})`;
+			else if (cause === messages.translation || cause === messages.noText) message = cause;
+			return {
+				message: blockedMessage() || message,
+				cause
+			};
+		}
 		function translateText(text, source = "auto", target, callback) {
 			const controller = new AbortController();
 			source || (source = "auto");
+			const blocked = blockedMessage();
+			if (blocked) {
+				callback("", target, { message: blocked });
+				return () => {};
+			}
 			(async () => {
 				try {
-					if (!text?.trim()) throw new Error(getErrorMessages().noText);
-					if (text.length > limits.maxText) throw new Error(`Maximum: ${limits.maxText.toLocaleString()} characters.`);
-					if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || "")) throw new Error(getErrorMessages().translation);
-					const results = await Promise.all(buildUrlSafeTranslationChunks(text).map((part) => chunk(part, source, target, controller.signal)));
+					validateTranslation(text, target);
+					const translate = (part) => chunk(part, source, target, controller.signal);
+					const results = [];
+					if (getEngine() === "mymemory") for (const part of myMemoryChunks(text)) results.push(await translate(part));
+					else results.push(...await Promise.all(buildUrlSafeTranslationChunks(text).map(translate)));
 					if (controller.signal.aborted) return;
 					const detected = results.find((result) => result.detected && isSupportedDetectedLanguage(result.detected))?.detected || null;
 					onDetectedLanguage(detected);
@@ -14577,18 +21533,19 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				} catch (error) {
 					if (controller.signal.aborted) return;
 					controller.abort();
-					callback("", target, {
-						message: error.message.startsWith("Maximum:") || error.message === getErrorMessages().noText ? error.message : getErrorMessages().connection,
-						cause: error.message
-					});
+					callback("", target, translationError(error));
 				}
 			})();
 			return () => controller.abort();
 		}
-		return { translateText };
+		return {
+			translateText,
+			clearCache
+		};
 	}
 	function createTranslationBoxView({ documentRef, root, uiLanguage, logoUrl, settingsTitle, sourceLanguageOptionsHtml, targetLanguageOptionsHtml, overlayLabels, tooltips, settingsDefaultLabel, settingsToolLabel, toolLanguageOptionsHtml, langNames, shortcutLabel, shortcutResetLabel }) {
-		const about = aboutTranslations[String(uiLanguage || "en").toLowerCase().split("-")[0]] || aboutTranslations.en;
+		const aboutLanguage = localeKey(String(uiLanguage || "en"));
+		const about = aboutTranslations[aboutLanguage] || aboutTranslations.en;
 		const translationBox = documentRef.createElement("div");
 		translationBox.id = "utstTranslationBox";
 		applyDeclarations(translationBox, `
@@ -14769,6 +21726,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
         <select id="toolLanguage" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:5px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:13px; cursor: pointer;">
         ${toolLanguageOptionsHtml}
         </select>
+        <label for="dictionaryLanguage" id="dictionaryLanguageLabel" style="color:#fff; font-size:14px; display:block; margin:12px 0 4px;"></label>
+        <select id="dictionaryLanguage" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:5px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:13px; cursor:pointer;"></select>
         </section>
 
         <section class="utst-settings-card utst-settings-appearance">
@@ -14790,6 +21749,22 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
         <option value="dark">${langNames.themes.dark}</option>
         <option value="light">${langNames.themes.light}</option>
         </select>
+        </section>
+
+        <section class="utst-settings-card utst-settings-dictionary">
+            <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml((dictionaryMessages[aboutLanguage] || dictionaryMessages.en)[0])}</div>
+            <label for="utstTrigger" data-privacy="trigger"></label>
+            <select id="utstTrigger"></select>
+            <div id="utstSources" role="group" tabindex="-1" aria-labelledby="utstSourcesTitle">
+                <div class="utst-source-heading">
+                    <strong id="utstSourcesTitle" data-service="sources"></strong>
+                    <span id="utstSourceCount" dir="ltr"></span>
+                </div>
+                <div id="utstSourceList"></div>
+                <p id="utstNoSources" role="status"></p>
+            </div>
+            <div id="utstDictionaryDisplay"></div>
+            <div class="utst-engine-note"><span data-service="dictionaryEngine"></span> · <strong>Google</strong><small id="utstDictionaryDisabled"></small></div>
         </section>
 
         <section class="utst-settings-card utst-settings-shortcut">
@@ -14821,21 +21796,40 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
         <div id="bubbleBlacklistList" class="utst-blacklist-list utst-scroll"></div>
         </div>
 
+        <section class="utst-settings-card utst-privacy">
+            <div class="utst-settings-section-title" role="heading" aria-level="2" data-privacy="title">${escapeHtml(privacyLabels(uiLanguage).title)}</div>
+            <label class="utst-toggle-row" hidden><input id="utstGlobal" type="checkbox"><span data-privacy="global"></span></label>
+            <label for="utstCache" data-privacy="cache"></label>
+            <div class="utst-privacy-row"><select id="utstCache"></select><button id="utstClear" type="button" data-privacy="clear"></button></div>
+            <label for="utstEngine" data-privacy="engine"></label>
+            <select id="utstEngine"><option value="google">Google</option><option value="mymemory">MyMemory</option></select>
+            <div id="utstTools" role="group" aria-labelledby="utstToolsTitle" aria-describedby="utstToolsWarning">
+                <strong id="utstToolsTitle" data-service="tools"></strong>
+                <p id="utstToolsWarning" data-service="toolsWarning"></p>
+            </div>
+            <button type="button" id="utstSourcesLink" aria-controls="utstSources">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+                <span data-service="sources"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div id="utstPrivacyStatus" role="status"></div>
+        </section>
+
         <section class="utst-settings-card utst-about" aria-labelledby="utstAboutTitle">
             <div id="utstAboutTitle" class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(about[0])}</div>
             <div class="utst-about-intro">
                 <span class="utst-about-mark" aria-hidden="true"><img data-utst-logo-src="${logoUrl}" alt="" draggable="false"></span>
-                <div><strong>Ultimate Text Selection Translator <span class="utst-about-version">v1.6.0</span></strong><span id="utstAboutOpenSource">${escapeHtml(about[1])}</span></div>
+                <div><strong>Ultimate Text Selection Translator <span class="utst-about-version">v1.6.1</span></strong><span id="utstAboutOpenSource">${escapeHtml(about[1])}</span></div>
             </div>
             <div class="utst-about-links">
                 <a href="https://github.com/DREwX-code/Ultimate-Text-Selection-Translator" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-1.89c-3.09.67-3.74-1.31-3.74-1.31-.51-1.29-1.24-1.64-1.24-1.64-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.49 0-1.21.43-2.2 1.14-2.98-.12-.28-.49-1.41.11-2.94 0 0 .93-.3 3.05 1.14A10.6 10.6 0 0 1 12 6.7c.94 0 1.89.13 2.77.37 2.11-1.44 3.04-1.14 3.04-1.14.6 1.53.23 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.59 5.2-5.07 5.48.4.35.75 1.02.75 2.06v2.6c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
-                <a href="https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text" target="_blank" rel="noopener noreferrer"><img class="utst-greasyfork-icon" src="https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/greasyfork.svg" alt="" loading="lazy">Greasy Fork <span aria-hidden="true">↗</span></a>
+                <a href="https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text" target="_blank" rel="noopener noreferrer"><img class="utst-greasyfork-icon" alt="" hidden>Greasy Fork <span aria-hidden="true">↗</span></a>
             </div>
             <details class="utst-about-details">
                 <summary id="utstAboutTools">${escapeHtml(about[2])}</summary>
                 <div class="utst-about-resources">
                     <div><span id="utstAboutLibraries">${escapeHtml(about[3])}</span><p><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">Tesseract.js</a> · <a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener noreferrer">fflate</a> · <a href="https://www.fusejs.io/" target="_blank" rel="noopener noreferrer">Fuse.js</a></p></div>
-                    <div><span id="utstAboutServices">${escapeHtml(about[4])}</span><p><a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Google Translate</a> · <a href="https://wiktapi.dev/" target="_blank" rel="noopener noreferrer">WiktAPI</a> · <a href="https://www.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a> · <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a> · <a href="https://freedictionaryapi.com/" target="_blank" rel="noopener noreferrer">FreeDictionaryAPI.com</a></p></div>
+                    <div><span id="utstAboutServices">${escapeHtml(about[4])}</span><p><a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Google Translate</a> · <a href="https://mymemory.translated.net/doc/spec.php" target="_blank" rel="noopener noreferrer">MyMemory</a> · <a href="https://wiktapi.dev/" target="_blank" rel="noopener noreferrer">WiktAPI</a> · <a href="https://www.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a> · <a href="https://jisho.org/" target="_blank" rel="noopener noreferrer">Jisho</a> · <a href="https://opendictionary.dev/" target="_blank" rel="noopener noreferrer">Open Dictionary</a> · <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">dictionaryapi.dev</a> · <a href="https://freedictionaryapi.com/" target="_blank" rel="noopener noreferrer">freedictionaryapi.com</a></p></div>
                 </div>
             </details>
             <div class="utst-about-community">
@@ -14849,7 +21843,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 
 
     `);
-		if (documentRef.defaultView?.matchMedia("(pointer: coarse), (max-width: 640px)").matches) for (const id of ["panelSourceText", "translationText"]) {
+		if (usesMobileEditors(documentRef.defaultView)) for (const id of ["panelSourceText", "translationText"]) {
 			const original = translationBox.querySelector(`#${id}`);
 			const textarea = documentRef.createElement("textarea");
 			textarea.id = id;
@@ -15019,6 +22013,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
         </section>
       </div>
     `);
+		if (!usesMobileEditors(documentRef.defaultView) && supportsNativeTextHighlights(documentRef)) for (const id of ["fullscreenSource", "fullscreenTarget"]) upgradeTextEditor(fullscreenOverlay.querySelector(`#${id}`));
 		fullscreenOverlay.classList.add("utst-scroll");
 		root.appendChild(fullscreenOverlay);
 		return fullscreenOverlay;
@@ -15165,6 +22160,35 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			fullscreen
 		};
 	}
+	var GREASYFORK_ICON_URL = "https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/greasyfork.svg";
+	function greasyForkIconDataUrl(svg) {
+		if (typeof svg !== "string" || svg.length > 8192) return null;
+		const match = svg.match(/^\s*<svg\b[^>]*>\s*<title>Greasy Fork<\/title>\s*<path\s+d="([MmLlHhVvCcSsQqTtAaZz0-9.,+\s-]+)"\s*\/>\s*<\/svg>\s*$/);
+		if (!match) return null;
+		const safeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${match[1]}"/></svg>`;
+		return `data:image/svg+xml,${encodeURIComponent(safeSvg)}`;
+	}
+	function loadGreasyForkIcon(container, request = userscriptApi.xmlHttpRequest) {
+		const images = [...container.querySelectorAll(".utst-greasyfork-icon")];
+		if (!images.length) return;
+		try {
+			request({
+				method: "GET",
+				anonymous: true,
+				timeout: 1e4,
+				url: GREASYFORK_ICON_URL,
+				onload(response) {
+					if (response.status < 200 || response.status >= 300) return;
+					const icon = greasyForkIconDataUrl(response.responseText);
+					if (!icon) return;
+					for (const image of images) {
+						image.src = icon;
+						image.hidden = false;
+					}
+				}
+			});
+		} catch {}
+	}
 	function runUltimateTextSelectionTranslator() {
 		"use strict";
 		const { connectLogoHydration, createIsolatedUiRoot, eventPathContains, getTranslationLibrary } = createBootstrapRuntime({
@@ -15172,10 +22196,12 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			getShadowSafeStyleText,
 			setImportantStyle
 		});
+		const bindEditorKeys = isolateEditorKeys(window);
 		const storageReady = initializeStorage();
 		async function bootstrap() {
 			await storageReady;
 			const utstUi = createIsolatedUiRoot(UTST_STYLE_TEXT);
+			bindEditorKeys(utstUi?.root);
 			if (!utstUi) return;
 			const utstUiRoot = utstUi.root;
 			const translationLibrary = getTranslationLibrary();
@@ -15186,7 +22212,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			const browserLang = normalizeBrowserLanguage(navigator.language);
 			const languageModel = createLanguageModel({
 				translationLibrary,
-				browserLang
+				browserLang,
+				browserLocale: navigator.language
 			});
 			const { googleTranslateLanguages, languageNames, resolveUiLang, supportedUiLanguages } = languageModel;
 			let toolLanguagePreference = loadToolLanguagePreference(supportedUiLanguages);
@@ -15236,6 +22263,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				defaultTargetLabel: getLanguageLabel(defaultTargetLang)
 			});
 			connectLogoHydration(utstUiRoot);
+			loadGreasyForkIcon(utstUiRoot);
 			const selectionBubble = createSelectionBubbleView({
 				documentRef: document,
 				root: utstUiRoot,
@@ -15274,7 +22302,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			let currentTranslatedText = "";
 			let detectedSourceLang = "auto";
 			let currentResolvedTargetLang = browserLang;
-			const { bindSelectionBubbleControls, bindSelectionEvents, getSelectionContext, disableSelectionBubbleForCurrentSite, hideBubbleCloseMenu, hideSelectionBubble, isFullscreenOpen, scheduleSelectionBubbleUpdate, syncSelectionBubbleSettingsUi } = createSelectionController({
+			const { bindSelectionBubbleControls, bindSelectionEvents, getSelectionContext, clearPageSelection, disableSelectionBubbleForCurrentSite, hideBubbleCloseMenu, hideSelectionBubble, isFullscreenOpen, scheduleSelectionBubbleUpdate, syncSelectionBubbleSettingsUi } = createSelectionController({
 				windowRef: window,
 				documentRef: document,
 				selectionBubble,
@@ -15308,7 +22336,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			});
 			let fullscreenController;
 			let speechStateReady = false;
-			const { attachInlineLanguagePanel, bindFullscreenLanguageSearchControls, bindFullscreenPanelTriggers, closeLanguagePanelsFromOutside, hideInlinePanels, hideLanguagePanels, isClickInFullscreenLanguagePanel, isClickInInlineLanguagePanel, refreshInlineLanguagePlaceholders, refreshLanguagePanelsTheme, renderLanguageGrid, updateInlinePanelsPosition: updateLanguagePanelsPosition } = createLanguagePanels({
+			const { attachInlineLanguagePanel, bindFullscreenPanelTriggers, closeLanguagePanelsFromOutside, hideInlinePanels, hideLanguagePanels, isClickInFullscreenLanguagePanel, isClickInInlineLanguagePanel, refreshInlineLanguagePlaceholders, refreshLanguagePanelsTheme, renderLanguageGrid, updateInlinePanelsPosition: updateLanguagePanelsPosition } = createLanguagePanels({
 				windowRef: window,
 				documentRef: document,
 				root: utstUiRoot,
@@ -15494,6 +22522,7 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					restorePopupOverflow
 				},
 				selectionApi: {
+					clearPageSelection,
 					hideSelectionBubble,
 					hideBubbleCloseMenu,
 					scheduleSelectionBubbleUpdate
@@ -15682,7 +22711,20 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					bindSelectionBubbleControls
 				}
 			});
+			const translationOptions = {
+				cooldown: new Map(),
+				getTTL: cacheTTL,
+				getEngine: engine,
+				getQuotaUntil: () => userscriptApi.getValue(keys$1.quotaUntil, 0),
+				saveQuotaUntil: (until) => userscriptApi.setValue(keys$1.quotaUntil, until),
+				blockedMessage() {
+					const labels = privacyLabels(resolveUiLang(toolLanguagePreference));
+					if (blocked()) return labels.blocked;
+					return "";
+				}
+			};
 			const translationService = createTranslationService({
+				...translationOptions,
 				getErrorMessages: () => errors,
 				isSupportedDetectedLanguage: (detected) => Object.prototype.hasOwnProperty.call(googleTranslateLanguages, detected),
 				onDetectedLanguage: (runDetectedLang) => {
@@ -15695,10 +22737,25 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 				}
 			});
 			const dictionaryTranslationService = createTranslationService({
+				...translationOptions,
+				getEngine: () => "google",
+				blockedMessage: () => toolEnabled("dictionaryGoogle") ? translationOptions.blockedMessage() : errors.myMemory.disabled,
 				getErrorMessages: () => errors,
-				isSupportedDetectedLanguage: () => false,
+				isSupportedDetectedLanguage: (code) => Object.hasOwn(googleTranslateLanguages, code),
 				onDetectedLanguage: () => {}
 			});
+			onPreferenceChange((key) => {
+				if ([
+					"trigger",
+					"quotaUntil",
+					"ocr",
+					"documents"
+				].includes(key)) return;
+				const cancel = ["global", "engine"].includes(key);
+				if (cancel || key === "cache" || key === "clear") translationService.clearCache(cancel);
+				if (key !== "engine") dictionaryTranslationService.clearCache(cancel || key === "dictionaryGoogle");
+			});
+			for (const [name, key] of Object.entries(keys$1)) userscriptApi.watch(key, () => notifyPreference(name));
 			function translateText(text, sourceLang, targetLang, callback, position) {
 				const target = resolveTargetLanguageValue(targetLang, getSavedTargetLanguage());
 				return translationService.translateText(text, sourceLang, target, (translation, resolved, error, detected) => {
@@ -15765,8 +22822,8 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			function stopSpeaking() {
 				speechService.stopSpeaking();
 			}
-			function speak(text, lang, speakerId = null) {
-				speechService.speak(text, lang, speakerId);
+			function speak(text, lang, speakerId = null, recordingUrl) {
+				speechService.speak(text, lang, speakerId, recordingUrl);
 			}
 			initializeSettingsControls();
 			speechStateReady = true;
@@ -15856,7 +22913,6 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 					languagePanelsApi: {
 						hideLanguagePanels,
 						renderLanguageGrid,
-						bindFullscreenLanguageSearchControls,
 						bindFullscreenPanelTriggers
 					},
 					themeApi: {
@@ -15906,10 +22962,11 @@ Source: https://github.com/simple-icons/simple-icons/blob/15.22.0/icons/greasyfo
 			}
 			window.visualViewport?.addEventListener("resize", updateInlinePanelsPosition, { passive: true });
 			window.visualViewport?.addEventListener("scroll", updateInlinePanelsPosition, { passive: true });
-			attachInlineLanguagePanel(sourceLangSelect);
-			attachInlineLanguagePanel(targetLangSelect);
+			attachInlineLanguagePanel(sourceLangSelect, () => overlayLabels.sourceLangLabel);
+			attachInlineLanguagePanel(targetLangSelect, () => overlayLabels.targetLangLabel);
 			attachInlineLanguagePanel(defaultTranslateLangSelect);
 			attachInlineLanguagePanel(toolLanguageSelect);
+			attachInlineLanguagePanel(settingsPanel.querySelector("#dictionaryLanguage"));
 			refreshLanguagePanelTheme();
 			function openTranslationFromUserscriptMenu() {
 				if (isFullscreenOpen()) return;

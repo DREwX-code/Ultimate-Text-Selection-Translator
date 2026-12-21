@@ -1,11 +1,12 @@
+import { MY_MEMORY_LIMIT, MY_MEMORY_COOLDOWN, myMemoryChunks, myMemoryUrl, parseMyMemory } from './mymemory.js';
 import { normalizeBrowserLanguage } from './utils.js';
 import { userscriptApi } from './userscript-api.js';
 import { buildUrlSafeTranslationChunks } from './text-segmentation.js';
 
-export const TRANSLATION_LIMITS = Object.freeze({ maxText: 50000, concurrency: 3, timeout: 12000, cacheEntries: 80, cacheTTL: 300000 });
+const TRANSLATION_LIMITS = Object.freeze({ maxText: 50000, concurrency: 3, timeout: 12000, cacheEntries: 80, cacheTTL: 300000 });
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
 
-export function parseTranslationResponse(response, source) {
+function parseTranslationResponse(response, source) {
     if (response.status < 200 || response.status >= 300) throw new Error(`HTTP ${response.status}`);
     const data = JSON.parse(response.responseText);
     const parts = Array.isArray(data) ? data[0] : data.sentences?.map(part => [part.trans]);
@@ -18,13 +19,33 @@ export function parseTranslationResponse(response, source) {
     return { text, detected: typeof detected === 'string' && detected ? normalizeBrowserLanguage(detected) : null };
 }
 
-export function createTranslationService({ request = userscriptApi.xmlHttpRequest, getErrorMessages, isSupportedDetectedLanguage, onDetectedLanguage, limits = TRANSLATION_LIMITS }) {
+export function createTranslationService({ request = userscriptApi.xmlHttpRequest, getErrorMessages, isSupportedDetectedLanguage, onDetectedLanguage, limits = TRANSLATION_LIMITS, getTTL = () => limits.cacheTTL,
+    getQuotaUntil = () => 0, saveQuotaUntil = () => {},
+    cooldown = new Map(), getEngine = () => 'google', blockedMessage = () => '' }) {
     const cache = new Map();
     const pending = new Map();
+    let revision = 0;
+    function clearCache(cancel = false) {
+        revision++;
+        cache.clear();
+        if (cancel) {
+            for (const entry of [...pending.values()]) entry.controller.abort();
+            pending.clear();
+        }
+    }
     let active = 0;
+    function limited() {
+        const engine = getEngine();
+        return cooldown.get(engine) > Date.now() || (engine === 'mymemory' && getQuotaUntil() > Date.now());
+    }
+    function pause(engine) {
+        const until = Date.now() + (engine === 'mymemory' ? MY_MEMORY_COOLDOWN : 60000);
+        cooldown.set(engine, until);
+        if (engine === 'mymemory') saveQuotaUntil(until);
+    }
     const queue = [];
     function pump() {
-        while (active < limits.concurrency && queue.length) {
+        while (active < (getEngine() === 'mymemory' ? 1 : limits.concurrency) && queue.length) {
             const task = queue.shift();
             if (task.signal.aborted) { task.reject(abortError()); continue; }
             active++;
@@ -39,18 +60,29 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
                 done = true;
                 clearTimeout(timer);
                 signal.removeEventListener('abort', cancel);
-                error ? reject(error) : resolve(value);
+                if (error) reject(error);
+                else resolve(value);
             };
             const cancel = () => { finish(abortError()); handle?.abort?.(); };
             const timer = setTimeout(() => { finish(new Error('Timeout')); handle?.abort?.(); }, limits.timeout);
             signal.addEventListener('abort', cancel, { once: true });
             if (signal.aborted) { cancel(); return; }
+            const engine = getEngine();
+            const myMemory = engine === 'mymemory';
+            const parse = myMemory ? parseMyMemory : parseTranslationResponse;
             const params = new URLSearchParams({ client: 'gtx', sl: source, tl: target, dt: 't', q: text });
             if (fallback) params.set('dj', '1');
             try {
                 handle = request({ method: 'GET', anonymous: true, timeout: limits.timeout,
-                    url: `https://translate.googleapis.com/translate_a/single?${params}`,
-                    onload(response) { try { finish(null, parseTranslationResponse(response, source)); } catch (error) { finish(error); } },
+                    url: myMemory ? myMemoryUrl(text, source, target) : `https://translate.googleapis.com/translate_a/single?${params}`,
+                    onload(response) {
+                        if (done) return;
+                        try { finish(null, parse(response, source)); }
+                        catch (error) {
+                            if (error.message === 'HTTP 429') pause(engine);
+                            finish(error);
+                        }
+                    },
                     onerror: () => finish(new Error('Network error')),
                     ontimeout: () => finish(new Error('Timeout')), onabort: () => finish(abortError()) });
             } catch (error) { finish(error); }
@@ -60,10 +92,11 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
         if (!text.trim() || source === target) return Promise.resolve({ text, detected: source === 'auto' ? null : source });
         const leading = text.match(/^\s*/u)[0], trailing = text.match(/\s*$/u)[0];
         const body = text.slice(leading.length, text.length - trailing.length);
-        const key = JSON.stringify([source, target, body]);
+        const version = revision;
+        const key = JSON.stringify([version, getEngine(), source, target, body]);
         const cached = cache.get(key);
         let entry = pending.get(key);
-        if (cached && Date.now() - cached.time < limits.cacheTTL) {
+        if (cached && Date.now() - cached.time < getTTL()) {
             cache.delete(key); cache.set(key, cached);
             return Promise.resolve({ ...cached.value, text: leading + cached.value.text + trailing });
         }
@@ -72,15 +105,17 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
             entry = { controller, users: 0 };
             entry.promise = new Promise((resolve, reject) => {
                 queue.push({ signal: controller.signal, resolve, reject, run: async () => {
+                    if (blockedMessage()) throw abortError();
+                    if (limited()) throw new Error('HTTP 429');
                     try { return await attempt(body, source, target, controller.signal, false); }
                     catch (error) {
-                        if (controller.signal.aborted || error.message === 'HTTP 429' || error.message === 'HTTP 403') throw error;
+                        if (controller.signal.aborted || blockedMessage() || getEngine() === 'mymemory' || error.message === 'HTTP 429' || error.message === 'HTTP 403') throw error;
                         return attempt(body, source, target, controller.signal, true);
                     }
                 } });
                 pump();
             }).then(value => {
-                cache.set(key, { value, time: Date.now() });
+                if (version === revision && getTTL() && !controller.signal.aborted) cache.set(key, { value, time: Date.now() });
                 while (cache.size > limits.cacheEntries) cache.delete(cache.keys().next().value);
                 return value;
             }).finally(() => { if (pending.get(key) === entry) pending.delete(key); });
@@ -97,7 +132,8 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
                 if (!entry.users && error?.name === 'AbortError') {
                     pending.delete(key); entry.controller.abort(); pump();
                 }
-                error ? reject(error) : resolve({ ...value, text: leading + value.text + trailing });
+                if (error) reject(error);
+                else resolve({ ...value, text: leading + value.text + trailing });
             };
             const cancel = () => finish(abortError());
             signal.addEventListener('abort', cancel, { once: true });
@@ -105,15 +141,45 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
             if (signal.aborted) cancel();
         });
     }
+    function validateTranslation(text, target) {
+        if (!text?.trim()) throw new Error(getErrorMessages().noText);
+        if (getEngine() === 'mymemory' && Array.from(text).length > MY_MEMORY_LIMIT) throw new Error('tooLong');
+        if (text.length > limits.maxText) throw new Error('textLimit');
+        if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || '')) throw new Error(getErrorMessages().translation);
+    }
+
+    function translationError(error) {
+        const messages = getErrorMessages();
+        const cause = error?.message || 'Network error';
+        const key = cause === 'HTTP 429' ? 'quota' : cause;
+        const detail = getEngine() === 'mymemory' && messages.myMemory?.[key];
+        let message = messages.connection;
+        if (detail) message = detail;
+        else if (key === 'quota') message = messages.rateLimit;
+        else if (cause === 'textLimit') message = `${messages.translation} (> ${limits.maxText.toLocaleString()})`;
+        else if (cause === messages.translation || cause === messages.noText) message = cause;
+        return { message: blockedMessage() || message, cause };
+    }
+
     function translateText(text, source = 'auto', target, callback) {
         const controller = new AbortController();
         source ||= 'auto';
+        const blocked = blockedMessage();
+        if (blocked) {
+            callback('', target, { message: blocked });
+            return () => {};
+        }
         (async () => {
             try {
-                if (!text?.trim()) throw new Error(getErrorMessages().noText);
-                if (text.length > limits.maxText) throw new Error(`Maximum: ${limits.maxText.toLocaleString()} characters.`);
-                if (!/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(target || '')) throw new Error(getErrorMessages().translation);
-                const results = await Promise.all(buildUrlSafeTranslationChunks(text).map(part => chunk(part, source, target, controller.signal)));
+                validateTranslation(text, target);
+                const translate = part => chunk(part, source, target, controller.signal);
+                const results = [];
+                if (getEngine() === 'mymemory') {
+                    // Stop on the first failure without queueing the remaining segments.
+                    for (const part of myMemoryChunks(text)) results.push(await translate(part));
+                } else {
+                    results.push(...await Promise.all(buildUrlSafeTranslationChunks(text).map(translate)));
+                }
                 if (controller.signal.aborted) return;
                 const detected = results.find(result => result.detected && isSupportedDetectedLanguage(result.detected))?.detected || null;
                 onDetectedLanguage(detected);
@@ -121,11 +187,10 @@ export function createTranslationService({ request = userscriptApi.xmlHttpReques
             } catch (error) {
                 if (controller.signal.aborted) return;
                 controller.abort();
-                const message = error.message.startsWith('Maximum:') || error.message === getErrorMessages().noText ? error.message : getErrorMessages().connection;
-                callback('', target, { message, cause: error.message });
+                callback('', target, translationError(error));
             }
         })();
         return () => controller.abort();
     }
-    return { translateText };
+    return { translateText, clearCache };
 }

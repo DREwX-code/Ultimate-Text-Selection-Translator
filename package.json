@@ -1,6 +1,6 @@
 {
   "name": "ultimate-text-selection-translator",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Instantly translate any selected text with customizable shortcuts, themes, and translation options.",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,14 @@
     "type": "git",
     "url": "git+https://github.com/DREwX-code/Ultimate-Text-Selection-Translator.git"
   },
-  "keywords": [],
+  "keywords": [
+    "userscript",
+    "translation",
+    "text-selection",
+    "tampermonkey",
+    "violentmonkey",
+    "greasemonkey"
+  ],
   "author": "Dℝ∃wX",
   "license": "Apache-2.0",
   "type": "module",
@@ -29,5 +36,8 @@
     "fflate": "^0.8.4",
     "fuse.js": "^7.5.0",
     "tesseract.js": "^6.0.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

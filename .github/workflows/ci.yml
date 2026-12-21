@@ -44,5 +44,8 @@ jobs:
       - name: Build userscript
         run: npm run build
 
+      - name: Verify the userscript bundle is up to date
+        run: git diff --exit-code dist/
+
       - name: Audit dependencies
         run: npm audit --audit-level=high

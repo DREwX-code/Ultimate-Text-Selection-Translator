@@ -541,20 +541,19 @@ export const UTST_STYLE_TEXT = `
                 max-width: none !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > label,
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > label {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > label {
                 text-align: left !important;
                 margin-left: 0 !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
                 width: min(280px, 100%) !important;
                 max-width: 280px !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #panelThemeTrigger) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage, #panelThemeTrigger) {
                 min-height: 42px !important;
                 border-radius: 10px !important;
                 padding: 8px 12px !important;
@@ -564,11 +563,6 @@ export const UTST_STYLE_TEXT = `
                 position: relative !important;
                 width: min(280px, 100%) !important;
                 max-width: 280px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings {
-                margin-top: 18px !important;
-                padding-top: 16px !important;
             }
 
             .utst-settings-section-title {
@@ -618,19 +612,6 @@ export const UTST_STYLE_TEXT = `
                 background: rgba(255, 255, 255, .14) !important;
             }
 
-            #settingsPanel > .utst-settings-section-title:first-child {
-                margin-top: 2px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-settings-section-title {
-                margin-top: 24px !important;
-                margin-bottom: 10px !important;
-            }
-
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > .utst-settings-section-title:first-child {
-                margin-top: 4px !important;
-            }
-
             #fullscreenOverlay.utst-side-panel :is(#fullscreenSourceLangPanel, #fullscreenTargetLangPanel) {
                 pointer-events: auto !important;
                 z-index: 2147483646 !important;
@@ -659,42 +640,14 @@ export const UTST_STYLE_TEXT = `
                 color: #203150 !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-settings-section-title {
-                color: #64748b !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-settings-section-title::after {
-                background: #dbe3ee !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-bubble-settings {
-                border-top-color: #dbe3ee !important;
-            }
-
             html.utst-theme-light #panelThemePanel {
                 background: #ffffff !important;
                 border-color: #cbd5e1 !important;
                 color: #203150 !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
-                border: 1px solid #cbd5e1 !important;
-                background: #ffffff !important;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
-                opacity: .9 !important;
-                transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
-                background: #eff6ff !important;
-                border-color: #60a5fa !important;
-                box-shadow: 0 5px 14px rgba(37, 99, 235, .16) !important;
-                transform: translateY(-1px) !important;
-                opacity: 1 !important;
-            }
-
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage),
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage) option {
+            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage),
+            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage) option {
                 background: #ffffff !important;
                 color: #203150 !important;
                 -webkit-text-fill-color: #203150 !important;
@@ -706,20 +659,20 @@ export const UTST_STYLE_TEXT = `
                 box-shadow: none !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"] {
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"] {
                 background: #d9e1ec !important;
                 border-color: #b8c4d6 !important;
                 box-shadow: none !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"]::after {
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"]::after {
                 background: #ffffff !important;
             }
 
-            html.utst-theme-light #fullscreenOverlay.utst-side-panel #settingsPanel .utst-toggle-row input[type="checkbox"]:checked {
-                background: #2563eb !important;
-                border-color: #2563eb !important;
-                box-shadow: 0 0 0 2px rgba(37, 99, 235, .18) !important;
+            :host(.utst-theme-light) #settingsPanel .utst-toggle-row input[type="checkbox"]:checked {
+                background: #367bda !important;
+                border-color: #367bda !important;
+                box-shadow: none !important;
                 opacity: 1 !important;
             }
 
@@ -967,11 +920,6 @@ export const UTST_STYLE_TEXT = `
             .utst-bubble-menu-btn:hover {
                 background: rgba(255, 255, 255, 0.1);
                 color: #fff;
-            }
-
-            .utst-bubble-settings {
-                margin-top: 14px;
-                padding-top: 14px;
             }
 
             #utstTranslationBox #settingsHeader {
@@ -1394,10 +1342,6 @@ export const UTST_STYLE_TEXT = `
                 color: #ffffff !important;
             }
 
-            html.utst-theme-blue #utstTranslationBox .utst-bubble-settings {
-                border-top-color: rgba(255, 255, 255, 0.14) !important;
-            }
-
             html.utst-theme-blue #utstTranslationBox .utst-toggle-row input[type="checkbox"] {
                 background: rgba(255, 255, 255, 0.10) !important;
                 border-color: rgba(255, 255, 255, 0.16) !important;
@@ -1503,7 +1447,7 @@ export const UTST_STYLE_TEXT = `
                 background: rgba(74, 85, 104, 0.45) !important;
             }
 
-            html.utst-theme-light #utstTranslationBox svg {
+            html.utst-theme-light #utstTranslationBox svg:not([stroke="currentColor"]) {
                 stroke: #4a5568;
             }
             html.utst-theme-light #utstTranslationBox #closeButton svg {
@@ -1514,10 +1458,7 @@ export const UTST_STYLE_TEXT = `
                 stroke: #4a5568 !important;
             }
 
-            html.utst-theme-light #utstTranslationBox #translatorPanel *,
-            html.utst-theme-light #utstTranslationBox #settingsPanel *,
-            html.utst-theme-light #utstTranslationBox #settingsHeader *,
-            html.utst-theme-light #fullscreenPanel * {
+            html.utst-theme-light :where(#translatorPanel, #settingsPanel, #settingsHeader, #fullscreenPanel) :where(*) {
                 color: #2d3748 !important;
             }
 
@@ -1555,24 +1496,10 @@ export const UTST_STYLE_TEXT = `
             }
 
             html.utst-theme-light #utstTranslationBox select,
-            html.utst-theme-light #utstTranslationBox input {
+            html.utst-theme-light #utstTranslationBox input:not([type="checkbox"]) {
                 background: #ffffff !important;
                 border: 1px solid #cbd5e0 !important;
                 color: #2d3748 !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"] {
-                background: #d9e1ec !important;
-                border: 1px solid #b8c4d6 !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"]::after {
-                background: #ffffff !important;
-            }
-
-            html.utst-theme-light #utstTranslationBox .utst-toggle-row input[type="checkbox"]:checked {
-                background: #4a90e2 !important;
-                border-color: #4a90e2 !important;
             }
 
             html.utst-theme-light #utstTranslationBox #bubbleBlacklistList {
@@ -1633,10 +1560,6 @@ export const UTST_STYLE_TEXT = `
                 border: 1px solid #cbd5e0 !important;
             }
 
-            html.utst-theme-light #utstTranslationBox .utst-bubble-settings {
-                border-top-color: rgba(74, 85, 104, 0.28) !important;
-            }
-
             html.utst-theme-light #utstTranslationBox #speakTooltip {
                 background: #ffffff !important;
                 border: 1px solid #e2e8f0 !important;
@@ -1681,7 +1604,7 @@ export const UTST_STYLE_TEXT = `
                 box-shadow: 0 20px 50px rgba(0,0,0,0.1) !important;
             }
 
-            html.utst-theme-light #fullscreenPanel svg {
+            html.utst-theme-light #fullscreenPanel svg:not([stroke="currentColor"]) {
                 stroke: #4a5568;
             }
 
@@ -1689,26 +1612,8 @@ export const UTST_STYLE_TEXT = `
                 stroke: #ef4444 !important;
             }
 
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceCopy,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceSpeak,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceDictate,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetCopy,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetSpeak {
-                background: #ffffff !important;
-                border: 1px solid #cbd5e0 !important;
-            }
-
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceCopy:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceSpeak:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenSourceDictate:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetCopy:hover,
-            html.utst-theme-light #fullscreenPanel #fullscreenTargetSpeak:hover {
-                background: #f8fafc !important;
-                border-color: #94a3b8 !important;
-            }
-
-            html.utst-theme-light #fullscreenPanel textarea,
-            html.utst-theme-light #fullscreenPanel input,
+            html.utst-theme-light #fullscreenPanel :is(textarea, .utst-highlight-editor),
+            html.utst-theme-light #fullscreenPanel input:not([type="checkbox"]),
             html.utst-theme-light #fullscreenPanel button[id$="LangTrigger"] {
                 background: #ffffff !important;
                 border: 1px solid #cbd5e0 !important;
@@ -1823,6 +1728,27 @@ export const UTST_STYLE_TEXT = `
             #fullscreenPanel > .utst-dictionary { flex: 0 0 auto; max-height: 230px; }
             #fullscreenPanel > .utst-dictionary .utst-dictionary-results { max-height: 185px; }
             #fullscreenOverlay.utst-side-panel #fullscreenPanel > .utst-dictionary { flex: 0 1 40%; min-height: 90px; margin-top: 6px; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenColumns {
+                margin-bottom: calc(var(--utst-panel-dictionary-space, 38px) + 8px) !important;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary {
+                position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 16px;
+                height: var(--utst-panel-dictionary-height, 38px); max-height: none; min-height: 0;
+                box-sizing: border-box; margin: 0; padding: 0 4px; overflow: hidden;
+                border-top: 1px solid rgba(128,145,170,.25); background: #23233a;
+                transition: height .22s ease;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary.utst-panel-dictionary-dragging { transition: none; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title {
+                min-height: 37px; margin: 0; cursor: grab; touch-action: none; user-select: none;
+            }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title:active { cursor: grabbing; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary.utst-dictionary-empty .utst-dictionary-title { cursor: default; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-title:focus-visible { outline: 2px solid #78adff; outline-offset: -2px; }
+            #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary .utst-dictionary-results { max-height: none; }
+            :host(.utst-theme-dark) #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { background: #1b1b1b; }
+            :host(.utst-theme-light) #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { background: #f9fbfe; }
+            @media (prefers-reduced-motion: reduce) { #fullscreenOverlay.utst-panel-dictionary-docked #fullscreenPanel > .utst-dictionary { transition: none; } }
             #fullscreenOverlay.utst-drawer-settings-open #fullscreenPanel > .utst-dictionary { display: none; }
             .utst-mobile-dictionary-toggle, .utst-mobile-dictionary-handle { display: none; }
             .utst-dictionary-title { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 9px; color: inherit; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
@@ -1834,17 +1760,51 @@ export const UTST_STYLE_TEXT = `
             .utst-popup-expand svg { width: 18px; height: 18px; transition: transform .18s ease; }
             .utst-popup-expanded .utst-popup-expand svg { transform: rotate(180deg); }
             .utst-dictionary-side .utst-popup-expand svg { transform: rotate(-90deg); }
-            .utst-dictionary-setting-title { margin: 16px 0 6px; font-size: 13px; font-weight: 600; }
+            #settingsPanel .utst-toggle-row[hidden] { display: none; }
+            #settingsPanel .utst-engine-note, #settingsPanel #utstTools {
+                margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(135,148,174,.3);
+                font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+            }
+            #utstDictionaryDisabled { display: block; opacity: .8; font-size: inherit; }
+            #utstToolsWarning { margin: 4px 0 12px; color: inherit; opacity: .85; font-size: 12px; line-height: 1.5; }
             .utst-popup-expanded-setting { margin-top: 0; }
             .utst-dictionary-title::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .13; }
             .utst-dictionary-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 0 0; line-height: 1.55; }
             .utst-dictionary-results p { margin: 6px 0; overflow-wrap: anywhere; }
             .utst-dictionary-hint { opacity: .7; }
+            .utst-dictionary-detail { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+            .utst-dictionary-detail summary { cursor: pointer; padding: 7px 0; font-weight: 600; opacity: .88; }
+            .utst-dictionary-detail summary:hover { opacity: 1; }
+            .utst-dictionary-detail p { white-space: pre-line; }
             .utst-dictionary-word { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
             .utst-dictionary-word strong { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
             .utst-dictionary-word-translation { order: 2; flex-basis: 100%; display: flex; align-items: center; gap: 4px; margin-top: -6px; font-size: 12px; opacity: .7; }
             .utst-dictionary-word-translation:empty { display: none; }
-            .utst-dictionary-phonetic, .utst-dictionary-example, .utst-dictionary-related { opacity: .76; }
+            ::highlight(utst-popup-selected), ::highlight(utst-panel-selected) { color: #82c1ff; background-color: rgba(57, 145, 255, .24); }
+            :host(.utst-theme-light) { --utst-highlight-selected-color: #175cb0; }
+            :host(.utst-theme-light) ::highlight(utst-popup-selected), :host(.utst-theme-light) ::highlight(utst-panel-selected) { color: var(--utst-highlight-selected-color); background-color: rgba(47, 118, 224, .18); }
+            .utst-dictionary-phonetic, .utst-dictionary-example { opacity: .76; }
+            .utst-dictionary-phonetic:empty, .utst-relation-list:empty { display: none; }
+            .utst-dictionary-sense { display: flex; align-items: flex-start; gap: 9px; margin-block: 8px; }
+            .utst-sense-body { flex: 1; min-width: 0; }
+            .utst-sense-body > p:first-child { margin-top: 0; }
+            .utst-sense-body > p:last-child { margin-bottom: 0; }
+            .utst-sense-number {
+                flex: none; display: grid; place-items: center; min-width: 1.65em; height: 1.65em; margin-top: 1px;
+                border-radius: 6px; background: rgba(106,159,255,.17); color: #adcfff;
+                font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+            }
+            :host(.utst-theme-light) .utst-sense-number { color: #2355a3; }
+            .utst-dictionary-related { --relation-color: #83e0ce; margin-block: 12px 4px; }
+            .utst-antonyms { --relation-color: #ffb59e; }
+            :host(.utst-theme-light) .utst-synonyms { --relation-color: #08695e; }
+            :host(.utst-theme-light) .utst-antonyms { --relation-color: #9e4023; }
+            .utst-dictionary-related strong { display: block; font-size: 12px; font-weight: 650; color: var(--relation-color); }
+            .utst-dictionary-related ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; margin: 5px 0 0; }
+            .utst-dictionary-related li {
+                border-radius: 7px; padding: 3px 8px; font-size: 13px; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere;
+                background: color-mix(in srgb, var(--relation-color) 12%, transparent);
+            }
             .utst-dictionary-example { display: block; padding-left: 10px; border-left: 2px solid rgba(100,145,225,.5); font-style: italic; }
             .utst-dictionary-example-translation { display: block; margin-top: 3px; font-style: normal; opacity: .8; }
             .utst-dictionary-example-reference { display: block; margin: 3px 0 8px; font-size: 11px; opacity: .7; overflow-wrap: anywhere; }
@@ -1857,7 +1817,7 @@ export const UTST_STYLE_TEXT = `
             .utst-dictionary-play-translated { width: 24px; height: 24px; padding: 4px; }
             .utst-dictionary-play-translated svg { width: 14px; height: 14px; }
             .utst-dictionary-play:focus-visible { outline: 2px solid #6b9fff !important; outline-offset: 2px !important; }
-            .utst-dictionary-footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+            .utst-dictionary-footer { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(128,145,170,.22); overflow-wrap: anywhere; }
             .utst-dictionary-results a { color: inherit; font-size: 11px; opacity: .75; text-decoration: underline; }
             #panelSourceSection { display: none; }
             #panelSourceActions { display: none; }
@@ -1907,11 +1867,10 @@ export const UTST_STYLE_TEXT = `
             #utstBubbleCloseMenu { max-width: calc(var(--utst-vw, 100vw) - 20px); }
             @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
                 #settingsPanel .utst-toggle-row input[type="checkbox"] { flex: 0 0 36px; }
-                #fullscreenPanel > .utst-dictionary .utst-dictionary-title { touch-action: pan-x; }
                 #fullscreenOverlay { padding: 0 !important; align-items: stretch !important; overflow: hidden !important; }
                 #fullscreenPanel {
                     width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: 100% !important;
-                    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+                    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
                     border-radius: 0 !important; border: 0 !important; display: flex; flex-direction: column; overflow: hidden !important;
                 }
                 #fullscreenHeader { margin-bottom: 8px !important; }
@@ -1924,16 +1883,28 @@ export const UTST_STYLE_TEXT = `
                 #fullscreenOverlay .utst-mobile-dictionary-toggle svg { width: 20px; height: 20px; }
                 #fullscreenOverlay .utst-mobile-dictionary-toggle[aria-expanded="true"] { color: #78adff; }
                 #fullscreenOverlay:not(.utst-mobile-dictionary-available) #fullscreenPanel > .utst-dictionary { display: none !important; }
-                #fullscreenOverlay.utst-mobile-dictionary-available #fullscreenPanel > .utst-dictionary {
-                    --utst-mobile-dictionary-target: 50px;
-                    flex: 0 0 var(--utst-mobile-dictionary-height, var(--utst-mobile-dictionary-target)) !important;
-                    min-height: 0 !important; max-height: none; overflow: hidden; margin-top: 6px;
-                    transition: flex-basis .25s cubic-bezier(.2, .8, .2, 1);
+                #fullscreenOverlay.utst-mobile-dictionary-available:not(.utst-drawer-settings-open) #fullscreenPanel {
+                    padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
                 }
-                #fullscreenOverlay.utst-mobile-dictionary-open #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: min(30vh, 220px); }
+                #fullscreenOverlay.utst-mobile-dictionary-available #fullscreenPanel > .utst-dictionary {
+                    --utst-mobile-dictionary-target: 40px;
+                    flex: 0 0 auto !important; min-height: 0 !important;
+                    max-height: var(--utst-mobile-dictionary-height, var(--utst-mobile-dictionary-target));
+                    overflow: hidden; margin-top: 4px;
+                    transition: max-height .25s cubic-bezier(.2, .8, .2, 1);
+                }
+                #fullscreenOverlay.utst-mobile-dictionary-open #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: 35%; }
+                #fullscreenOverlay.utst-mobile-dictionary-expanded #fullscreenPanel > .utst-dictionary { --utst-mobile-dictionary-target: 75%; }
                 #fullscreenOverlay #fullscreenPanel > .utst-dictionary.utst-dictionary-dragging { transition: none; }
-                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-title { cursor: pointer; margin-bottom: 6px; }
-                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-results { flex: 1 1 auto; min-height: 0; }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-title {
+                    cursor: grab; margin: 0; line-height: 20px; touch-action: none; user-select: none;
+                }
+                #fullscreenOverlay #fullscreenPanel > .utst-dictionary .utst-dictionary-results {
+                    flex: 0 1 auto; min-height: 0; max-height: none;
+                }
+                #fullscreenOverlay:not(.utst-mobile-dictionary-open) #fullscreenPanel > .utst-dictionary:not(.utst-dictionary-dragging) .utst-dictionary-results {
+                    visibility: hidden;
+                }
                 #fullscreenOverlay .utst-mobile-dictionary-handle {
                     display: grid; place-items: center; flex: 0 0 20px; width: 100%; min-width: 0 !important;
                     height: 20px; min-height: 20px !important; padding: 0; border: 0; background: transparent;
@@ -1948,10 +1919,13 @@ export const UTST_STYLE_TEXT = `
                 }
                 #fullscreenOverlay .utst-fullscreen-actions svg { width: 18px !important; height: 18px !important; }
                 #fullscreenOverlay #fullscreenFileBadge:not([hidden]) {
-                    display: flex; flex: 0 0 auto; align-self: stretch; min-width: 0; max-width: 100%;
+                    display: flex; flex: 0 0 auto; align-self: stretch; min-width: 0; max-width: 100%; padding: 1px 0;
                     overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch;
                 }
-                #fullscreenOverlay #fullscreenFileBadge .utst-file-badge { flex: 0 0 auto; }
+                #fullscreenOverlay #fullscreenFileBadge .utst-file-badge { flex: none; gap: 4px; padding: 1px 3px 1px 6px; border-radius: 8px; }
+                #fullscreenOverlay #fullscreenFileBadge :is(.utst-file-badge-icon, .utst-file-badge-icon svg) { width: 18px; height: 18px; }
+                #fullscreenOverlay #fullscreenFileBadge button { min-height: 28px !important; min-width: 28px !important; padding: 0; }
+                #fullscreenOverlay #fullscreenFileBadge .utst-file-remove { width: 28px; font-size: 18px; }
                 #fullscreenColumns { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) 44px minmax(220px, 1fr); gap: 8px !important; min-height: 0 !important; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
                 .utst-fullscreen-column { min-height: 0; gap: 8px !important; }
                 #fullscreenSwap { align-self: center; justify-self: center; width: 44px !important; height: 44px !important; margin: 0 !important; transform: rotate(calc(90deg + var(--utst-swap-rot, 0deg))) !important; }
@@ -2049,13 +2023,8 @@ export const UTST_STYLE_TEXT = `
                 #panelTextActions { padding-top: 2px; min-height: 34px; }
                 #panelTextActions > div:last-child { margin-left: auto; }
                 #panelTextActions #fullscreenToggle { display: none !important; }
-                #translationTextWrap > .utst-panel-retry {
-                    flex: 0 0 auto; align-self: flex-end; width: 28px; min-width: 28px; height: 28px;
-                    min-height: 28px; margin: 0 2px 0 0; padding: 0; line-height: 1; border-radius: 8px;
-                }
                 #panelSpeakControl.utst-speak-menu-open #speakTooltip { display: flex !important; }
-                #shortcutCaptureLabel, .utst-shortcut-control, #shortcutCaptureHelp { display: none !important; }
-                #settingsPanel label[for="shortcutCaptureButton"] { display: none !important; }
+                #settingsPanel .utst-settings-shortcut, #utstSectionMenu .utst-shortcut-item { display: none !important; }
                 #panelSourceActions button, #panelTextActions :is(#speakButton, #copyButton) {
                     appearance: none; border: 0; padding: 0; background: transparent !important; color: inherit;
                     width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
@@ -2065,7 +2034,7 @@ export const UTST_STYLE_TEXT = `
                 #panelSourceActions button:hover, #panelTextActions :is(#speakButton, #copyButton):hover { opacity: 1; }
                 #panelSourceActions button:active, #panelTextActions :is(#speakButton, #copyButton):active { transform: scale(.9); }
                 #panelSourceActions button svg, #panelTextActions :is(#speakButton, #copyButton) svg { width: 18px !important; height: 18px !important; }
-                #utstTranslationBox textarea.utst-mobile-editor {
+                #utstTranslationBox .utst-mobile-editor {
                     width: 100% !important;
                     max-width: 100% !important;
                     min-width: 0 !important;
@@ -2105,7 +2074,7 @@ export const UTST_STYLE_TEXT = `
             @media (pointer: coarse) and (hover: none) {
                 #panelSourceClear { display: grid !important; margin-right: auto; }
             }
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
+            :host(.utst-theme-light) #fullscreenOverlay #fullscreenPanel .utst-fullscreen-actions > :is(div, button) {
                 border: 0 !important;
                 background: transparent !important;
                 box-shadow: none !important;
@@ -2114,7 +2083,7 @@ export const UTST_STYLE_TEXT = `
                 transition: opacity .16s ease, background .16s ease !important;
             }
 
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
+            :host(.utst-theme-light) #fullscreenOverlay #fullscreenPanel .utst-fullscreen-actions > :is(div, button):hover {
                 border: 0 !important;
                 background: rgba(37, 99, 235, .10) !important;
                 box-shadow: none !important;
@@ -2130,17 +2099,17 @@ export const UTST_STYLE_TEXT = `
                 -webkit-text-fill-color: transparent !important;
             }
 
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage),
-            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage) option {
+            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage),
+            :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel :is(#defaultTranslateLang, #toolLanguage, #dictionaryLanguage) option {
                 background: #ffffff !important;
                 color: #203150 !important;
                 -webkit-text-fill-color: #203150 !important;
             }
 
             :host(.utst-theme-light) #fullscreenOverlay.utst-side-panel.utst-drawer-settings-open #settingsPanel #selectionBubbleEnabled:not(:disabled):checked {
-                background: #2563eb !important;
-                border-color: #2563eb !important;
-                box-shadow: 0 0 0 2px rgba(37, 99, 235, .18) !important;
+                background: #367bda !important;
+                border-color: #367bda !important;
+                box-shadow: none !important;
                 opacity: 1 !important;
             }
 
@@ -2276,12 +2245,26 @@ export const UTST_STYLE_TEXT = `
                 background: rgba(45, 113, 201, .1) !important;
             }
 
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help),
-            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel .utst-bubble-settings > :not(.utst-settings-section-title) {
+            #fullscreenOverlay.utst-drawer-settings-open #settingsPanel > :is(label, .utst-language-picker, #panelThemePicker, .utst-shortcut-control, .utst-shortcut-help) {
                 margin-inline-start: 6px !important;
                 max-width: calc(100% - 6px) !important;
             }
 
+            #settingsPanel .utst-privacy { color: #eef2ff; }
+            #settingsPanel .utst-privacy > label:not(.utst-toggle-row), label[for="utstTrigger"] { display: block; margin: 12px 0 5px; font-size: 12px; }
+            #settingsPanel #utstTrigger, #settingsPanel .utst-privacy :is(select, button) {
+                box-sizing: border-box; min-width: 0; width: 100%; padding: 8px 10px; min-height: 38px;
+                background: rgba(130,150,200,.10); color: inherit; border: 1px solid var(--utst-settings-card-border);
+                border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer; color-scheme: dark;
+            }
+            #settingsPanel #utstTrigger { color: #eef2ff; }
+            #settingsPanel .utst-privacy :is(select, button):hover { background: rgba(105,155,250,.18); }
+            #settingsPanel .utst-privacy button { width: auto; max-width: 56%; font-weight: 600; overflow-wrap: anywhere; }
+            #settingsPanel .utst-privacy-row { display: flex; align-items: stretch; gap: 8px; }
+            #settingsPanel .utst-privacy-row :is(input, select) { flex: 1; }
+            #settingsPanel .utst-privacy input[type="checkbox"] { flex-shrink: 0; }
+            #utstPrivacyStatus:not(:empty) { display: block; overflow-wrap: anywhere; font-size: 12px; font-weight: 400; opacity: .8; margin-top: 4px; }
+            :host(.utst-theme-light) #settingsPanel .utst-privacy, :host(.utst-theme-light) #settingsPanel #utstTrigger, :host(.utst-theme-light) #settingsPanel .utst-privacy :is(select, button) { color: #243650; color-scheme: light; }
             /* Modern settings cards */
             #settingsPanel {
                 --utst-settings-card-radius: 12px;
@@ -2292,22 +2275,40 @@ export const UTST_STYLE_TEXT = `
             #settingsPanel .utst-settings-card {
                 box-sizing: border-box;
                 width: 100%;
-                margin: 0 0 10px;
-                padding: 12px;
+                position: relative;
+                margin: 0 0 12px;
+                padding: 0 14px 14px;
                 border: 1px solid var(--utst-settings-card-border) !important;
                 border-radius: var(--utst-settings-card-radius) !important;
                 background: var(--utst-settings-card-bg) !important;
-                box-shadow: 0 6px 18px rgba(3, 8, 20, .08);
+                box-shadow: none;
             }
 
+            [data-section-accent] { --section-accent: #8dbaff; }
+            [data-section-accent="violet"] { --section-accent: #c3a9ff; }
+            [data-section-accent="teal"] { --section-accent: #70dbc7; }
+            :host(.utst-theme-light) [data-section-accent] { --section-accent: #275caa; }
+            :host(.utst-theme-light) [data-section-accent="violet"] { --section-accent: #7650b0; }
+            :host(.utst-theme-light) [data-section-accent="teal"] { --section-accent: #097766; }
+            #settingsPanel .utst-settings-card > .utst-card-icon {
+                position: absolute; inset-inline-start: 14px; top: 24px;
+                width: 19px; height: 19px; color: var(--section-accent);
+                pointer-events: none;
+            }
+            #settingsPanel .utst-card-icon svg { width: 100%; height: 100%; }
+            :is(.utst-card-icon, .utst-settings-section-icon, .utst-settings-section-item-icon) svg,
+            .utst-settings-section-check { stroke: var(--section-accent) !important; }
             #settingsPanel .utst-settings-card > .utst-settings-section-title {
-                margin: 0 0 10px !important;
-                font-size: 12px !important;
-                line-height: 1.2;
-                font-weight: 750 !important;
-                letter-spacing: .06em !important;
-                text-transform: uppercase;
-                opacity: .78;
+                margin-top: 24px !important;
+                margin-bottom: 14px !important;
+                padding-inline-start: 28px;
+                overflow-wrap: anywhere;
+                font-size: 15px !important;
+                line-height: 1.3;
+                font-weight: 650 !important;
+                letter-spacing: -.01em !important;
+                text-transform: none;
+                opacity: 1;
             }
 
             #settingsPanel .utst-settings-card > .utst-settings-section-title::after {
@@ -2371,16 +2372,6 @@ export const UTST_STYLE_TEXT = `
                 background: rgba(0, 0, 0, .10) !important;
             }
 
-            #settingsPanel .utst-bubble-settings {
-                margin-top: 0 !important;
-                padding-top: 12px !important;
-                border-top: 1px solid var(--utst-settings-card-border) !important;
-            }
-
-            #settingsPanel .utst-bubble-settings > .utst-settings-section-title {
-                margin-top: 0 !important;
-            }
-
             #settingsPanel .utst-toggle-row {
                 min-height: 40px;
                 box-sizing: border-box;
@@ -2401,7 +2392,7 @@ export const UTST_STYLE_TEXT = `
             }
 
             html.utst-theme-light #settingsPanel .utst-settings-card {
-                box-shadow: 0 6px 18px rgba(30, 64, 175, .055);
+                box-shadow: none;
             }
 
             html.utst-theme-light #settingsPanel .utst-settings-card > label,
@@ -2418,34 +2409,35 @@ export const UTST_STYLE_TEXT = `
                 background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
             }
             #settingsHeader .utst-settings-section-trigger:hover { background: rgba(130, 165, 220, .16); }
-            .utst-settings-section-icon, .utst-settings-section-item-icon { display: grid; place-items: center; flex: 0 0 auto; color: #89b5fb; }
+            .utst-settings-section-icon, .utst-settings-section-item-icon { display: grid; place-items: center; flex: 0 0 auto; }
             .utst-settings-section-icon svg, .utst-settings-section-item-icon svg { width: 16px; height: 16px; }
             .utst-settings-section-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .utst-settings-section-chevron { flex: 0 0 auto; width: 14px; height: 14px; margin-left: auto; opacity: .65; transition: transform .16s ease; }
             [aria-expanded="true"] > .utst-settings-section-chevron { transform: rotate(180deg); }
             .utst-settings-section-menu {
-                position: absolute; top: calc(100% + 7px); right: 0; z-index: 20; width: max(100%, 220px);
-                max-width: min(260px, calc(var(--utst-vw, 100vw) - 48px)); max-height: min(218px, calc(var(--utst-vh, 100vh) - 130px));
-                overflow-y: auto; padding: 5px; box-sizing: border-box; border: 1px solid rgba(160, 184, 225, .2);
+                position: fixed; z-index: 2147483647; width: 232px; pointer-events: auto;
+                color: #eef3ff; font: 13px/1.35 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 5px;
+                box-sizing: border-box; border: 1px solid rgba(160, 184, 225, .2);
                 border-radius: 12px; background: #202b40; box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
             }
             .utst-settings-section-menu[hidden] { display: none !important; }
-            #settingsHeader .utst-settings-section-item {
+            #utstSectionMenu .utst-settings-section-item {
                 display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 9px; border: 0;
-                border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+                border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
             }
-            #settingsHeader .utst-settings-section-item:hover, #settingsHeader .utst-settings-section-item:focus-visible { background: rgba(130, 165, 220, .14); }
-            #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: rgba(110, 160, 240, .17); font-weight: 650; }
-            .utst-settings-section-item-label { flex: 1; min-width: 0; }
+            #utstSectionMenu .utst-settings-section-item:hover, #utstSectionMenu .utst-settings-section-item:focus-visible { background: rgba(130, 165, 220, .14); }
+            #utstSectionMenu .utst-settings-section-item[aria-checked="true"] { background: rgba(110, 160, 240, .17); font-weight: 650; }
+            .utst-settings-section-item-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
             .utst-settings-section-check { width: 15px; height: 15px; opacity: 0; color: #89b5fb; }
             [aria-checked="true"] > .utst-settings-section-check { opacity: 1; }
-            #settingsHeader :is(.utst-settings-section-trigger, .utst-settings-section-item):focus-visible { outline: 2px solid #78a8f4; outline-offset: -2px; }
+            :is(#settingsHeader .utst-settings-section-trigger, #utstSectionMenu .utst-settings-section-item):focus-visible { outline: 2px solid #78a8f4; outline-offset: -2px; }
             :host(.utst-theme-dark) .utst-settings-section-menu { background: #242424; border-color: #484848; }
             :host(.utst-theme-light) #settingsHeader .utst-settings-section-trigger:hover { background: #e4edf9; }
-            :host(.utst-theme-light) .utst-settings-section-menu { background: #fff; border-color: #d4dfed; box-shadow: 0 12px 30px rgba(34, 57, 91, .18); }
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item[aria-checked="true"] { background: #eaf1fc; }
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:hover,
-            :host(.utst-theme-light) #settingsHeader .utst-settings-section-item:focus-visible { background: #f0f5fb; }
+            :host(.utst-theme-light) .utst-settings-section-menu { color: #243650; background: #fff; border-color: #d4dfed; box-shadow: 0 12px 30px rgba(34, 57, 91, .18); }
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item[aria-checked="true"] { background: #eaf1fc; }
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item:hover,
+            :host(.utst-theme-light) #utstSectionMenu .utst-settings-section-item:focus-visible { background: #f0f5fb; }
             :host(.utst-theme-light) #settingsPanel :is(.utst-shortcut-capture, .utst-shortcut-reset, .utst-blacklist-input, .utst-blacklist-list, .utst-toggle-row) {
                 background: #f3f6fb !important; border-color: #d3deec !important;
             }
@@ -2464,6 +2456,58 @@ export const UTST_STYLE_TEXT = `
                 width: calc(100% - 20px); margin-inline-start: 20px; border-top: 1px solid var(--utst-settings-card-border);
             }
             :host(.utst-theme-light) #settingsPanel .utst-dictionary-side-group { background: #f3f6fb; border-color: #d3deec; }
+            #settingsPanel #utstSources, #settingsPanel #utstDictionaryDisplay {
+                border-top: 1px solid var(--utst-settings-card-border);
+                margin-top: 14px; padding-top: 10px; overflow-wrap: anywhere;
+            }
+            #settingsPanel :is(#utstSources, #utstSourcesLink, .utst-toggle-row input):focus-visible {
+                outline: 2px solid #649cff !important; outline-offset: 3px;
+            }
+            #settingsPanel .utst-source-heading {
+                display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                margin-bottom: 5px; font-size: 13px;
+            }
+            #utstSourceCount {
+                font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+                white-space: nowrap; padding: 2px 8px; border-radius: 12px;
+                color: #b6d5ff; background: rgba(91,151,248,.15);
+            }
+            #utstNoSources:empty { display: none; }
+            #utstNoSources { margin: 6px 0; font-size: 12px; line-height: 1.5; color: #ffcf8b; }
+            :host(.utst-theme-light) #utstNoSources { color: #854411; }
+            #settingsPanel .utst-privacy #utstSourcesLink {
+                display: flex; align-items: center; text-align: start; gap: 9px;
+                width: 100%; max-width: 100%; margin-top: 8px; color: #b6d5ff;
+                border: 0; background: transparent;
+            }
+            #utstSourcesLink svg { flex: 0 0 16px; height: 16px; }
+            #utstSourcesLink svg:last-child { margin-inline-start: auto; }
+            #utstSourcesLink:dir(rtl) svg:last-child { transform: scaleX(-1); }
+            :host(.utst-theme-light) #settingsPanel .utst-privacy #utstSourcesLink,
+            :host(.utst-theme-light) #utstSourceCount { color: #2056a4; }
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                padding: 7px 4px; margin-block: 0 !important; min-height: 38px;
+                background: transparent !important; border: 0; border-radius: 6px;
+                font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere;
+            }
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) input[type="checkbox"] {
+                order: 1; flex-shrink: 0; margin: 0;
+            }
+            #settingsPanel #utstDictionaryDisplay .utst-dictionary-side-group {
+                border: 0; margin: 0; background: transparent; overflow: visible;
+            }
+            #settingsPanel #utstDictionaryDisplay .utst-dictionary-side-always-setting {
+                border-inline-start: 2px solid var(--utst-settings-card-border);
+                padding-inline-start: 10px; border-radius: 0;
+            }
+            #settingsPanel .utst-privacy #utstSourcesLink:hover,
+            #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row:hover {
+                background: rgba(100,155,240,.10) !important;
+            }
+            @media (pointer: coarse) {
+                #settingsPanel :is(#utstSources, #utstTools, #utstDictionaryDisplay) .utst-toggle-row { min-height: 44px; }
+            }
             #settingsPanel .utst-dictionary-side-setting-disabled { opacity: .55; }
             :host(.utst-theme-light) #utstTranslationBox .utst-dictionary-toggle[aria-expanded="true"] { color: #265cad !important; }
             :host(.utst-theme-light) #utstTranslationBox :is(.utst-popup-expand, .utst-dictionary-toggle):hover { color: #265cad !important; }
@@ -2492,6 +2536,52 @@ export const UTST_STYLE_TEXT = `
             #utstTranslationBox.utst-dictionary-below #translatorPanel #translationText {
                 flex: 1 1 0 !important; height: auto !important; min-height: 100px !important;
                 overflow-y: auto !important; overscroll-behavior: auto;
+            }
+            @media (pointer: coarse), (max-width: 640px) {
+                /* Keep both editors usable when the keyboard reduces the visual viewport. */
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel {
+                    overflow-y: auto !important;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceSection, #translationTextWrap) {
+                    flex: 1 0 106px !important; height: auto !important; min-height: 106px !important;
+                    overflow: hidden !important;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel #panelSourceSection {
+                    margin-bottom: 4px; padding-bottom: 0;
+                }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceText, #translationText) {
+                    flex: 1 1 0 !important; min-height: 60px !important; height: auto !important;
+                    overflow-y: auto !important; touch-action: auto !important;
+                }
+                #utstTranslationBox.utst-dictionary-side:not(.utst-settings-open) #translatorPanel {
+                    grid-template-rows: auto repeat(2, minmax(110px, 1fr));
+                }
+            }
+            .utst-notice:not([hidden]) {
+                display: flex !important; align-items: flex-start; gap: 4px; min-width: 0;
+                line-height: 1.45; font-size: 13px; overflow-wrap: anywhere;
+            }
+            .utst-notice-text { flex: 1; min-width: 0; align-self: center; }
+            .utst-notice > button {
+                display: grid; place-items: center; position: relative; flex: none;
+                width: 28px; height: 28px; min-width: 28px !important; min-height: 28px !important;
+                padding: 0; border: 0; border-radius: 7px; color: inherit; background: transparent;
+                font-size: 18px; cursor: pointer; opacity: .8;
+            }
+            .utst-notice > button:is(:hover, :focus-visible) { background: rgba(128,128,128,.16); opacity: 1; }
+            .utst-notice > button:focus-visible { outline: 2px solid currentColor; }
+            .utst-notice-close::before, .utst-notice-close::after {
+                content: ''; grid-area: 1 / 1; width: 14px; height: 2px; border-radius: 2px;
+                background: currentColor; transform: rotate(45deg);
+            }
+            .utst-notice-close::after { transform: rotate(-45deg); }
+            .utst-panel-error:not([hidden]) { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+            #utstTranslationBox #translatorPanel .utst-panel-error:not([hidden]) + #translationText { display: none !important; }
+            @media (pointer: coarse), (max-width: 640px) {
+                .utst-notice > button { width: 34px; height: 34px; }
+                #utstTranslationBox:not(.utst-settings-open) #translatorPanel :is(#panelSourceSection, #translationTextWrap):has(.utst-mobile-dictation-help:not([hidden])) {
+                    flex-basis: auto !important; overflow-y: auto !important;
+                }
             }
             @media (prefers-reduced-motion: reduce) {
                 *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

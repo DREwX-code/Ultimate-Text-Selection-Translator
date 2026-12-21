@@ -1,4 +1,5 @@
-# UTST Userscript
+# UTST — Ultimate Text Selection Translator
+
 [![GreasyFork](https://img.shields.io/static/v1?label=%20&message=GreasyFork&style=flat-square&labelColor=7B0000&color=960000&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3ggEBCQHM3fXsAAAAVdJREFUOMudkz2qwkAUhc/goBaGJBgUtBCZyj0ILkpwAW7Bws4yO3AHLiCtEFD8KVREkoiFxZzX5A2KGfN4F04zMN+ce+5c4LMUgDmANYBnrnV+plBSi+FwyHq9TgA2LQpvCiEiABwMBtzv95RSfoNEHy8DYBzHrNVqVEr9BWKcqNFoxF6vx3a7zc1mYyC73a4MogBg7vs+z+czO50OW60Wt9stK5UKp9Mpj8cjq9WqDTBHnjAdxzGQZrPJw+HA31oulzbAWgLoA0CWZVBKIY5jzGYzdLtdE9DlcrFNrY98zobqOA6TJKHW2jg4nU5sNBpFDp6mhVe5rsvVasUwDHm9Xqm15u12o+/7Hy0gD8KatOd5vN/v1FozTVN6nkchxFuI6hsAAIMg4OPxMJCXdtTbR7JJCMEgCJhlGUlyPB4XfumozInrupxMJpRSRtZlKoNYl+m/6/wDuWAjtPfsQuwAAAAASUVORK5CYII=)](https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text)
 [![Awesome Userscripts](https://img.shields.io/badge/Listed_in-Awesome_Userscripts-af68ff?style=flat-square&logo=awesomelists&logoColor=white)](https://github.com/awesome-scripts/awesome-userscripts)
 [![GreasyFork installs](https://img.shields.io/greasyfork/dt/536284?style=flat-square&label=installs&color=3b82f6)](https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text)
@@ -26,23 +27,27 @@ Use a customizable keyboard shortcut or the floating translation button without 
 <ul>
   <li>Instant translation in over 100 languages</li>
   <li>Automatic source language detection</li>
-  <li>Translation into your browser's default language or preferred language</li>
-  <li>One-click translation using the floating selection button</li>
-  <li>Customizable keyboard shortcut</li>
+  <li>Quick translation via the floating selection button or a customizable keyboard shortcut</li>
   <li>Editable source text and language swapping</li>
+  <li>Support for Google Translate and MyMemory</li>
 </ul>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/utst-poster-1.6.0.png" alt="What’s new in UTST 1.6.0" width="100%">
-</p>
 
 <h3>Dictionary</h3>
 <ul>
-  <li>Integrated multilingual dictionary with definitions and examples</li>
+  <li>Multilingual dictionary with definitions and contextual examples</li>
   <li>Word lookup directly from source or translated text</li>
+  <li>Synonyms, antonyms and base-form suggestions</li>
+  <li>Phonetic transcriptions and recorded pronunciations</li>
+  <li>Six configurable dictionary sources and independent dictionary language settings</li>
   <li>Automatic translation of definitions and examples</li>
-  <li>Base-form suggestions for inflected words</li>
-  <li>Direct access to Wiktionary</li>
+</ul>
+
+<h3>File Import & OCR</h3>
+<ul>
+  <li>Text extraction from images using optical character recognition (OCR)</li>
+  <li>Support for PNG, JPEG, WebP and BMP images</li>
+  <li>Import TXT, Markdown, CSV, TSV, DOCX and ODT files</li>
+  <li>Local file processing before online translation</li>
 </ul>
 
 <h3>Speech & Audio</h3>
@@ -52,38 +57,22 @@ Use a customizable keyboard shortcut or the floating translation button without 
   <li>One-click audio playback and stop controls</li>
 </ul>
 
-<h3>Interface</h3>
+<h3>Interface & Customization</h3>
 <ul>
-  <li>Responsive translation popup optimized for desktop, smartphones, and tablets</li>
-  <li>Adaptive popup sizing on mobile</li>
-  <li>Touch-compatible controls and text selection workflow</li>
-  <li>Resizable desktop side panel</li>
+  <li>Responsive translation popup for desktop, tablets and smartphones</li>
+  <li>Interface available in 44 languages</li>
+  <li>Resizable desktop side panel and full-screen mobile view</li>
+  <li>Three interface themes (Blue, Dark and Light)</li>
+  <li>Configurable dictionary layout and lookup triggers</li>
+  <li>Per-site selection button exclusions</li>
 </ul>
 
-<h3>Customization</h3>
+<h3>Privacy & Controls</h3>
 <ul>
-  <li>Customizable translation keyboard shortcut</li>
-  <li>Global theme system (Blue, Dark, Light)</li>
-  <li>Per-site control with built-in blacklist</li>
+  <li>Configurable translation engine and dictionary providers</li>
+  <li>Adjustable cache duration and manual clearing</li>
+  <li>Individual controls for third-party tools</li>
 </ul>
-
-<h3>Performance & Compatibility</h3>
-<ul>
-  <li>Works on ordinary pages and editable text in the top-level document; browser and site restrictions can still apply</li>
-  <li>Voice dictation support on compatible mobile browsers</li>
-  <li>Fast, lightweight, and optimized for smooth browsing</li>
-</ul>
-
-## Usage
-
-<p>
-Select any text on a webpage and use your configured keyboard shortcut to instantly translate it without leaving the page.
-The default shortcut is <strong><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd></strong>, and it can be changed from the script settings.
-</p>
-
-<p>
-You can also use the automatic selection button that appears at the end of highlighted text for one-click translation. This feature can be disabled globally or per-site from the settings.
-</p>
 
 
 ## Installation
@@ -93,22 +82,28 @@ You can also use the automatic selection button that appears at the end of highl
 
 1. Install a userscript manager such as **Tampermonkey** (recommended) or **Violentmonkey**.
 2. Click **Install Ultimate Text Selection Translator** above or install it from [GreasyFork](https://greasyfork.org/en/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text).
-3. Select any text on a webpage and translate it instantly using either the keyboard shortcut or the floating translation button.
+3. Confirm the installation in your userscript manager and reload any open pages where you want to use UTST.
 
 For detailed installation instructions, see the **[Installation Guide](./docs/INSTALLATION.md)**.
 
-## Technical Information
+## Usage
 
-Ultimate Text Selection Translator was created on **May 17, 2025**.
+Select text on a webpage and click the floating translation button or use the default keyboard shortcut <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>.
 
-UTST uses Google Translate for translations, multiple dictionary
-providers for word definitions, and Tesseract.js for image recognition.
+Click a word in the source or translated text to explore its definitions, examples and pronunciation.
 
-File extraction and OCR are performed locally before the extracted
-text is sent to the translation service.
+Customize shortcuts, appearance and translation preferences under **Settings**.
 
-For more details, see the [Technical Documentation](./docs/TECHNICAL.md)
-and [Privacy Information](./docs/PRIVACY.md).
+## Privacy & Technical Information
+
+> [!IMPORTANT]
+> Translation happens online. UTST extracts text from documents and images locally, then automatically sends the combined source text to the selected service when translation is enabled. Edits can also trigger requests before you finish typing. Avoid sensitive content.
+
+UTST uses Google Translate by default. Under **Settings → Privacy**, you can switch to [MyMemory](https://mymemory.translated.net/doc/spec.php), manage caching and configure third-party tools.
+
+Dictionary language detection and translation use Google independently of the main translation engine and can be disabled separately.
+
+For more details, see the [Technical Documentation](./docs/TECHNICAL.md) and [Privacy Policy](./docs/PRIVACY.md).
 
 
 ### Third-party credits
@@ -121,7 +116,11 @@ and [Privacy Information](./docs/PRIVACY.md).
 | [Fuse.js](https://github.com/krisk/Fuse) | Fuzzy search | Apache-2.0 |
 | [fflate](https://github.com/101arrowz/fflate) | Document archive extraction | MIT |
 | [regenerator-runtime](https://github.com/facebook/regenerator) | JavaScript runtime compatibility | MIT |
+| [Jisho](https://jisho.org/) | Japanese readings and English glosses from [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) and JMnedict | [© Electronic Dictionary Research and Development Group, CC BY-SA 4.0](https://www.edrdg.org/edrdg/licence.html) |
+| [Open Dictionary](https://opendictionary.dev/docs/) | English definitions, IPA, etymologies and Wiktionary translations | CC BY-SA 4.0 |
+| [Wikimedia Commons](https://commons.wikimedia.org/) | Recorded pronunciations | See individual recording credits |
 | [WiktAPI](https://wiktapi.dev/) | Dictionary provider | See entry attribution |
+| [Wiktionary](https://www.wiktionary.org/) | Definitions, synonyms, antonyms and pronunciation | See entry attribution |
 | [Free Dictionary API](https://dictionaryapi.dev/) | Dictionary provider | See entry attribution |
 | [FreeDictionaryAPI.com](https://freedictionaryapi.com/) | Dictionary provider | See entry attribution |
 | [Simple Icons](https://github.com/simple-icons/simple-icons) | Greasy Fork icon | GPL-3.0-only (specific icon) |
@@ -142,8 +141,7 @@ Feedback, bug reports, and improvement suggestions are welcome.
 
 ## Author
 
-Developed and maintained by **Dℝ∃wX** (GitHub: [DREwX-code](https://github.com/DREwX-code)).   
-Project built with a focus on accessibility, simplicity, and seamless user experience.
+Created on May 17, 2025, and maintained by **[Dℝ∃wX](https://github.com/DREwX-code)**.
 
 ## License
 

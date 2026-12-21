@@ -1,3 +1,4 @@
+import { extendLabels, regional } from './additional.js';
 // UI strings for file import and settings.
 const keys = ["Show recognized text", "Remove", "File removed; edited text was kept.", "The source text changed; the file was not inserted.", "The file is empty or the text exceeds 50,000 characters.", "Choose an image smaller than 15 MB.", "Preparing image recognition…", "Reading image", "No text found in this image.", "Image recognition failed. Check your connection or try another site.", "Import a file", "Close preview", "Text files must be smaller than 1 MB.", "Could not read this file.", "Unsupported file type.", "Languages", "Appearance", "Shortcut", "Selection bubble", "Retry", "Translation panel", "Open translation panel", "Settings", "Close", "Back", "Swap languages", "Clear source text", "Copy source", "Copy translation", "Start dictation", "Listen", "Source actions", "Imported files", "Resize translation panel", "Stop dictation", "Voice dictation is not supported by this browser"];
 const translations = {
@@ -762,4 +763,13 @@ export const dictationErrorMessages = {
 export function fileMessage(language, message) {
     const index = keys.indexOf(message);
     return index < 0 ? message : (translations[language] || translations.en)[index];
+}
+
+extendLabels(fileLocales, 'files');
+extendLabels(keyboardDictationMessages, 'keyboard');
+extendLabels(dictationErrorMessages, 'error');
+for (const [code, base] of Object.entries(regional)) {
+    fileLocales[code] = fileLocales[base];
+    keyboardDictationMessages[code] = keyboardDictationMessages[base];
+    dictationErrorMessages[code] = dictationErrorMessages[base];
 }

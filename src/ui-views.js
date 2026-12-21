@@ -1,8 +1,13 @@
+import { dictionaryMessages } from './locales/dictionary-locales.js';
+import { privacyLabels } from './locales/privacy.js';
+import { localeKey } from './locales/additional.js';
 /* global __UTST_VERSION__ */
 import { applyDeclarations, setStyledHtml } from './dom-styles.js';
 import { fileMessage } from './locales/file-locales.js';
 import { escapeHtml } from './utils.js';
+import { supportsNativeTextHighlights, upgradeTextEditor, usesMobileEditors } from './native-text-editor.js';
 import { aboutTranslations } from './locales/about-locales.js';
+
 export function createTranslationBoxView({
     documentRef,
     root,
@@ -20,7 +25,7 @@ export function createTranslationBoxView({
     shortcutLabel,
     shortcutResetLabel
 }) {
-    const aboutLanguage = String(uiLanguage || 'en').toLowerCase().split('-')[0];
+    const aboutLanguage = localeKey(String(uiLanguage || 'en'));
     const about = aboutTranslations[aboutLanguage] || aboutTranslations.en;
     const translationBox = documentRef.createElement('div');
     translationBox.id = 'utstTranslationBox';
@@ -203,6 +208,8 @@ export function createTranslationBoxView({
         <select id="toolLanguage" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:5px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:13px; cursor: pointer;">
         ${toolLanguageOptionsHtml}
         </select>
+        <label for="dictionaryLanguage" id="dictionaryLanguageLabel" style="color:#fff; font-size:14px; display:block; margin:12px 0 4px;"></label>
+        <select id="dictionaryLanguage" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:5px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:13px; cursor:pointer;"></select>
         </section>
 
         <section class="utst-settings-card utst-settings-appearance">
@@ -224,6 +231,22 @@ export function createTranslationBoxView({
         <option value="dark">${langNames.themes.dark}</option>
         <option value="light">${langNames.themes.light}</option>
         </select>
+        </section>
+
+        <section class="utst-settings-card utst-settings-dictionary">
+            <div class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml((dictionaryMessages[aboutLanguage] || dictionaryMessages.en)[0])}</div>
+            <label for="utstTrigger" data-privacy="trigger"></label>
+            <select id="utstTrigger"></select>
+            <div id="utstSources" role="group" tabindex="-1" aria-labelledby="utstSourcesTitle">
+                <div class="utst-source-heading">
+                    <strong id="utstSourcesTitle" data-service="sources"></strong>
+                    <span id="utstSourceCount" dir="ltr"></span>
+                </div>
+                <div id="utstSourceList"></div>
+                <p id="utstNoSources" role="status"></p>
+            </div>
+            <div id="utstDictionaryDisplay"></div>
+            <div class="utst-engine-note"><span data-service="dictionaryEngine"></span> · <strong>Google</strong><small id="utstDictionaryDisabled"></small></div>
         </section>
 
         <section class="utst-settings-card utst-settings-shortcut">
@@ -255,6 +278,25 @@ export function createTranslationBoxView({
         <div id="bubbleBlacklistList" class="utst-blacklist-list utst-scroll"></div>
         </div>
 
+        <section class="utst-settings-card utst-privacy">
+            <div class="utst-settings-section-title" role="heading" aria-level="2" data-privacy="title">${escapeHtml(privacyLabels(uiLanguage).title)}</div>
+            <label class="utst-toggle-row" hidden><input id="utstGlobal" type="checkbox"><span data-privacy="global"></span></label>
+            <label for="utstCache" data-privacy="cache"></label>
+            <div class="utst-privacy-row"><select id="utstCache"></select><button id="utstClear" type="button" data-privacy="clear"></button></div>
+            <label for="utstEngine" data-privacy="engine"></label>
+            <select id="utstEngine"><option value="google">Google</option><option value="mymemory">MyMemory</option></select>
+            <div id="utstTools" role="group" aria-labelledby="utstToolsTitle" aria-describedby="utstToolsWarning">
+                <strong id="utstToolsTitle" data-service="tools"></strong>
+                <p id="utstToolsWarning" data-service="toolsWarning"></p>
+            </div>
+            <button type="button" id="utstSourcesLink" aria-controls="utstSources">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+                <span data-service="sources"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div id="utstPrivacyStatus" role="status"></div>
+        </section>
+
         <section class="utst-settings-card utst-about" aria-labelledby="utstAboutTitle">
             <div id="utstAboutTitle" class="utst-settings-section-title" role="heading" aria-level="2">${escapeHtml(about[0])}</div>
             <div class="utst-about-intro">
@@ -263,13 +305,13 @@ export function createTranslationBoxView({
             </div>
             <div class="utst-about-links">
                 <a href="https://github.com/DREwX-code/Ultimate-Text-Selection-Translator" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-1.89c-3.09.67-3.74-1.31-3.74-1.31-.51-1.29-1.24-1.64-1.24-1.64-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.49 0-1.21.43-2.2 1.14-2.98-.12-.28-.49-1.41.11-2.94 0 0 .93-.3 3.05 1.14A10.6 10.6 0 0 1 12 6.7c.94 0 1.89.13 2.77.37 2.11-1.44 3.04-1.14 3.04-1.14.6 1.53.23 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.59 5.2-5.07 5.48.4.35.75 1.02.75 2.06v2.6c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
-                <a href="https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text" target="_blank" rel="noopener noreferrer"><img class="utst-greasyfork-icon" src="https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/greasyfork.svg" alt="" loading="lazy">Greasy Fork <span aria-hidden="true">↗</span></a>
+                <a href="https://greasyfork.org/scripts/536284-ultimate-text-selection-translator-instantly-translate-any-selected-text" target="_blank" rel="noopener noreferrer"><img class="utst-greasyfork-icon" alt="" hidden>Greasy Fork <span aria-hidden="true">↗</span></a>
             </div>
             <details class="utst-about-details">
                 <summary id="utstAboutTools">${escapeHtml(about[2])}</summary>
                 <div class="utst-about-resources">
                     <div><span id="utstAboutLibraries">${escapeHtml(about[3])}</span><p><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">Tesseract.js</a> · <a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener noreferrer">fflate</a> · <a href="https://www.fusejs.io/" target="_blank" rel="noopener noreferrer">Fuse.js</a></p></div>
-                    <div><span id="utstAboutServices">${escapeHtml(about[4])}</span><p><a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Google Translate</a> · <a href="https://wiktapi.dev/" target="_blank" rel="noopener noreferrer">WiktAPI</a> · <a href="https://www.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a> · <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a> · <a href="https://freedictionaryapi.com/" target="_blank" rel="noopener noreferrer">FreeDictionaryAPI.com</a></p></div>
+                    <div><span id="utstAboutServices">${escapeHtml(about[4])}</span><p><a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Google Translate</a> · <a href="https://mymemory.translated.net/doc/spec.php" target="_blank" rel="noopener noreferrer">MyMemory</a> · <a href="https://wiktapi.dev/" target="_blank" rel="noopener noreferrer">WiktAPI</a> · <a href="https://www.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a> · <a href="https://jisho.org/" target="_blank" rel="noopener noreferrer">Jisho</a> · <a href="https://opendictionary.dev/" target="_blank" rel="noopener noreferrer">Open Dictionary</a> · <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">dictionaryapi.dev</a> · <a href="https://freedictionaryapi.com/" target="_blank" rel="noopener noreferrer">freedictionaryapi.com</a></p></div>
                 </div>
             </details>
             <div class="utst-about-community">
@@ -283,9 +325,7 @@ export function createTranslationBoxView({
 
 
     `);
-    const windowRef = documentRef.defaultView;
-    const mobile = windowRef?.matchMedia('(pointer: coarse), (max-width: 640px)').matches;
-    if (mobile) {
+    if (usesMobileEditors(documentRef.defaultView)) {
         for (const id of ['panelSourceText', 'translationText']) {
             const original = translationBox.querySelector(`#${id}`);
             const textarea = documentRef.createElement('textarea');
@@ -467,6 +507,9 @@ export function createFullscreenOverlayView({
         </section>
       </div>
     `);
+    if (!usesMobileEditors(documentRef.defaultView) && supportsNativeTextHighlights(documentRef)) {
+        for (const id of ['fullscreenSource', 'fullscreenTarget']) upgradeTextEditor(fullscreenOverlay.querySelector(`#${id}`));
+    }
     fullscreenOverlay.classList.add("utst-scroll");
     root.appendChild(fullscreenOverlay);
     return fullscreenOverlay;

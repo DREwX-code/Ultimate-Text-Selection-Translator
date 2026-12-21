@@ -1,4 +1,4 @@
-export function createUserscriptApi({ read, write, request, registerMenu, modern } = {}) {
+export function createUserscriptApi({ read, write, request, registerMenu, observe, modern } = {}) {
     const values = new Map();
     const writes = new Map();
     const readValue = read || modern?.getValue?.bind(modern);
@@ -49,10 +49,20 @@ export function createUserscriptApi({ read, write, request, registerMenu, modern
             }
         }
     }
-    return { initialize, getValue, setValue, xmlHttpRequest, registerMenuCommand };
+    function watch(key, changed) {
+        const listen = observe || modern?.addValueChangeListener?.bind(modern);
+        if (!listen) return;
+        listen(key, (_key, _old, value, remote) => {
+            if (!remote || values.get(key) === value) return;
+            values.set(key, value);
+            changed();
+        });
+    }
+    return { initialize, getValue, setValue, xmlHttpRequest, registerMenuCommand, watch };
 }
 
 export const userscriptApi = createUserscriptApi({
+    observe: typeof GM_addValueChangeListener === 'function' ? GM_addValueChangeListener : undefined,
     read: typeof GM_getValue === 'function' ? GM_getValue : undefined,
     write: typeof GM_setValue === 'function' ? GM_setValue : undefined,
     request: typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : undefined,

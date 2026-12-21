@@ -160,6 +160,20 @@ export function createSelectionController({
         return getInputSelectionContext(active) || getDocumentSelectionContext(active);
     }
 
+    function clearPageSelection(text) {
+        const active = getDeepActiveElement();
+        if (isSelectableTextInput(active) && !isToolElement(active)) {
+            const { selectionStart, selectionEnd } = active;
+            if (active.value.slice(selectionStart, selectionEnd).trim() === text) {
+                active.setSelectionRange(selectionEnd, selectionEnd);
+            }
+            return;
+        }
+        const selection = active?.getRootNode()?.getSelection?.() || windowRef.getSelection();
+        if (!selection?.rangeCount || isToolElement(selection.anchorNode)) return;
+        if (selection.toString().trim() === text) selection.removeAllRanges();
+    }
+
     function hideBubbleCloseMenu() {
         if (!bubbleCloseMenu) return;
         bubbleCloseMenu.classList.remove('utst-open');
@@ -489,6 +503,7 @@ export function createSelectionController({
         bindSelectionEvents,
         disableSelectionBubbleForCurrentSite,
         getSelectionContext,
+        clearPageSelection,
         hideBubbleCloseMenu,
         hideSelectionBubble,
         isFullscreenOpen,

@@ -15,6 +15,9 @@ limitations under the License.
 */
 
 
+import { additional, regional } from './additional.js';
+import { serviceLabels } from './services.js';
+import { rateLimit } from './rate-limit.js';
 import { fileMessage } from './file-locales.js';
 
 export const translationLibrary = (() => {
@@ -1374,6 +1377,17 @@ export const translationLibrary = (() => {
     });
 
 
+
+    for (const code of supportedUiLanguages) languageNames[code].errors.rateLimit = rateLimit[code];
+    for (const [code, data] of Object.entries(additional)) languageNames[code] = data.ui;
+    for (const [code, base] of Object.entries(regional)) languageNames[code] = { ...languageNames[base] };
+    supportedUiLanguages.push(...Object.keys(additional), ...Object.keys(regional));
+    for (const code of supportedUiLanguages) {
+        const names = languageNames[code];
+        names.errors.myMemory = serviceLabels(code);
+        const display = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames([code], { type: 'language' }) : null;
+        for (const tag of supportedUiLanguages) names[tag] ??= display?.of(tag) || tag;
+    }
 
     const library = {
         supportedUiLanguages,

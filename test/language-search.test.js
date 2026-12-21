@@ -37,3 +37,14 @@ test('language search recognises names in other languages regardless of the disp
         if (name) assert.ok(filterLanguageOptions(options, name).some(option => option.code === 'es'), `${locale}: ${name}`);
     }
 });
+
+test('typing can skip fuzzy search and reuse multilingual names across pickers', () => {
+    const options = Object.entries(googleTranslateLanguages).map(([code, name]) => ({ code, name }));
+    const immediate = { allowFuzzy: false };
+    assert.deepEqual(filterLanguageOptions(options, 'frence', immediate), []);
+    assert.equal(filterLanguageOptions(options, 'frence')[0].code, 'fr');
+    assert.equal(filterLanguageOptions(options, 'espagnol', immediate)[0].code, 'es');
+    const localized = [{ code: 'es', name: '西班牙语' }];
+    assert.deepEqual(filterLanguageOptions(localized, 'espagnol', { cachedOnly: true }), localized);
+    assert.equal(filterLanguageOptions(options, '', immediate), options);
+});

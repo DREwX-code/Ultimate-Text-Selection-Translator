@@ -1,24 +1,27 @@
+import { keys } from './privacy.js';
 import { userscriptApi } from './userscript-api.js';
 import { normalizeInitialToolLanguage } from './utils.js';
 
-export const TOOL_LANGUAGE_KEY = 'defaultToolLang';
-export const DEFAULT_TARGET_LANGUAGE_KEY = 'defaultTranslateLang';
+const TOOL_LANGUAGE_KEY = 'defaultToolLang';
+const DEFAULT_TARGET_LANGUAGE_KEY = 'defaultTranslateLang';
 export const BUBBLE_ENABLED_KEY = 'selectionBubbleEnabled';
-export const BUBBLE_BLACKLIST_KEY = 'selectionBubbleBlacklist';
-export const PANEL_THEME_KEY = 'panelTheme';
+const BUBBLE_BLACKLIST_KEY = 'selectionBubbleBlacklist';
+const PANEL_THEME_KEY = 'panelTheme';
 export const SHORTCUT_KEY = 'selectionShortcut';
-export const SIDE_PANEL_WIDTH_KEY = 'sidePanelWidth';
-export const POPUP_EXPANDED_KEY = 'popupExpandedByDefault';
-export const DICTIONARY_POPUP_KEY = 'dictionaryShowPopup';
-export const DICTIONARY_PANEL_KEY = 'dictionaryShowPanel';
+const SIDE_PANEL_WIDTH_KEY = 'sidePanelWidth';
+const POPUP_EXPANDED_KEY = 'popupExpandedByDefault';
+const DICTIONARY_POPUP_KEY = 'dictionaryShowPopup';
+const DICTIONARY_PANEL_KEY = 'dictionaryShowPanel';
+export const DICTIONARY_LANGUAGE_KEY = 'dictionaryLanguage';
+export const DICTIONARY_HIGHLIGHT_KEY = 'dictionaryWordHighlight';
 export const DICTIONARY_SIDE_KEY = 'dictionaryPopupSide';
 export const DICTIONARY_SIDE_ALWAYS_OPEN_KEY = 'dictionarySideAlwaysOpen';
 
-export const DEFAULT_TOOL_LANGUAGE = 'browser';
-export const DEFAULT_PANEL_THEME = 'blue';
-export const DEFAULT_SELECTION_BUBBLE_ENABLED = true;
-export const DEFAULT_SIDE_PANEL_WIDTH = 440;
-export const DEFAULT_SHORTCUT = Object.freeze({
+const DEFAULT_TOOL_LANGUAGE = 'browser';
+const DEFAULT_PANEL_THEME = 'blue';
+const DEFAULT_SELECTION_BUBBLE_ENABLED = true;
+const DEFAULT_SIDE_PANEL_WIDTH = 440;
+const DEFAULT_SHORTCUT = Object.freeze({
     ctrl: true,
     alt: true,
     shift: true,
@@ -69,6 +72,29 @@ export function saveDictionaryVisible(surface, visible) {
     userscriptApi.setValue(surface === 'panel' ? DICTIONARY_PANEL_KEY : DICTIONARY_POPUP_KEY, !!visible);
 }
 
+export function loadDictionaryLanguage() {
+    const value = userscriptApi.getValue(DICTIONARY_LANGUAGE_KEY, 'auto');
+    return typeof value === 'string' && value ? value : 'auto';
+}
+
+export function saveDictionaryLanguage(language) {
+    userscriptApi.setValue(DICTIONARY_LANGUAGE_KEY, language || 'auto');
+}
+
+export function resolveDictionaryLanguage(interfaceLanguage) {
+    const language = loadDictionaryLanguage();
+    if (language !== 'auto') return language;
+    return ({ 'fr-CA': 'fr', 'pt-BR': 'pt', 'es-419': 'es', nb: 'no', fil: 'tl' })[interfaceLanguage] || interfaceLanguage;
+}
+
+export function loadDictionaryHighlight() {
+    return userscriptApi.getValue(DICTIONARY_HIGHLIGHT_KEY, true) !== false;
+}
+
+export function saveDictionaryHighlight(enabled) {
+    userscriptApi.setValue(DICTIONARY_HIGHLIGHT_KEY, !!enabled);
+}
+
 export function loadDictionarySide() {
     const mobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (max-width: 640px)').matches;
     return userscriptApi.getValue(DICTIONARY_SIDE_KEY, !mobile) === true;
@@ -98,7 +124,7 @@ export function savePanelTheme(theme) {
     userscriptApi.setValue(PANEL_THEME_KEY, theme);
 }
 
-export function normalizeSidePanelWidth(value) {
+function normalizeSidePanelWidth(value) {
     const width = Number(value);
     if (!Number.isFinite(width)) return DEFAULT_SIDE_PANEL_WIDTH;
     return Math.round(Math.min(760, Math.max(340, width)));
@@ -178,6 +204,6 @@ export function saveDefaultTargetLanguage(language, defaultLanguage, isValidLang
 }
 
 export function initializeStorage() {
-    return userscriptApi.initialize([TOOL_LANGUAGE_KEY, DEFAULT_TARGET_LANGUAGE_KEY, BUBBLE_ENABLED_KEY,
-        BUBBLE_BLACKLIST_KEY, PANEL_THEME_KEY, SHORTCUT_KEY, SIDE_PANEL_WIDTH_KEY, POPUP_EXPANDED_KEY, DICTIONARY_POPUP_KEY, DICTIONARY_PANEL_KEY, DICTIONARY_SIDE_KEY, DICTIONARY_SIDE_ALWAYS_OPEN_KEY]);
+    return userscriptApi.initialize([...Object.values(keys), TOOL_LANGUAGE_KEY, DEFAULT_TARGET_LANGUAGE_KEY, BUBBLE_ENABLED_KEY,
+        BUBBLE_BLACKLIST_KEY, PANEL_THEME_KEY, SHORTCUT_KEY, SIDE_PANEL_WIDTH_KEY, POPUP_EXPANDED_KEY, DICTIONARY_POPUP_KEY, DICTIONARY_PANEL_KEY, DICTIONARY_SIDE_KEY, DICTIONARY_SIDE_ALWAYS_OPEN_KEY, DICTIONARY_HIGHLIGHT_KEY, DICTIONARY_LANGUAGE_KEY]);
 }

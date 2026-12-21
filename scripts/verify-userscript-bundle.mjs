@@ -52,6 +52,12 @@ for (const requiredField of ['@name', '@match', '@grant', '@connect']) {
 }
 if (!/^\/\/ @noframes\s*$/m.test(bundle)) throw new Error('Missing @noframes metadata');
 
+const connections = Array.from(bundle.matchAll(/^\/\/ @connect[ \t]+(\S+)/gm), match => match[1]);
+const wiktionaryHosts = connections.filter(host => /(^|\.)wiktionary\.org$/.test(host));
+if (connections.includes('*') || wiktionaryHosts.length !== 1 || wiktionaryHosts[0] !== 'wiktionary.org') {
+    throw new Error('Expected one wiktionary.org permission and no global wildcard');
+}
+
 const fuseLicense = (await readFile(new URL('../node_modules/fuse.js/LICENSE', import.meta.url), 'utf8')).trim();
 const fuseLicenseTemplate = fuseLicense.replace(/^\s*Copyright 2017 Kirollos Risk\s*$/m, '\n   Copyright {yyyy} {name of copyright owner}');
 if (fuseLicenseTemplate === fuseLicense || !bundle.includes(fuseLicenseTemplate) || !bundle.includes('Copyright 2017 Kirollos Risk (Fuse.js)')) {

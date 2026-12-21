@@ -116,7 +116,7 @@ export const googleTranslateLanguages = {
         'zu': 'Zulu'
     };
 
-export function createLanguageModel({ translationLibrary, browserLang }) {
+export function createLanguageModel({ translationLibrary, browserLang, browserLocale = browserLang }) {
     const languageNames = translationLibrary.languageNames;
     const englishLangNames = getLanguageName(languageNames, 'en', {});
     const supportedUiLanguages = getSupportedUiLanguages(translationLibrary, languageNames);
@@ -126,10 +126,12 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
     const commonFavoriteTargetLangs = ['en', 'fr', 'es', 'de', 'it', 'pt', 'ru', 'zh-CN', 'ja'];
 
     function resolveUiLang(preference) {
-        if (preference === 'browser') {
-            return languageNames[browserLang] ? browserLang : 'en';
-        }
-        return languageNames[preference] ? preference : (languageNames[browserLang] ? browserLang : 'en');
+        if (supportedUiLanguages.includes(preference)) return preference;
+        const locale = String(browserLocale).toLowerCase().replace(/_/g, '-');
+        return supportedUiLanguages.find(code => code.toLowerCase() === locale)
+            || supportedUiLanguages.find(code => code === locale.split('-')[0])
+            || ({ no: 'nb', tl: 'fil' })[browserLang]
+            || (supportedUiLanguages.includes(browserLang) ? browserLang : 'en');
     }
 
     function getLocalizedRuntimeState(preference) {
@@ -166,12 +168,24 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
     let favoriteTargetLangs = null;
     let sortedGoogleLanguageEntries = null;
     const displayNamesCache = new Map();
+    const localesByLabels = new Map(Object.entries(languageNames).map(([code, labels]) => [labels, code]));
 
     function initializeTargetLanguageCollections() {
         if (favoriteTargetLangs && sortedGoogleLanguageEntries) return;
         favoriteTargetLangs = buildFavoriteTargetLanguages();
         sortedGoogleLanguageEntries = Object.entries(googleTranslateLanguages)
             .sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB));
+    }
+
+    function browserLanguageName(code, localizedLanguageNames) {
+        const locale = localesByLabels.get(localizedLanguageNames) || 'en';
+        if (typeof Intl.DisplayNames === 'function') {
+            try {
+                if (!displayNamesCache.has(locale)) displayNamesCache.set(locale, new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }));
+                const label = displayNamesCache.get(locale).of(code);
+                if (label) return label;
+            } catch { /* Use the bundled label when the browser lacks this locale or code. */ }
+        }
     }
 
     function getLanguageLabel(code, localizedLanguageNames) {
@@ -182,15 +196,7 @@ export function createLanguageModel({ translationLibrary, browserLang }) {
         if (code === 'navigator') {
             return localizedLanguageNames.navigator || englishLangNames.navigator || 'Browser language';
         }
-        const locale = Object.keys(languageNames).find(key => languageNames[key] === localizedLanguageNames) || 'en';
-        if (typeof Intl.DisplayNames === 'function') {
-            try {
-                if (!displayNamesCache.has(locale)) displayNamesCache.set(locale, new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }));
-                const label = displayNamesCache.get(locale).of(code);
-                if (label) return label;
-            } catch { /* Use the bundled label when the browser lacks this locale or code. */ }
-        }
-        return localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
+        return browserLanguageName(code, localizedLanguageNames) || localizedLanguageNames[code] || englishLangNames[code] || googleTranslateLanguages[code] || code;
     }
 
     function buildTargetLanguageOptions(includeNavigator = false, localizedLanguageNames) {
