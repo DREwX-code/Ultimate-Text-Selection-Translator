@@ -74,7 +74,6 @@ Use a customizable keyboard shortcut or the floating translation button without 
   <li>Individual controls for third-party tools</li>
 </ul>
 
-
 ## Installation
 
 [![Install](https://img.shields.io/badge/Install-Ultimate%20Text%20Selection%20Translator-2f7d32?style=for-the-badge&logo=greasyfork&logoColor=white)](https://update.greasyfork.org/scripts/536284/Ultimate%20Text%20Selection%20Translator%20-%20Instantly%20Translate%20Any%20Selected%20Text.user.js)
@@ -85,6 +84,10 @@ Use a customizable keyboard shortcut or the floating translation button without 
 3. Confirm the installation in your userscript manager and reload any open pages where you want to use UTST.
 
 For detailed installation instructions, see the **[Installation Guide](./docs/INSTALLATION.md)**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/DREwX-code/Ultimate-Text-Selection-Translator/refs/heads/main/assets/utst-poster-1.6.0.png" alt="What’s new in UTST 1.6.0" width="100%">
+</p>
 
 ## Usage
 
